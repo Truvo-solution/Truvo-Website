@@ -12,10 +12,7 @@ import { ReviewsSection } from './components/sections/reviews-section';
 import { AboutSection } from './components/AboutSection';
 import { ContactForm } from './components/ContactForm';
 import { Footer } from './components/Footer';
-import {
-  HeroNexusScene,
-  type DisciplineId,
-} from './components/three/HeroNexusScene';
+import { HeroNexusScene, type DisciplineId } from './components/three/HeroNexusScene';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -36,11 +33,7 @@ function App() {
       const heroTl = gsap.timeline({ defaults: { ease: 'power4.out' } });
       heroTl
         .from('.hero-eyebrow-reveal', { y: 18, opacity: 0, duration: 0.65 })
-        .from(
-          '.hero-line-inner',
-          { yPercent: 112, duration: 0.92, stagger: 0.12 },
-          '-=0.4',
-        )
+        .from('.hero-line-inner', { yPercent: 112, duration: 0.92, stagger: 0.12 }, '-=0.4')
         .from('.hero-copy__lead', { y: 22, opacity: 0, duration: 0.72 }, '-=0.52')
         .from('.hero-actions > *', { y: 18, opacity: 0, duration: 0.6, stagger: 0.1 }, '-=0.45')
         .from('.hero-points > span', { y: 14, opacity: 0, duration: 0.5, stagger: 0.08 }, '-=0.4');
@@ -266,18 +259,22 @@ function App() {
           <div className="container hero-layout hero-layout--3d">
             <div className="hero-copy">
               <p className="eyebrow hero-eyebrow-reveal">
-                <span className="eyebrow__mark" aria-hidden="true" />INDEPENDENT MARKETING AGENCY
+                <span className="eyebrow__mark" aria-hidden="true" />
+                INDEPENDENT MARKETING AGENCY
               </p>
               <h1>
                 <span className="line-mask">
                   <span className="hero-line-inner">Make your next</span>
                 </span>
                 <span className="line-mask">
-                  <span className="hero-line-inner">move <em>matter.</em></span>
+                  <span className="hero-line-inner">
+                    move <em>matter.</em>
+                  </span>
                 </span>
               </h1>
               <p className="hero-copy__lead">
-                We connect strategy, creative and performance to help ambitious brands move forward with clarity.
+                We connect strategy, creative and performance to help ambitious brands move forward
+                with clarity.
               </p>
               <div className="hero-actions">
                 <BookACallLink
@@ -298,9 +295,15 @@ function App() {
                 </a>
               </div>
               <div className="hero-points" aria-label="Our principles">
-                <span><Check size={14} /> Strategy-led</span>
-                <span><Check size={14} /> Creative-minded</span>
-                <span><Check size={14} /> Performance-aware</span>
+                <span>
+                  <Check size={14} /> Strategy-led
+                </span>
+                <span>
+                  <Check size={14} /> Creative-minded
+                </span>
+                <span>
+                  <Check size={14} /> Performance-aware
+                </span>
               </div>
             </div>
           </div>
@@ -308,18 +311,27 @@ function App() {
           <div className="hero-bottom container">
             <span>FROM FIRST IMPRESSION</span>
             <span className="hero-bottom__line" aria-hidden="true" />
-            <span>TO THE NEXT ACTION <ArrowDown size={13} /></span>
+            <span>
+              TO THE NEXT ACTION <ArrowDown size={13} />
+            </span>
           </div>
         </section>
 
         {/* SECTION 02 — CAPABILITY PARALLAX RIBBON */}
         <section className="capability-strip" aria-label="Nexus Lab capabilities">
           <div className="container capability-strip__inner">
-            <p>ONE PARTNER.<br /><strong>CONNECTED CAPABILITIES.</strong></p>
+            <p>
+              ONE PARTNER.
+              <br />
+              <strong>CONNECTED CAPABILITIES.</strong>
+            </p>
             <div className="capability-strip__items">
-              <span>Brand strategy</span><i />
-              <span>Creative & content</span><i />
-              <span>Performance</span><i />
+              <span>Brand strategy</span>
+              <i />
+              <span>Creative & content</span>
+              <i />
+              <span>Performance</span>
+              <i />
               <span>Digital experiences</span>
             </div>
           </div>
@@ -346,26 +358,29 @@ function App() {
           <div className="container cta-band__inner">
             <div>
               <p className="eyebrow eyebrow--dark">
-                <span className="eyebrow__mark" aria-hidden="true" />YOUR NEXT CHAPTER STARTS HERE
+                <span className="eyebrow__mark" aria-hidden="true" />
+                YOUR NEXT CHAPTER STARTS HERE
               </p>
               <h2>
                 <span className="line-mask">
                   <span className="cta-line-inner">Ready to make</span>
                 </span>
                 <span className="line-mask">
-                  <span className="cta-line-inner">something <em>move?</em></span>
+                  <span className="cta-line-inner">
+                    something <em>move?</em>
+                  </span>
                 </span>
               </h2>
             </div>
             <div className="cta-band__action">
-              <p>Tell us where you want to go. We'll help you work out what it takes to get there.</p>
-              <GetInTouch
-                tone="black"
-                href="#contact"
-                onNavigateHash={scrollToSectionHash}
-              />
+              <p>
+                Tell us where you want to go. We'll help you work out what it takes to get there.
+              </p>
+              <GetInTouch tone="black" href="#contact" onNavigateHash={scrollToSectionHash} />
             </div>
-            <span className="cta-band__spark" aria-hidden="true">✳</span>
+            <span className="cta-band__spark" aria-hidden="true">
+              ✳
+            </span>
           </div>
         </section>
 
@@ -382,9 +397,15 @@ function App() {
               />
               <div className="contact-aside">
                 <span className="contact-aside__label">GOOD CONVERSATIONS START WITH</span>
-                <div><span>01</span> A clear ambition</div>
-                <div><span>02</span> An open mind</div>
-                <div><span>03</span> A willingness to move</div>
+                <div>
+                  <span>01</span> A clear ambition
+                </div>
+                <div>
+                  <span>02</span> An open mind
+                </div>
+                <div>
+                  <span>03</span> A willingness to move
+                </div>
               </div>
               <div className="contact-cta-row">
                 <span className="contact-aside__label">PREFER DIRECT EMAIL?</span>
@@ -399,7 +420,9 @@ function App() {
             <div className="contact-form-wrap">
               <div className="contact-form-heading">
                 <span>START A PROJECT</span>
-                <span>WE'LL TAKE IT FROM HERE <ArrowUpRight size={14} /></span>
+                <span>
+                  WE'LL TAKE IT FROM HERE <ArrowUpRight size={14} />
+                </span>
               </div>
               <ContactForm />
             </div>

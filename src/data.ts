@@ -27,7 +27,8 @@ export const services: Service[] = [
     number: '01',
     title: 'Brand strategy',
     description: 'Find the sharpest expression of what makes your business matter.',
-    detail: 'We turn audience insight, business ambition and market context into a clear position your whole marketing ecosystem can build from.',
+    detail:
+      'We turn audience insight, business ambition and market context into a clear position your whole marketing ecosystem can build from.',
     icon: Compass,
     tags: ['Positioning', 'Messaging', 'Brand direction'],
   },
@@ -35,7 +36,8 @@ export const services: Service[] = [
     number: '02',
     title: 'Creative & content',
     description: 'Make the right people stop, look, feel and remember.',
-    detail: 'From campaign platforms to always-on content, we create purposeful ideas and assets that give your brand a consistent point of view.',
+    detail:
+      'From campaign platforms to always-on content, we create purposeful ideas and assets that give your brand a consistent point of view.',
     icon: Clapperboard,
     tags: ['Creative direction', 'Social content', 'Campaigns'],
   },
@@ -43,7 +45,8 @@ export const services: Service[] = [
     number: '03',
     title: 'Performance marketing',
     description: 'Put sharper thinking behind every click, view and conversion.',
-    detail: 'We plan, launch and improve paid media with a focus on the audience, the offer, the creative and the business outcome—not vanity metrics.',
+    detail:
+      'We plan, launch and improve paid media with a focus on the audience, the offer, the creative and the business outcome—not vanity metrics.',
     icon: BarChart3,
     tags: ['Paid media', 'Testing', 'Optimisation'],
   },
@@ -51,7 +54,8 @@ export const services: Service[] = [
     number: '04',
     title: 'Website & funnel design',
     description: 'Turn attention into a clear next step for your customer.',
-    detail: 'We shape digital journeys, landing pages and conversion experiences that make it easier for people to understand your value and take action.',
+    detail:
+      'We shape digital journeys, landing pages and conversion experiences that make it easier for people to understand your value and take action.',
     icon: PanelsTopLeft,
     tags: ['Web design', 'Landing pages', 'CRO'],
   },
@@ -72,7 +76,8 @@ export const workConcepts: WorkConcept[] = [
     category: 'Brand',
     eyebrow: 'BRAND WORLD / CONCEPT',
     title: 'A clearer point of view.',
-    description: 'A confident identity system built around a distinct position and a recognisable visual language.',
+    description:
+      'A confident identity system built around a distinct position and a recognisable visual language.',
     art: 'art-brand',
     icon: Aperture,
   },
@@ -80,7 +85,8 @@ export const workConcepts: WorkConcept[] = [
     category: 'Creative',
     eyebrow: 'CAMPAIGN SYSTEM / CONCEPT',
     title: 'Ideas with momentum.',
-    description: 'A modular campaign direction designed to flex across social, paid media and brand touchpoints.',
+    description:
+      'A modular campaign direction designed to flex across social, paid media and brand touchpoints.',
     art: 'art-campaign',
     icon: Sparkles,
   },
@@ -88,17 +94,34 @@ export const workConcepts: WorkConcept[] = [
     category: 'Digital',
     eyebrow: 'DIGITAL EXPERIENCE / CONCEPT',
     title: 'Less friction. More action.',
-    description: 'A conversion-focused digital journey that makes the offer easier to understand and act on.',
+    description:
+      'A conversion-focused digital journey that makes the offer easier to understand and act on.',
     art: 'art-digital',
     icon: MousePointer2,
   },
 ];
 
 export const processSteps = [
-  { number: '01', title: 'Discover', text: 'Get close to the business, audience, offer and opportunity.' },
-  { number: '02', title: 'Define', text: 'Set the direction, priorities, channels and measures of success.' },
-  { number: '03', title: 'Create', text: 'Build the campaigns, content and experiences that bring the plan to life.' },
-  { number: '04', title: 'Improve', text: 'Learn from the work, sharpen what matters and keep moving forward.' },
+  {
+    number: '01',
+    title: 'Discover',
+    text: 'Get close to the business, audience, offer and opportunity.',
+  },
+  {
+    number: '02',
+    title: 'Define',
+    text: 'Set the direction, priorities, channels and measures of success.',
+  },
+  {
+    number: '03',
+    title: 'Create',
+    text: 'Build the campaigns, content and experiences that bring the plan to life.',
+  },
+  {
+    number: '04',
+    title: 'Improve',
+    text: 'Learn from the work, sharpen what matters and keep moving forward.',
+  },
 ];
 
 export interface ApproachStageSpec {
@@ -140,7 +163,7 @@ export const APPROACH_STAGES: ApproachStageSpec[] = [
     enterEnd: 0.34,
     focusStart: 0.27,
     focusEnd: 0.52,
-    targetProgress: 0.40,
+    targetProgress: 0.4,
   },
   {
     id: 'create',
@@ -163,7 +186,7 @@ export const APPROACH_STAGES: ApproachStageSpec[] = [
     barIndex: 8,
     slotClass: 'scroll-stage--improve',
     enterStart: 0.68,
-    enterEnd: 0.80,
+    enterEnd: 0.8,
     focusStart: 0.76,
     focusEnd: 1.01,
     targetProgress: 0.94,

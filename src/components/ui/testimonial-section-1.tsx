@@ -17,7 +17,8 @@ function getCardSurface(testimonial: Testimonial, index: number): CardSurface {
 
 function getCardSlotClass(testimonial: Testimonial, index: number, total: number): string {
   if (total === 1) return 'testimonial-card--span-12';
-  if (total === 2) return testimonial.featured ? 'testimonial-card--span-7' : 'testimonial-card--span-5';
+  if (total === 2)
+    return testimonial.featured ? 'testimonial-card--span-7' : 'testimonial-card--span-5';
   if (testimonial.featured && index === 0) return 'testimonial-card--span-6';
   if (total >= 3 && (index === 1 || index === 2)) return 'testimonial-card--span-3';
   return 'testimonial-card--span-4';
@@ -26,11 +27,7 @@ function getCardSlotClass(testimonial: Testimonial, index: number, total: number
 function isValidImageUrl(url?: string): url is string {
   if (!url) return false;
   const trimmed = url.trim();
-  return (
-    trimmed.startsWith('https://') ||
-    trimmed.startsWith('http://') ||
-    trimmed.startsWith('/')
-  );
+  return trimmed.startsWith('https://') || trimmed.startsWith('http://') || trimmed.startsWith('/');
 }
 
 function deriveInitials(testimonial: Testimonial): string {
@@ -79,7 +76,10 @@ function TestimonialAvatar({ testimonial, surface }: TestimonialAvatarProps) {
 
   return (
     <span
-      className={cn('testimonial-avatar testimonial-avatar--monogram', `testimonial-avatar--${surface}`)}
+      className={cn(
+        'testimonial-avatar testimonial-avatar--monogram',
+        `testimonial-avatar--${surface}`,
+      )}
       aria-hidden="true"
     >
       {deriveInitials(testimonial)}
@@ -114,7 +114,9 @@ export function TestimonialSection({ testimonials, className }: TestimonialSecti
             )}
           >
             <div className="testimonial-card__top">
-              <span className="testimonial-card__quote-mark" aria-hidden="true">“</span>
+              <span className="testimonial-card__quote-mark" aria-hidden="true">
+                “
+              </span>
               <span className="testimonial-card__index">{cardIndexLabel}</span>
             </div>
 
@@ -129,9 +131,7 @@ export function TestimonialSection({ testimonials, className }: TestimonialSecti
                 {attributionLine && (
                   <span className="testimonial-card__role">{attributionLine}</span>
                 )}
-                {locationText && (
-                  <span className="testimonial-card__location">{locationText}</span>
-                )}
+                {locationText && <span className="testimonial-card__location">{locationText}</span>}
               </div>
             </footer>
           </article>

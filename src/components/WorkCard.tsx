@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { WorkConcept } from '../data';
+import type { WorkConcept } from '@/data';
 import { BookACallLink } from './BookACallLink';
 import { scrollToSectionHash } from './Header';
 import { WorkConceptCanvas } from './three/WorkConceptCanvas';
@@ -23,9 +23,12 @@ export function WorkCard({ item }: WorkCardProps) {
         <div className="work-card__art-shape work-card__art-shape--three" aria-hidden="true" />
         <WorkConceptCanvas category={item.category} hovered={hovered} />
         <div className="work-card__art-label">N / LAB · 3D</div>
-        <div className="work-card__art-stamp" aria-hidden="true"><Icon size={24} strokeWidth={1.4} /></div>
+        <div className="work-card__art-stamp" aria-hidden="true">
+          <Icon size={24} strokeWidth={1.4} />
+        </div>
         <span className="work-card__art-index">
-          {item.category.toUpperCase()} / 0{item.category === 'Brand' ? '1' : item.category === 'Creative' ? '2' : '3'}
+          {item.category.toUpperCase()} / 0
+          {item.category === 'Brand' ? '1' : item.category === 'Creative' ? '2' : '3'}
         </span>
       </div>
       <div className="work-card__copy">

@@ -1,0 +1,26 @@
+/// <reference types="vitest/config" />
+import { getViteConfig } from 'astro/config';
+
+export default getViteConfig({
+  test: {
+    globals: true,
+    environment: 'jsdom',
+    setupFiles: ['./tests/setup/vitest.setup.ts'],
+    include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.{ts,mjs}'],
+    restoreMocks: true,
+    coverage: {
+      provider: 'v8',
+      reporter: ['text-summary', 'html', 'json-summary', 'lcov'],
+      reportsDirectory: 'coverage',
+      include: ['src/**/*.{ts,tsx}', 'scripts/**/*.mjs'],
+      exclude: ['**/*.test.*', 'src/env.d.ts'],
+      // Ratchet (see docs/TESTING.md): enforced for modules under test today.
+      // The global 80 % gate is switched on in P7 once the 3D and section modules are rebuilt.
+      thresholds: {
+        'src/lib/utils.ts': { statements: 90, branches: 90, functions: 90, lines: 90 },
+        'src/lib/qualityProfile.ts': { statements: 90, branches: 85, functions: 90, lines: 90 },
+        'scripts/lib/**': { statements: 90, branches: 90, functions: 90, lines: 90 },
+      },
+    },
+  },
+});

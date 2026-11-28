@@ -1,0 +1,16 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import App from '@/App';
+
+// P0 keeps the existing React application intact as a single client-only island so
+// behaviour is unchanged. P2 converts sections to server-rendered Astro components.
+---
+
+<BaseLayout
+  title="Nexus Lab — Strategy. Creativity. Growth."
+  description="Nexus Lab is a modern marketing agency connecting brand strategy, creative, performance marketing and digital experiences to move ambitious brands forward."
+>
+  <div id="root">
+    <App client:only="react" />
+  </div>
+</BaseLayout>

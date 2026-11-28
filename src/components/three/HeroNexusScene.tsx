@@ -13,8 +13,8 @@ import {
   createStudioEnvironment,
   createStudioFloorMaterial,
   disposeObject3D,
-} from '../../lib/three/nexusGeometry';
-import { useQualityProfile } from '../../lib/qualityProfile';
+} from '@/lib/three/nexusGeometry';
+import { useQualityProfile } from '@/lib/qualityProfile';
 
 export type CapabilityId = 'system' | 'strategy' | 'creative' | 'performance' | 'digital';
 export type DisciplineId = 'overview' | CapabilityId;
@@ -108,7 +108,10 @@ const PERIMETER_LINKS: Array<[CapabilityId, CapabilityId]> = [
 ];
 
 // Camera vantages relative to the engine center
-const VANTAGES: Record<DisciplineId, { cam: [number, number, number]; target: [number, number, number] }> = {
+const VANTAGES: Record<
+  DisciplineId,
+  { cam: [number, number, number]; target: [number, number, number] }
+> = {
   overview: { cam: [0.0, 0.32, 11.2], target: [0.0, 0.04, 0.0] },
   system: { cam: [0.15, 2.85, 6.2], target: [0.0, 1.55, 0.2] },
   strategy: { cam: [-3.55, 1.5, 6.1], target: [-1.45, 0.5, 0.3] },
@@ -273,7 +276,11 @@ function buildCapabilitySculpture(
     const frameGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(0.46, 0.46, 0.46));
     const frameLines = new THREE.LineSegments(
       frameGeo,
-      new THREE.LineBasicMaterial({ color: BRAND_COLORS.offwhite, transparent: true, opacity: 0.58 }),
+      new THREE.LineBasicMaterial({
+        color: BRAND_COLORS.offwhite,
+        transparent: true,
+        opacity: 0.58,
+      }),
     );
     sculpture.add(frameLines);
 
@@ -359,11 +366,7 @@ function buildCapabilitySculpture(
     for (let i = 0; i <= 24; i++) {
       const t = (i / 24) * Math.PI * 2;
       ribbonPoints.push(
-        new THREE.Vector3(
-          Math.cos(t) * 0.33,
-          Math.sin(t * 2) * 0.14,
-          Math.sin(t) * 0.33,
-        ),
+        new THREE.Vector3(Math.cos(t) * 0.33, Math.sin(t * 2) * 0.14, Math.sin(t) * 0.33),
       );
     }
     const ribbonCurve = new THREE.CatmullRomCurve3(ribbonPoints, true);
@@ -433,7 +436,11 @@ function buildCapabilitySculpture(
     const coreIco = new THREE.Mesh(new THREE.IcosahedronGeometry(0.18, 0), glassMat);
     const coreWire = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(0.22, 0)),
-      new THREE.LineBasicMaterial({ color: BRAND_COLORS.offwhite, transparent: true, opacity: 0.42 }),
+      new THREE.LineBasicMaterial({
+        color: BRAND_COLORS.offwhite,
+        transparent: true,
+        opacity: 0.42,
+      }),
     );
     cluster.add(coreIco, coreWire);
 
@@ -469,7 +476,11 @@ function buildCapabilitySculpture(
     netGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
     const netLines = new THREE.LineSegments(
       netGeo,
-      new THREE.LineBasicMaterial({ color: BRAND_COLORS.offwhite, transparent: true, opacity: 0.34 }),
+      new THREE.LineBasicMaterial({
+        color: BRAND_COLORS.offwhite,
+        transparent: true,
+        opacity: 0.34,
+      }),
     );
     cluster.add(netLines);
 
@@ -488,10 +499,7 @@ function buildCapabilitySculpture(
   return rig;
 }
 
-export function HeroNexusScene({
-  activeDiscipline,
-  onSelectDiscipline,
-}: HeroNexusSceneProps) {
+export function HeroNexusScene({ activeDiscipline, onSelectDiscipline }: HeroNexusSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const profile = useQualityProfile();
   const [sceneReady, setSceneReady] = useState(false);
@@ -554,7 +562,11 @@ export function HeroNexusScene({
         labelScaleMult = w <= 375 ? 1.04 : 1.1;
         // Dynamically compute distance so [-3.05..+3.05] spans comfortably inside narrow portrait widths
         const halfTan = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
-        baseOverviewCamZ = THREE.MathUtils.clamp(3.15 / (halfTan * Math.max(camera.aspect, 0.44)), 12.2, 15.6);
+        baseOverviewCamZ = THREE.MathUtils.clamp(
+          3.15 / (halfTan * Math.max(camera.aspect, 0.44)),
+          12.2,
+          15.6,
+        );
         baseOverviewTargetY = -0.15;
         camera.clearViewOffset();
       } else if (isMobileViewport) {
@@ -748,10 +760,7 @@ export function HeroNexusScene({
     backGlassRing.position.z = -0.34;
     coreGroup.add(frontGlassRing, backGlassRing);
 
-    const coreCollar = new THREE.Mesh(
-      new THREE.TorusGeometry(1.24, 0.01, 12, 96),
-      chromeAccent,
-    );
+    const coreCollar = new THREE.Mesh(new THREE.TorusGeometry(1.24, 0.01, 12, 96), chromeAccent);
     coreGroup.add(coreCollar);
 
     // Architectural Orbital Rings connecting the ecosystem space
@@ -759,10 +768,7 @@ export function HeroNexusScene({
     engineRoot.add(ringsGroup);
 
     const outerRingGroup = new THREE.Group();
-    const outerTrack = new THREE.Mesh(
-      new THREE.TorusGeometry(2.74, 0.012, 12, 128),
-      titaniumMetal,
-    );
+    const outerTrack = new THREE.Mesh(new THREE.TorusGeometry(2.74, 0.012, 12, 128), titaniumMetal);
     outerRingGroup.add(outerTrack);
 
     const tickCount = 60;
@@ -790,10 +796,7 @@ export function HeroNexusScene({
     middleRing.rotation.set(-0.54, 0.32, -0.2);
     ringsGroup.add(middleRing);
 
-    const innerRing = new THREE.Mesh(
-      new THREE.TorusGeometry(2.04, 0.011, 12, 96),
-      titaniumMetal,
-    );
+    const innerRing = new THREE.Mesh(new THREE.TorusGeometry(2.04, 0.011, 12, 96), titaniumMetal);
     innerRing.rotation.set(0.72, 0.38, 0.22);
     ringsGroup.add(innerRing);
 
@@ -987,12 +990,12 @@ export function HeroNexusScene({
     const colorScratch = new THREE.Color();
 
     for (let i = 0; i < pCount; i++) {
-      const radius = 1.9 + ((i * 73) % 100) / 100 * 2.75;
+      const radius = 1.9 + (((i * 73) % 100) / 100) * 2.75;
       const angle = (i / pCount) * Math.PI * 2 * 3.7;
-      const speed = (0.04 + ((i * 37) % 100) / 100 * 0.09) * (i % 2 === 0 ? 1 : -1);
+      const speed = (0.04 + (((i * 37) % 100) / 100) * 0.09) * (i % 2 === 0 ? 1 : -1);
       const yOffset = (((i * 29) % 100) / 100 - 0.5) * 3.6;
       const tilt = (((i * 19) % 100) / 100 - 0.5) * 0.85;
-      const scale = 0.4 + ((i * 53) % 100) / 100 * 0.9;
+      const scale = 0.4 + (((i * 53) % 100) / 100) * 0.9;
       particleMeta.push({ radius, angle, speed, yOffset, tilt, scale });
 
       colorScratch.setHex(i % 5 === 0 ? BRAND_COLORS.orange : 0xc8cad0);
@@ -1155,7 +1158,10 @@ export function HeroNexusScene({
       smoothPointer.x = THREE.MathUtils.damp(smoothPointer.x, pointerNdc.x, 3.6, delta);
       smoothPointer.y = THREE.MathUtils.damp(smoothPointer.y, pointerNdc.y, 3.6, delta);
 
-      const targetRotY = (profile.reducedMotion ? 0 : Math.sin(elapsed * 0.22) * 0.14) + smoothPointer.x * 0.22 + scrollProgress * 0.65;
+      const targetRotY =
+        (profile.reducedMotion ? 0 : Math.sin(elapsed * 0.22) * 0.14) +
+        smoothPointer.x * 0.22 +
+        scrollProgress * 0.65;
       const targetRotX = smoothPointer.y * -0.11 + scrollProgress * 0.18;
       engineRoot.rotation.y = THREE.MathUtils.damp(engineRoot.rotation.y, targetRotY, 4.2, delta);
       engineRoot.rotation.x = THREE.MathUtils.damp(engineRoot.rotation.x, targetRotX, 4.2, delta);
@@ -1180,7 +1186,8 @@ export function HeroNexusScene({
       }
 
       const activeFocusId =
-        hoveredId ?? (activeDisciplineRef.current !== 'overview' ? activeDisciplineRef.current : null);
+        hoveredId ??
+        (activeDisciplineRef.current !== 'overview' ? activeDisciplineRef.current : null);
 
       // Update each of the 5 capabilities (unique motion + hover/selection prominence + 3D label highlight)
       capabilities.forEach((cap, i) => {
@@ -1195,7 +1202,8 @@ export function HeroNexusScene({
           : Math.sin(elapsed * cap.spec.floatSpeed + cap.spec.floatPhase) * cap.spec.floatAmp;
         const floatX = profile.reducedMotion
           ? 0
-          : Math.cos(elapsed * (cap.spec.floatSpeed * 0.72) + cap.spec.floatPhase) * (cap.spec.floatAmp * 0.45);
+          : Math.cos(elapsed * (cap.spec.floatSpeed * 0.72) + cap.spec.floatPhase) *
+            (cap.spec.floatAmp * 0.45);
         cap.rig.group.position.set(
           cap.spec.basePos.x + floatX,
           cap.spec.basePos.y + floatY,
@@ -1204,7 +1212,12 @@ export function HeroNexusScene({
 
         // Prominence scaling on hover / select
         const targetSculptureScale = 1 + boost * 0.18;
-        const nextScale = THREE.MathUtils.damp(cap.rig.sculpture.scale.x, targetSculptureScale, 6.5, delta);
+        const nextScale = THREE.MathUtils.damp(
+          cap.rig.sculpture.scale.x,
+          targetSculptureScale,
+          6.5,
+          delta,
+        );
         cap.rig.sculpture.scale.setScalar(nextScale);
 
         // Distinct per-capability sculptural motion
@@ -1240,7 +1253,8 @@ export function HeroNexusScene({
                 bar.position.y = -0.198 + (bh * wave) / 2;
                 const dot = cap.rig.performanceDots![bi];
                 if (dot) {
-                  dot.position.y = -0.198 + bh * wave + 0.068 + Math.sin(elapsed * 2.2 + bi) * 0.015;
+                  dot.position.y =
+                    -0.198 + bh * wave + 0.068 + Math.sin(elapsed * 2.2 + bi) * 0.015;
                 }
               });
             }
@@ -1278,8 +1292,18 @@ export function HeroNexusScene({
         }
         const targetLabelScaleX = (isHighlighted ? 1.82 : 1.62) * labelScaleMult;
         const targetLabelScaleY = (isHighlighted ? 0.415 : 0.37) * labelScaleMult;
-        cap.labelSprite.scale.x = THREE.MathUtils.damp(cap.labelSprite.scale.x, targetLabelScaleX, 7, delta);
-        cap.labelSprite.scale.y = THREE.MathUtils.damp(cap.labelSprite.scale.y, targetLabelScaleY, 7, delta);
+        cap.labelSprite.scale.x = THREE.MathUtils.damp(
+          cap.labelSprite.scale.x,
+          targetLabelScaleX,
+          7,
+          delta,
+        );
+        cap.labelSprite.scale.y = THREE.MathUtils.damp(
+          cap.labelSprite.scale.y,
+          targetLabelScaleY,
+          7,
+          delta,
+        );
         cap.labelMat.opacity = THREE.MathUtils.damp(
           cap.labelMat.opacity,
           activeFocusId && !isHighlighted ? 0.68 : 1.0,
@@ -1290,7 +1314,8 @@ export function HeroNexusScene({
 
       // Update inter-node pentagonal web links
       perimeterLinks.forEach((link) => {
-        const linked = activeFocusId !== null && (link.a === activeFocusId || link.b === activeFocusId);
+        const linked =
+          activeFocusId !== null && (link.a === activeFocusId || link.b === activeFocusId);
         link.mat.uniforms.uTime.value = elapsed;
         link.mat.uniforms.uIntensity.value = THREE.MathUtils.damp(
           link.mat.uniforms.uIntensity.value,
@@ -1305,7 +1330,9 @@ export function HeroNexusScene({
         const pkt = signalPackets[i];
         const isActivePath = activeFocusId !== null && pkt.ownerIds.includes(activeFocusId);
         const speedMult = isActivePath ? 1.45 : 1.0;
-        const u = profile.reducedMotion ? pkt.offset : (pkt.offset + elapsed * pkt.speed * speedMult) % 1;
+        const u = profile.reducedMotion
+          ? pkt.offset
+          : (pkt.offset + elapsed * pkt.speed * speedMult) % 1;
         pkt.curve.getPointAt(u, packetPos);
         pDummy.position.copy(packetPos);
         pDummy.rotation.set(0, 0, 0);
@@ -1384,7 +1411,13 @@ export function HeroNexusScene({
         container.removeChild(renderer.domElement);
       }
     };
-  }, [profile.dpr, profile.enableBloom, profile.particleCount, profile.reducedMotion, profile.webglSupported]);
+  }, [
+    profile.dpr,
+    profile.enableBloom,
+    profile.particleCount,
+    profile.reducedMotion,
+    profile.webglSupported,
+  ]);
 
   if (!profile.webglSupported) {
     return (
@@ -1395,7 +1428,11 @@ export function HeroNexusScene({
       >
         <div className="hero-visual__core">
           <img src="/assets/nexus-lab-icon-offwhite.svg" alt="" />
-          <span>SYSTEM · STRATEGY · CREATIVE<br />PERFORMANCE · DIGITAL</span>
+          <span>
+            SYSTEM · STRATEGY · CREATIVE
+            <br />
+            PERFORMANCE · DIGITAL
+          </span>
         </div>
       </div>
     );

@@ -204,9 +204,15 @@ export function BookACallLink({
               <span className="nexus-cta__avatars" aria-hidden="true">
                 <motion.span
                   className="nexus-cta__avatar nexus-cta__avatar--brand"
-                  initial={prefersReducedMotion ? { scale: 1, x: 0, opacity: 1 } : { scale: 0.45, x: -12, opacity: 0 }}
+                  initial={
+                    prefersReducedMotion
+                      ? { scale: 1, x: 0, opacity: 1 }
+                      : { scale: 0.45, x: -12, opacity: 0 }
+                  }
                   animate={{ scale: 1, x: 0, opacity: 1 }}
-                  transition={prefersReducedMotion ? { duration: 0.08 } : { ...AVATAR_SPRING, delay: 0.04 }}
+                  transition={
+                    prefersReducedMotion ? { duration: 0.08 } : { ...AVATAR_SPRING, delay: 0.04 }
+                  }
                 >
                   <img src="/assets/nexus-lab-icon-offwhite.svg" alt="" />
                 </motion.span>

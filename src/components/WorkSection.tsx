@@ -4,12 +4,12 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Sparkles } from 'lucide-react';
 import { SectionHeading } from './SectionHeading';
 import { WorkCard } from './WorkCard';
-import { workConcepts } from '../data';
+import { workConcepts } from '@/data';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const filters = ['All', 'Brand', 'Creative', 'Digital'] as const;
-type WorkFilter = typeof filters[number];
+type WorkFilter = (typeof filters)[number];
 
 export function WorkSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -20,7 +20,10 @@ export function WorkSection() {
   const [activeCardIdx, setActiveCardIdx] = useState(0);
 
   const visibleWork = useMemo(
-    () => (workFilter === 'All' ? workConcepts : workConcepts.filter((item) => item.category === workFilter)),
+    () =>
+      workFilter === 'All'
+        ? workConcepts
+        : workConcepts.filter((item) => item.category === workFilter),
     [workFilter],
   );
 
@@ -31,7 +34,6 @@ export function WorkSection() {
     if (!section || !track) return;
 
     if (workFilter !== 'All') {
-      setActiveCardIdx(0);
       gsap.set(track, { clearProps: 'transform' });
       if (progressBarRef.current) progressBarRef.current.style.transform = 'scaleX(1)';
       const t = window.setTimeout(() => ScrollTrigger.refresh(), 50);
@@ -131,11 +133,16 @@ export function WorkSection() {
               <div className="work-filters" role="group" aria-label="Filter creative directions">
                 {filters.map((filter) => (
                   <button
-                    className={workFilter === filter ? 'work-filter work-filter--active' : 'work-filter'}
+                    className={
+                      workFilter === filter ? 'work-filter work-filter--active' : 'work-filter'
+                    }
                     key={filter}
                     type="button"
                     aria-pressed={workFilter === filter}
-                    onClick={() => setWorkFilter(filter)}
+                    onClick={() => {
+                      setWorkFilter(filter);
+                      setActiveCardIdx(0);
+                    }}
                   >
                     {filter}
                   </button>
@@ -143,7 +150,9 @@ export function WorkSection() {
               </div>
               {workFilter === 'All' && (
                 <div className="work-rail-meta" aria-hidden="true">
-                  <span>0{activeCardIdx + 1} / 0{workConcepts.length}</span>
+                  <span>
+                    0{activeCardIdx + 1} / 0{workConcepts.length}
+                  </span>
                   <div className="work-rail-bar">
                     <span ref={progressBarRef} className="work-rail-bar__fill" />
                   </div>
@@ -169,7 +178,8 @@ export function WorkSection() {
           </div>
 
           <p className="work-note">
-            <Sparkles size={15} /> Interactive 3D concept studies for demonstration. Hover to inspect geometry; client case studies can be added when approved for publication.
+            <Sparkles size={15} /> Interactive 3D concept studies for demonstration. Hover to
+            inspect geometry; client case studies can be added when approved for publication.
           </p>
         </div>
       </div>

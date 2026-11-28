@@ -56,7 +56,10 @@ export function Footer() {
             >
               <img src="/assets/nexus-lab-logo-offwhite.png" alt="Nexus Lab" />
             </a>
-            <p>Strategy. Creativity. Growth.<br />A connected marketing partner for ambitious brands.</p>
+            <p>
+              Strategy. Creativity. Growth.
+              <br />A connected marketing partner for ambitious brands.
+            </p>
           </div>
           <div className="footer-nav-wrap footer-reveal">
             <p className="footer-label">EXPLORE</p>
@@ -77,14 +80,14 @@ export function Footer() {
           </div>
           <div className="footer-contact-link footer-reveal">
             <p className="footer-contact-link__eyebrow">Have a good one in mind?</p>
-            <GetInTouch
-              href="#contact"
-              onNavigateHash={scrollToSectionHash}
-            />
+            <GetInTouch href="#contact" onNavigateHash={scrollToSectionHash} />
           </div>
         </div>
 
-        <section className="footer-wordmark-stage footer-reveal" aria-label="Interactive NexusLab Bezier typography">
+        <section
+          className="footer-wordmark-stage footer-reveal"
+          aria-label="Interactive NexusLab Bezier typography"
+        >
           <div className="footer-wordmark-stage__bar">
             <span>NEXUS LAB · INTERACTIVE SIGNATURE</span>
             <span>DRAG ANY ANCHOR NODE</span>
@@ -101,7 +104,9 @@ export function Footer() {
 
         <div className="footer-bottom footer-reveal">
           <span>© {new Date().getFullYear()} Nexus Lab. All rights reserved.</span>
-          <span>MADE TO MOVE BRANDS FORWARD <i aria-hidden="true">✳</i></span>
+          <span>
+            MADE TO MOVE BRANDS FORWARD <i aria-hidden="true">✳</i>
+          </span>
           <a
             href="#top"
             onClick={(e) => {

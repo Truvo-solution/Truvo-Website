@@ -70,13 +70,23 @@ export function getQualityProfile(): QualityProfile {
   };
 }
 
+export function isSameProfile(a: QualityProfile, b: QualityProfile): boolean {
+  return (Object.keys(a) as Array<keyof QualityProfile>).every((key) => a[key] === b[key]);
+}
+
 export function useQualityProfile(): QualityProfile {
   const [profile, setProfile] = useState<QualityProfile>(() => getQualityProfile());
 
   useEffect(() => {
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const mobileQuery = window.matchMedia('(max-width: 820px)');
-    const update = () => setProfile(getQualityProfile());
+    // Keep the previous object when nothing changed, so consumers do not re-render on
+    // every resize event (e.g. the mobile address bar showing/hiding).
+    const update = () =>
+      setProfile((current) => {
+        const next = getQualityProfile();
+        return isSameProfile(current, next) ? current : next;
+      });
 
     motionQuery.addEventListener('change', update);
     mobileQuery.addEventListener('change', update);

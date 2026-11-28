@@ -46,7 +46,9 @@ export function Header() {
   useEffect(() => {
     const updateScroll = () => {
       const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      setScrollProgress(scrollable <= 0 ? 0 : Math.min(1, Math.max(0, window.scrollY / scrollable)));
+      setScrollProgress(
+        scrollable <= 0 ? 0 : Math.min(1, Math.max(0, window.scrollY / scrollable)),
+      );
 
       let current = '';
       const probeY = 140;
@@ -90,7 +92,11 @@ export function Header() {
           <img src="/assets/nexus-lab-logo-offwhite.png" alt="Nexus Lab" />
         </a>
 
-        <nav className={`main-nav ${menuOpen ? 'main-nav--open' : ''}`} id="primary-navigation" aria-label="Primary navigation">
+        <nav
+          className={`main-nav ${menuOpen ? 'main-nav--open' : ''}`}
+          id="primary-navigation"
+          aria-label="Primary navigation"
+        >
           {navItems.map((item) => (
             <a
               key={item.href}

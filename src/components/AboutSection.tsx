@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight } from 'lucide-react';
 import { TiltSurface } from './TiltSurface';
-import { principles } from '../data';
+import { principles } from '@/data';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -100,7 +100,11 @@ export function AboutSection() {
   }, []);
 
   return (
-    <section ref={sectionRef} className="about-section about-section--sticky section-pad" id="about">
+    <section
+      ref={sectionRef}
+      className="about-section about-section--sticky section-pad"
+      id="about"
+    >
       <div ref={ghostTextRef} className="about-ghost-type" aria-hidden="true">
         NEXUS LAB
       </div>
@@ -113,10 +117,10 @@ export function AboutSection() {
             </p>
             <h2>Built around the bigger picture.</h2>
             <p className="about-manifesto">
-              Nexus Lab brings{' '}
-              <span className="about-highlight">the thinking and the making</span> closer together.
-              We look <span className="about-highlight">beyond isolated tactics</span> to understand
-              how each part of your marketing can create{' '}
+              Nexus Lab brings <span className="about-highlight">the thinking and the making</span>{' '}
+              closer together. We look{' '}
+              <span className="about-highlight">beyond isolated tactics</span> to understand how
+              each part of your marketing can create{' '}
               <span className="about-highlight">more value for the whole</span>.
             </p>
           </div>

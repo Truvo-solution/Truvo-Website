@@ -1,0 +1,7 @@
+{
+  "$comment": "Known serious violations from audit A-16, recorded 2026-11-29 on the legacy app. Counts may only go down. P2 must empty this file.",
+  "allowed": {
+    "color-contrast": 39,
+    "label-content-name-mismatch": 4
+  }
+}

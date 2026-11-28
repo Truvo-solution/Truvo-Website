@@ -44,11 +44,7 @@ export function ReviewsSection({ testimonials }: ReviewsSectionProps = {}) {
 
         introTl
           .from('.reviews-eyebrow', { y: 18, opacity: 0, duration: 0.62, ease: 'power3.out' })
-          .from(
-            '.reviews-line-inner',
-            { yPercent: 112, duration: 0.88, stagger: 0.12 },
-            '-=0.38',
-          )
+          .from('.reviews-line-inner', { yPercent: 112, duration: 0.88, stagger: 0.12 }, '-=0.38')
           .from(
             '.reviews-accent-rule',
             { scaleX: 0, transformOrigin: '0 50%', duration: 0.72, ease: 'power3.out' },
@@ -259,7 +255,8 @@ export function ReviewsSection({ testimonials }: ReviewsSectionProps = {}) {
 
           <div className="reviews-header__right">
             <p className="reviews-header__description">
-              Great marketing is built on strong partnerships. We believe in clear thinking, thoughtful collaboration and work that moves businesses forward.
+              Great marketing is built on strong partnerships. We believe in clear thinking,
+              thoughtful collaboration and work that moves businesses forward.
             </p>
             <p className="reviews-header__subline">
               A closer look at what working with Nexus Lab should feel like.
@@ -267,7 +264,8 @@ export function ReviewsSection({ testimonials }: ReviewsSectionProps = {}) {
             {showingDemo && (
               <p className="reviews-demo-notice" role="note">
                 <span className="reviews-demo-notice__dot" aria-hidden="true" />
-                Illustrative placeholder profiles shown in development preview only — excluded from production until client-authorised reviews are approved.
+                Illustrative placeholder profiles shown in development preview only — excluded from
+                production until client-authorised reviews are approved.
               </p>
             )}
           </div>
@@ -283,7 +281,8 @@ export function ReviewsSection({ testimonials }: ReviewsSectionProps = {}) {
               Every partnership starts with a conversation. Let&apos;s make the next one count.
             </p>
             <p className="reviews-empty-statement__sub">
-              We publish client perspectives only with explicit written permission from the Sri Lankan businesses and teams we partner with.
+              We publish client perspectives only with explicit written permission from the Sri
+              Lankan businesses and teams we partner with.
             </p>
           </div>
         )}

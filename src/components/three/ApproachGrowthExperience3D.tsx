@@ -9,9 +9,9 @@ import {
   createBrushedMetalRoughnessMap,
   createStudioEnvironment,
   disposeObject3D,
-} from '../../lib/three/nexusGeometry';
-import { useQualityProfile } from '../../lib/qualityProfile';
-import { APPROACH_STAGES } from '../../data';
+} from '@/lib/three/nexusGeometry';
+import { useQualityProfile } from '@/lib/qualityProfile';
+import { APPROACH_STAGES } from '@/data';
 
 export interface ApproachGrowthExperience3DProps {
   /** Scroll progress [0..1] mutated directly by GSAP ScrollTrigger scrub (zero React re-renders per frame). */
@@ -47,7 +47,11 @@ function easeOutCubic(x: number): number {
  * Generates crisp 3D-space numeric beacon badge textures (01–04) anchored directly above
  * each glowing milestone node on the 3D trajectory curve.
  */
-function createBeaconBadgeTexture(text: string, active: boolean, maxAnisotropy: number): THREE.CanvasTexture {
+function createBeaconBadgeTexture(
+  text: string,
+  active: boolean,
+  maxAnisotropy: number,
+): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 192;
   canvas.height = 96;
@@ -204,7 +208,11 @@ function createScrollGridMaterial(): THREE.ShaderMaterial {
   });
 }
 
-function buildCurtainGeometry(curve: THREE.CatmullRomCurve3, baseY: number, segments = 80): THREE.BufferGeometry {
+function buildCurtainGeometry(
+  curve: THREE.CatmullRomCurve3,
+  baseY: number,
+  segments = 80,
+): THREE.BufferGeometry {
   const positions: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
@@ -247,13 +255,17 @@ function mulberry32(seed: number): () => number {
 }
 
 // Keyframed camera choreography tailored for the full-width expanded OUR APPROACH 3D stage
-const CAM_WAYPOINTS: Array<{ p: number; pos: [number, number, number]; target: [number, number, number] }> = [
-  { p: 0.00, pos: [-1.45, 1.48, 8.8], target: [-0.85, 0.34, 0.0] },   // 01 Discover: foundation entry
-  { p: 0.22, pos: [-1.25, 1.88, 7.2], target: [-0.55, 0.52, 0.0] },   // 01->02 glide across early bars
-  { p: 0.40, pos: [-0.45, 2.08, 6.4], target: [-0.35, 0.72, 0.14] },  // 02 Define: mid-trajectory inflection
-  { p: 0.64, pos: [1.42, 2.45, 6.25], target: [0.65, 1.08, 0.14] },   // 03 Create: accelerating build climb
-  { p: 0.84, pos: [0.55, 2.58, 7.65], target: [0.22, 0.92, 0.0] },    // 04 Improve: volumetric convergence
-  { p: 1.00, pos: [1.15, 2.24, 7.25], target: [0.05, 0.72, 0.0] },    // Signature full-system reveal
+const CAM_WAYPOINTS: Array<{
+  p: number;
+  pos: [number, number, number];
+  target: [number, number, number];
+}> = [
+  { p: 0.0, pos: [-1.45, 1.48, 8.8], target: [-0.85, 0.34, 0.0] }, // 01 Discover: foundation entry
+  { p: 0.22, pos: [-1.25, 1.88, 7.2], target: [-0.55, 0.52, 0.0] }, // 01->02 glide across early bars
+  { p: 0.4, pos: [-0.45, 2.08, 6.4], target: [-0.35, 0.72, 0.14] }, // 02 Define: mid-trajectory inflection
+  { p: 0.64, pos: [1.42, 2.45, 6.25], target: [0.65, 1.08, 0.14] }, // 03 Create: accelerating build climb
+  { p: 0.84, pos: [0.55, 2.58, 7.65], target: [0.22, 0.92, 0.0] }, // 04 Improve: volumetric convergence
+  { p: 1.0, pos: [1.15, 2.24, 7.25], target: [0.05, 0.72, 0.0] }, // Signature full-system reveal
 ];
 
 function sampleCameraWaypoints(p: number, outPos: THREE.Vector3, outTarget: THREE.Vector3): void {
@@ -634,7 +646,11 @@ export default function ApproachGrowthExperience3D({
       pinGeo.translate(0, -pt.y / 2, 0);
       const pin = new THREE.Mesh(
         pinGeo,
-        new THREE.MeshBasicMaterial({ color: BRAND_COLORS.offwhite, transparent: true, opacity: 0.24 }),
+        new THREE.MeshBasicMaterial({
+          color: BRAND_COLORS.offwhite,
+          transparent: true,
+          opacity: 0.24,
+        }),
       );
 
       // Crisp 3D numeric index badge floating just above each milestone beacon
@@ -680,7 +696,11 @@ export default function ApproachGrowthExperience3D({
     // Instanced Volumetric Particle Constellation converging as stages progress to Improve
     const particleCount = isLightGpu ? 240 : profile.tier === 'high' ? 1100 : 600;
     const kwGeo = new THREE.OctahedronGeometry(0.015, 0);
-    const kwMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.72 });
+    const kwMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.72,
+    });
     const constellationCloud = new THREE.InstancedMesh(kwGeo, kwMat, particleCount);
 
     const rand = mulberry32(8421);
@@ -786,7 +806,9 @@ export default function ApproachGrowthExperience3D({
         const lineEl = svgLinesRef.current[idx];
         const dotEl = svgDotsRef.current[idx];
 
-        const enterT = simplified ? 1 : easeOutCubic(smoothstep(stageSpec.enterStart, stageSpec.enterEnd, p));
+        const enterT = simplified
+          ? 1
+          : easeOutCubic(smoothstep(stageSpec.enterStart, stageSpec.enterEnd, p));
         const inStageWindow = p >= stageSpec.focusStart && p < stageSpec.focusEnd;
         const isPrimaryFocus =
           explicitHover === idx ||
@@ -841,9 +863,10 @@ export default function ApproachGrowthExperience3D({
       const elapsed = profile.reducedMotion ? 0 : timer.getElapsed();
 
       const targetP = staticFinal ? 1 : THREE.MathUtils.clamp(progressRef.current, 0, 1);
-      smoothP = profile.reducedMotion || staticFinal
-        ? targetP
-        : THREE.MathUtils.damp(smoothP, targetP, mobileBackground ? 7.5 : 9.5, delta);
+      smoothP =
+        profile.reducedMotion || staticFinal
+          ? targetP
+          : THREE.MathUtils.damp(smoothP, targetP, mobileBackground ? 7.5 : 9.5, delta);
 
       const p = smoothP;
 
@@ -866,7 +889,8 @@ export default function ApproachGrowthExperience3D({
       // Portrait mobile framing: pull camera gently back so all 9 bars, curve & 4 beacons stay visible
       if (mobileBackground) {
         const aspect = hostW / Math.max(hostH, 1);
-        const portraitZBoost = aspect < 0.9 ? THREE.MathUtils.clamp((0.92 - aspect) * 9.8, 1.2, 4.6) : 0.6;
+        const portraitZBoost =
+          aspect < 0.9 ? THREE.MathUtils.clamp((0.92 - aspect) * 9.8, 1.2, 4.6) : 0.6;
         desiredCamPos.z += portraitZBoost;
         desiredCamPos.y += 0.28 + Math.sin(elapsed * 0.55) * 0.08;
         desiredCamPos.x += Math.cos(elapsed * 0.38) * 0.14;
@@ -890,9 +914,24 @@ export default function ApproachGrowthExperience3D({
         camera.position.x = THREE.MathUtils.damp(camera.position.x, desiredCamPos.x, 6.5, delta);
         camera.position.y = THREE.MathUtils.damp(camera.position.y, desiredCamPos.y, 6.5, delta);
         camera.position.z = THREE.MathUtils.damp(camera.position.z, desiredCamPos.z, 6.5, delta);
-        currentCamTarget.x = THREE.MathUtils.damp(currentCamTarget.x, desiredCamTarget.x, 6.5, delta);
-        currentCamTarget.y = THREE.MathUtils.damp(currentCamTarget.y, desiredCamTarget.y, 6.5, delta);
-        currentCamTarget.z = THREE.MathUtils.damp(currentCamTarget.z, desiredCamTarget.z, 6.5, delta);
+        currentCamTarget.x = THREE.MathUtils.damp(
+          currentCamTarget.x,
+          desiredCamTarget.x,
+          6.5,
+          delta,
+        );
+        currentCamTarget.y = THREE.MathUtils.damp(
+          currentCamTarget.y,
+          desiredCamTarget.y,
+          6.5,
+          delta,
+        );
+        currentCamTarget.z = THREE.MathUtils.damp(
+          currentCamTarget.z,
+          desiredCamTarget.z,
+          6.5,
+          delta,
+        );
       }
       camera.lookAt(currentCamTarget);
 
@@ -905,7 +944,10 @@ export default function ApproachGrowthExperience3D({
         (mobileBackground ? Math.sin(elapsed * 0.32) * 0.06 : 0);
 
       // Floor grid & suspended analytics deck
-      gridMat.uniforms.uProgress.value = Math.max(0.06, p + (mobileBackground ? (elapsed * 0.04) % 1 : 0));
+      gridMat.uniforms.uProgress.value = Math.max(
+        0.06,
+        p + (mobileBackground ? (elapsed * 0.04) % 1 : 0),
+      );
       gridMat.uniforms.uOpacity.value = 0.54 + smoothstep(0.0, 0.14, p) * 0.32;
 
       const deckReveal = 0.3 + easeOutCubic(smoothstep(0.02, 0.2, p)) * 0.7;
@@ -920,7 +962,9 @@ export default function ApproachGrowthExperience3D({
       rimLight.intensity = 1.1 + smoothstep(0.18, 0.7, p) * 0.72;
       hemiLight.intensity = 0.46 + smoothstep(0.15, 0.85, p) * 0.34;
 
-      const curveDraw = (mobileBackground ? 0.2 : 0.14) + smoothstep(0.0, 0.84, p) * (mobileBackground ? 0.8 : 0.86);
+      const curveDraw =
+        (mobileBackground ? 0.2 : 0.14) +
+        smoothstep(0.0, 0.84, p) * (mobileBackground ? 0.8 : 0.86);
       growthCurve.getPointAt(THREE.MathUtils.clamp(curveDraw, 0.01, 0.99), scratchPt);
       orangeAccentLight.position.set(scratchPt.x, scratchPt.y + 0.55, scratchPt.z + 0.85);
       orangeAccentLight.intensity = 6.8 + curveDraw * 9.5 + (activeFocusStage !== null ? 3.2 : 0);
@@ -929,9 +973,10 @@ export default function ApproachGrowthExperience3D({
       barEntries.forEach((bar, i) => {
         const barStart = i * 0.072;
         const barEnd = barStart + 0.16;
-        const tRise = i <= 1
-          ? Math.max(0.45, easeOutCubic(smoothstep(barStart, barEnd, p)))
-          : easeOutCubic(smoothstep(barStart, barEnd, p));
+        const tRise =
+          i <= 1
+            ? Math.max(0.45, easeOutCubic(smoothstep(barStart, barEnd, p)))
+            : easeOutCubic(smoothstep(barStart, barEnd, p));
 
         const stageBoost = APPROACH_STAGES.reduce((acc, st, sIdx) => {
           if (st.barIndex !== i) return acc;
@@ -941,7 +986,9 @@ export default function ApproachGrowthExperience3D({
           return Math.max(acc, focused ? 1 : 0);
         }, 0);
 
-        const subtlePulse = mobileBackground ? Math.sin(elapsed * 1.6 + i * 0.55) * 0.025 * tRise : 0;
+        const subtlePulse = mobileBackground
+          ? Math.sin(elapsed * 1.6 + i * 0.55) * 0.025 * tRise
+          : 0;
         const h = Math.max(0.001, bar.targetH * tRise + stageBoost * 0.14 + subtlePulse);
         bar.group.visible = tRise > 0.008;
         bar.body.scale.y = h;
@@ -968,7 +1015,8 @@ export default function ApproachGrowthExperience3D({
       tubeMat.uniforms.uPulseCenter.value = mobileBackground
         ? (p * 0.7 + elapsed * 0.22) % 1
         : THREE.MathUtils.clamp(p * 1.12, 0, 1);
-      tubeMat.uniforms.uPulseBoost.value = 0.45 + pulseWindow * 1.3 + (activeFocusStage !== null ? 0.7 : 0);
+      tubeMat.uniforms.uPulseBoost.value =
+        0.45 + pulseWindow * 1.3 + (activeFocusStage !== null ? 0.7 : 0);
 
       curtainMat.uniforms.uReveal.value = smoothstep(0.06, 0.85, p);
       curtainMat.uniforms.uOpacity.value = 0.18 + smoothstep(0.2, 0.88, p) * 0.24;
@@ -976,12 +1024,13 @@ export default function ApproachGrowthExperience3D({
       // 4 Stage Beacons (Discover, Define, Create, Improve)
       stageNodes.forEach((node, idx) => {
         const st = APPROACH_STAGES[idx];
-        const appear = idx === 0
-          ? Math.max(0.75, easeOutCubic(smoothstep(st.enterStart, st.enterEnd, p)))
-          : easeOutCubic(smoothstep(st.enterStart - 0.03, st.enterEnd, p));
+        const appear =
+          idx === 0
+            ? Math.max(0.75, easeOutCubic(smoothstep(st.enterStart, st.enterEnd, p)))
+            : easeOutCubic(smoothstep(st.enterStart - 0.03, st.enterEnd, p));
         const isFocused =
           activeFocusStage === idx ||
-          (activeFocusStage === null && (p >= st.focusStart && p < st.focusEnd));
+          (activeFocusStage === null && p >= st.focusStart && p < st.focusEnd);
 
         node.group.visible = appear > 0.01;
         node.group.scale.setScalar(Math.max(0.001, appear * (isFocused ? 1.36 : 1.0)));
@@ -997,11 +1046,13 @@ export default function ApproachGrowthExperience3D({
       });
 
       // Flowing Energy Particles along the trajectory curve (scroll + gentle live flow)
-      const flowPresence = mobileBackground ? Math.max(0.55, smoothstep(0.1, 0.4, p)) : smoothstep(0.3, 0.5, p);
+      const flowPresence = mobileBackground
+        ? Math.max(0.55, smoothstep(0.1, 0.4, p))
+        : smoothstep(0.3, 0.5, p);
       flowMesh.visible = flowPresence > 0.01;
       if (flowMesh.visible) {
         for (let i = 0; i < flowCount; i++) {
-          const u = ((i / flowCount) + p * 2.4 + (mobileBackground ? elapsed * 0.16 : 0)) % 1;
+          const u = (i / flowCount + p * 2.4 + (mobileBackground ? elapsed * 0.16 : 0)) % 1;
           if (u > curveDraw) {
             dummy.scale.setScalar(0.0001);
           } else {
@@ -1032,7 +1083,11 @@ export default function ApproachGrowthExperience3D({
           const driftX = Math.sin(p * 6 + elapsed * 0.55 + s.phase) * 0.25;
           const driftY = Math.cos(p * 5 + elapsed * 0.45 + s.phase) * 0.2;
           const x = THREE.MathUtils.lerp(s.startX * 0.55 + driftX, s.targetX, convergeT);
-          const y = THREE.MathUtils.lerp(0.4 + Math.abs(s.startY) * 0.35 + driftY, s.targetY, convergeT);
+          const y = THREE.MathUtils.lerp(
+            0.4 + Math.abs(s.startY) * 0.35 + driftY,
+            s.targetY,
+            convergeT,
+          );
           const z = THREE.MathUtils.lerp(s.startZ * 0.55, s.targetZ, convergeT);
           dummy.position.set(x, y, z);
           dummy.rotation.set(p * 4 + elapsed * 0.4 + s.phase, p * 3, 0);
@@ -1100,7 +1155,17 @@ export default function ApproachGrowthExperience3D({
         host.removeChild(renderer.domElement);
       }
     };
-  }, [profile.dpr, profile.enableBloom, profile.reducedMotion, profile.tier, profile.webglSupported, progressRef, hoveredStepRef, simplified, mobileBackground]);
+  }, [
+    profile.dpr,
+    profile.enableBloom,
+    profile.reducedMotion,
+    profile.tier,
+    profile.webglSupported,
+    progressRef,
+    hoveredStepRef,
+    simplified,
+    mobileBackground,
+  ]);
 
   if (mobileBackground) {
     return (
@@ -1130,9 +1195,7 @@ export default function ApproachGrowthExperience3D({
         <span className="approach-growth-module__tag">
           <i aria-hidden="true" /> ORGANIC GROWTH TRAJECTORY
         </span>
-        <span className="approach-growth-module__meta">
-          DISCOVER · DEFINE · CREATE · IMPROVE
-        </span>
+        <span className="approach-growth-module__meta">DISCOVER · DEFINE · CREATE · IMPROVE</span>
       </div>
 
       <div className="approach-growth-module__viewport approach-growth-module__viewport--expanded">
@@ -1151,14 +1214,18 @@ export default function ApproachGrowthExperience3D({
                 className={`growth-leader ${hoveredStage === idx ? 'growth-leader--active' : ''}`}
               >
                 <line
-                  ref={(el) => { svgLinesRef.current[idx] = el; }}
+                  ref={(el) => {
+                    svgLinesRef.current[idx] = el;
+                  }}
                   x1="0"
                   y1="0"
                   x2="0"
                   y2="0"
                 />
                 <circle
-                  ref={(el) => { svgDotsRef.current[idx] = el; }}
+                  ref={(el) => {
+                    svgDotsRef.current[idx] = el;
+                  }}
                   cx="0"
                   cy="0"
                   r={hoveredStage === idx ? 4.5 : 3.2}
@@ -1173,7 +1240,9 @@ export default function ApproachGrowthExperience3D({
           {APPROACH_STAGES.map((stageSpec, idx) => (
             <button
               key={stageSpec.id}
-              ref={(el) => { cardRefs.current[idx] = el; }}
+              ref={(el) => {
+                cardRefs.current[idx] = el;
+              }}
               type="button"
               className={`growth-stat growth-stage ${stageSpec.slotClass} ${hoveredStage === idx ? 'growth-stat--active' : ''}`}
               aria-label={`Stage ${stageSpec.number}: ${stageSpec.title} — ${stageSpec.subtitle}`}
@@ -1206,7 +1275,9 @@ export default function ApproachGrowthExperience3D({
 
       <div className="approach-growth-module__footer">
         <span>NEXUS LAB PROCESS ARCHITECTURE</span>
-        <span>{simplified ? 'FOUR CONNECTED STAGES IN 3D' : 'SCROLL TO TRAVEL FROM DISCOVER TO IMPROVE'}</span>
+        <span>
+          {simplified ? 'FOUR CONNECTED STAGES IN 3D' : 'SCROLL TO TRAVEL FROM DISCOVER TO IMPROVE'}
+        </span>
       </div>
     </div>
   );

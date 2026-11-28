@@ -6,7 +6,7 @@ import { Mark, MarkerText } from '@/components/kokonutui/marker-text';
 import { BookACallLink } from './BookACallLink';
 import { scrollToSectionHash } from './Header';
 import { TiltSurface } from './TiltSurface';
-import { services } from '../data';
+import { services } from '@/data';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -15,8 +15,10 @@ export function ServicesSection() {
   const headingRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLSpanElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [headingRevealed, setHeadingRevealed] = useState(() =>
-    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  const [headingRevealed, setHeadingRevealed] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
 
   // Subtle viewport entrance for the WHAT WE DO headline & supporting copy
@@ -120,7 +122,11 @@ export function ServicesSection() {
   }, []);
 
   return (
-    <section ref={sectionRef} className="services-section services-section--sticky section-dark section-pad" id="services">
+    <section
+      ref={sectionRef}
+      className="services-section services-section--sticky section-dark section-pad"
+      id="services"
+    >
       <div className="container">
         <div className="services-sticky-layout">
           {/* Left Sticky Column */}
@@ -130,7 +136,8 @@ export function ServicesSection() {
               className={`section-heading section-heading--light section-heading--left services-heading-reveal ${headingRevealed ? 'services-heading-reveal--visible' : ''}`}
             >
               <p className="eyebrow">
-                <span className="eyebrow__mark" aria-hidden="true" />WHAT WE DO
+                <span className="eyebrow__mark" aria-hidden="true" />
+                WHAT WE DO
               </p>
 
               <MarkerText as="h2" gap={220} className="services-marker-heading">
@@ -147,11 +154,14 @@ export function ServicesSection() {
               </MarkerText>
 
               <p className="section-heading__description services-supporting-copy">
-                The right strategy sets the direction. The right creative makes people care. The right channels help turn that attention into action.
+                The right strategy sets the direction. The right creative makes people care. The
+                right channels help turn that attention into action.
               </p>
             </div>
 
-            <p className={`services-intro__aside services-supporting-aside ${headingRevealed ? 'services-supporting-aside--visible' : ''}`}>
+            <p
+              className={`services-intro__aside services-supporting-aside ${headingRevealed ? 'services-supporting-aside--visible' : ''}`}
+            >
               A connected set of capabilities, shaped around what your business needs next.
             </p>
 
@@ -182,7 +192,9 @@ export function ServicesSection() {
             </div>
 
             <div className="services-footnote services-footnote--sticky">
-              <span>0{activeIndex + 1} — 0{services.length}</span>
+              <span>
+                0{activeIndex + 1} — 0{services.length}
+              </span>
               <span>BUILT TO WORK TOGETHER, NOT IN SILOS.</span>
             </div>
           </div>
@@ -202,14 +214,18 @@ export function ServicesSection() {
                     <article className="service-card service-card--layered">
                       <div className="service-card__top">
                         <span className="service-card__number">{service.number} / 04</span>
-                        <span className="service-card__icon"><Icon size={22} strokeWidth={1.7} /></span>
+                        <span className="service-card__icon">
+                          <Icon size={22} strokeWidth={1.7} />
+                        </span>
                       </div>
                       <h3>{service.title}</h3>
                       <p className="service-card__lead">{service.description}</p>
                       <p className="service-card__detail">{service.detail}</p>
                       <div className="service-card__bottom">
                         <div className="tag-list">
-                          {service.tags.map((tag) => <span key={tag}>{tag}</span>)}
+                          {service.tags.map((tag) => (
+                            <span key={tag}>{tag}</span>
+                          ))}
                         </div>
                         <a
                           className="icon-link"

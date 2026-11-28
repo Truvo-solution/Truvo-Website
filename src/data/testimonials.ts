@@ -155,10 +155,7 @@ export function getVisibleTestimonials(
   }
 
   const demos = source.filter(
-    (item) =>
-      item.status === 'demo' &&
-      item.name.trim().length > 0 &&
-      item.quote.trim().length > 0,
+    (item) => item.status === 'demo' && item.name.trim().length > 0 && item.quote.trim().length > 0,
   );
   return { items: demos, showingDemo: demos.length > 0 };
 }
