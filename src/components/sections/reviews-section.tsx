@@ -4,23 +4,23 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { BookACallLink } from '@/components/BookACallLink';
 import { scrollToSectionHash } from '@/components/Header';
 import { TestimonialSection } from '@/components/ui/testimonial-section-1';
-import { getVisibleTestimonials, type Testimonial } from '@/data/testimonials';
+import type { Testimonial } from '@/content/schemas';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export interface ReviewsSectionProps {
-  /** Optional override for reviews; defaults to visible entries from src/data/testimonials.ts. */
-  testimonials?: Testimonial[];
+  /** Publishable reviews only (approved + written permission). The section renders nothing when empty. */
+  testimonials: Testimonial[];
 }
 
-export function ReviewsSection({ testimonials }: ReviewsSectionProps = {}) {
+export function ReviewsSection({ testimonials }: ReviewsSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const ghostTextRef = useRef<HTMLDivElement>(null);
   const ambientRingRef = useRef<HTMLDivElement>(null);
 
-  const { items: visibleTestimonials, showingDemo } = getVisibleTestimonials(testimonials);
+  const visibleTestimonials = testimonials;
 
-  // Reuse the established Nexus Lab GSAP + ScrollTrigger architecture:
+  // Reuse the established site GSAP + ScrollTrigger architecture:
   // Stage 01 (Entrance) -> Stage 02 (Staggered Card / Statement Reveal) -> Stage 03 (Focus + Parallax) -> Stage 04 (Exit)
   useEffect(() => {
     const section = sectionRef.current;
@@ -220,6 +220,9 @@ export function ReviewsSection({ testimonials }: ReviewsSectionProps = {}) {
     return () => mm.revert();
   }, [visibleTestimonials.length]);
 
+  // A-14: never show a reviews section without real, permission-granted reviews.
+  if (visibleTestimonials.length === 0) return null;
+
   return (
     <section
       ref={sectionRef}
@@ -259,33 +262,12 @@ export function ReviewsSection({ testimonials }: ReviewsSectionProps = {}) {
               thoughtful collaboration and work that moves businesses forward.
             </p>
             <p className="reviews-header__subline">
-              A closer look at what working with Nexus Lab should feel like.
+              A closer look at what working with TRUVO should feel like.
             </p>
-            {showingDemo && (
-              <p className="reviews-demo-notice" role="note">
-                <span className="reviews-demo-notice__dot" aria-hidden="true" />
-                Illustrative placeholder profiles shown in development preview only — excluded from
-                production until client-authorised reviews are approved.
-              </p>
-            )}
           </div>
         </header>
 
-        {/* Render approved reviews (or illustrative dev preview); show editorial message in production when empty */}
-        {visibleTestimonials.length > 0 ? (
-          <TestimonialSection testimonials={visibleTestimonials} />
-        ) : (
-          <div className="reviews-empty-statement">
-            <span className="reviews-empty-statement__label">AUTHENTIC PARTNERSHIPS</span>
-            <p className="reviews-empty-statement__quote">
-              Every partnership starts with a conversation. Let&apos;s make the next one count.
-            </p>
-            <p className="reviews-empty-statement__sub">
-              We publish client perspectives only with explicit written permission from the Sri
-              Lankan businesses and teams we partner with.
-            </p>
-          </div>
-        )}
+        <TestimonialSection testimonials={visibleTestimonials} />
 
         <div className="reviews-closing">
           <p className="reviews-closing__prompt">Let&apos;s build something worth talking about.</p>

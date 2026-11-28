@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4321;
+// Dedicated port so tests never reuse a running `npm run dev` server on 4321.
+const PORT = Number(process.env.PW_PORT ?? 4329);
 const isCI = Boolean(process.env.CI);
 // Locally, PW_CHANNEL=chrome reuses the installed Google Chrome instead of downloading a build.
 const channel = process.env.PW_CHANNEL;

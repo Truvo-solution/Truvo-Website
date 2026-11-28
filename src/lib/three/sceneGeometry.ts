@@ -10,8 +10,8 @@ export const BRAND_COLORS = {
   paper: 0xf1f0ec,
 } as const;
 
-// Exact outer and inner contours derived from /public/assets/nexus-lab-icon-offwhite.svg (402x220)
-const NEXUS_OUTER_POINTS: Array<[number, number]> = [
+// Exact outer and inner contours derived from /public/assets/brand/truvo-mark.svg (402x220)
+const MARK_OUTER_POINTS: Array<[number, number]> = [
   [20, 97],
   [20, 123],
   [23, 136],
@@ -67,7 +67,7 @@ const NEXUS_OUTER_POINTS: Array<[number, number]> = [
   [27, 74],
 ];
 
-const NEXUS_INNER_POINTS: Array<[number, number]> = [
+const MARK_INNER_POINTS: Array<[number, number]> = [
   [56, 108],
   [58, 96],
   [66, 80],
@@ -119,12 +119,12 @@ function toNormalizedVectors(points: Array<[number, number]>, scale: number): TH
   return points.map(([x, y]) => new THREE.Vector2((x - cx) * scale, -(y - cy) * scale));
 }
 
-export function createNexusMarkShape(scale = 0.0086): THREE.Shape {
-  const outer = new THREE.SplineCurve(toNormalizedVectors(NEXUS_OUTER_POINTS, scale));
+export function createInfinityMarkShape(scale = 0.0086): THREE.Shape {
+  const outer = new THREE.SplineCurve(toNormalizedVectors(MARK_OUTER_POINTS, scale));
   const outerSampled = outer.getSpacedPoints(128);
   const shape = new THREE.Shape(outerSampled);
 
-  const inner = new THREE.SplineCurve(toNormalizedVectors(NEXUS_INNER_POINTS, scale));
+  const inner = new THREE.SplineCurve(toNormalizedVectors(MARK_INNER_POINTS, scale));
   const innerSampled = inner.getSpacedPoints(112);
   const hole = new THREE.Path(innerSampled);
   shape.holes.push(hole);
@@ -132,14 +132,14 @@ export function createNexusMarkShape(scale = 0.0086): THREE.Shape {
   return shape;
 }
 
-export function createNexusExtrudeGeometry(options?: {
+export function createInfinityMarkExtrudeGeometry(options?: {
   scale?: number;
   depth?: number;
   bevelThickness?: number;
   bevelSize?: number;
   bevelSegments?: number;
 }): THREE.ExtrudeGeometry {
-  const shape = createNexusMarkShape(options?.scale ?? 0.0086);
+  const shape = createInfinityMarkShape(options?.scale ?? 0.0086);
   const geo = new THREE.ExtrudeGeometry(shape, {
     depth: options?.depth ?? 0.24,
     bevelEnabled: true,
@@ -193,7 +193,7 @@ export function createStudioEnvironment(
     addPanel(0xe8e6e2, 2.4, [8, 3, 5], [5, 10]);
     // Cool rim edge left
     addPanel(0xcfd8ea, 1.8, [-9, 2, -4], [6, 9]);
-    // Signature Nexus vermilion accent light blade
+    // Signature TRUVO vermilion accent light blade
     addPanel(0xfa3002, 4.2, [4.5, -3.5, 4.5], [7, 2.2]);
     addPanel(0xfa3002, 2.4, [-6, -2.5, 3], [5, 2]);
     // Subtle dark floor bounce

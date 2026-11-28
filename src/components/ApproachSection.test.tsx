@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { resetMediaQueries, setMediaQueries } from '@tests/setup/vitest.setup';
 import { ApproachSection } from './ApproachSection';
-import { APPROACH_STAGES } from '@/data';
+import { approachStages as APPROACH_STAGES } from '@tests/fixtures/content';
 
 const DESKTOP = '(min-width: 1024px)';
 const MOBILE = '(max-width: 800px)';
@@ -21,32 +21,32 @@ beforeEach(() => resetMediaQueries());
 describe('ApproachSection', () => {
   it('renders all four process stages', () => {
     setMediaQueries({ [DESKTOP]: true });
-    render(<ApproachSection />);
+    render(<ApproachSection stages={APPROACH_STAGES} />);
     for (const stage of APPROACH_STAGES) expect(stageButton(stage.title)).toBeInTheDocument();
   });
 
   it('starts at the first stage on an animated desktop', () => {
     setMediaQueries({ [DESKTOP]: true });
-    render(<ApproachSection />);
+    render(<ApproachSection stages={APPROACH_STAGES} />);
     expect(stageButton(first.title)).toHaveAttribute('aria-pressed', 'true');
   });
 
   // Regression: static-mode stage selection moved from an effect to render-time state adjustment.
   it('shows the completed journey when reduced motion is preferred', () => {
     setMediaQueries({ [DESKTOP]: true, [REDUCED]: true });
-    render(<ApproachSection />);
+    render(<ApproachSection stages={APPROACH_STAGES} />);
     expect(stageButton(last.title)).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('shows the completed journey on tablet widths', () => {
-    render(<ApproachSection />);
+    render(<ApproachSection stages={APPROACH_STAGES} />);
     expect(stageButton(last.title)).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('lets users select a stage in static mode', async () => {
     const user = userEvent.setup();
     setMediaQueries({ [DESKTOP]: true, [REDUCED]: true });
-    render(<ApproachSection />);
+    render(<ApproachSection stages={APPROACH_STAGES} />);
     await user.click(stageButton(first.title));
     expect(stageButton(first.title)).toHaveAttribute('aria-pressed', 'true');
     expect(stageButton(last.title)).toHaveAttribute('aria-pressed', 'false');
@@ -54,7 +54,7 @@ describe('ApproachSection', () => {
 
   it('jumps to the completed journey when reduced motion is switched on later', () => {
     setMediaQueries({ [DESKTOP]: true });
-    render(<ApproachSection />);
+    render(<ApproachSection stages={APPROACH_STAGES} />);
     act(() => setMediaQueries({ [REDUCED]: true }));
     expect(stageButton(last.title)).toHaveAttribute('aria-pressed', 'true');
   });
@@ -62,7 +62,7 @@ describe('ApproachSection', () => {
   it('uses keyboard-operable stage pills on mobile and no click-only cards', async () => {
     const user = userEvent.setup();
     setMediaQueries({ [MOBILE]: true });
-    const { container } = render(<ApproachSection />);
+    const { container } = render(<ApproachSection stages={APPROACH_STAGES} />);
     const pill = stageButton(APPROACH_STAGES[1]!.title);
     pill.focus();
     await user.keyboard('{Enter}');

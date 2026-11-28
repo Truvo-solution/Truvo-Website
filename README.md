@@ -2,7 +2,7 @@
 
 Marketing website for TRUVO, built with **Astro 7** and **React islands**, plus Three.js, GSAP and Motion for the 3D and animation layer.
 
-> Status: production rebuild in progress (branch `feat/production-rebuild`). The public pages still carry the legacy "Nexus Lab" branding until phase P1. See `docs/IMPLEMENTATION_PLAN.md`.
+> Status: production rebuild in progress (branch `feat/production-rebuild`). See `docs/IMPLEMENTATION_PLAN.md`.
 
 ## Requirements
 
@@ -25,6 +25,7 @@ npm run test:e2e       # Playwright (build first)
 - `docs/IMPLEMENTATION_PLAN.md`: audit validation, baseline, phases, open business inputs
 - `docs/ARCHITECTURE.md`: ADR-001, toolchain, conventions
 - `docs/TESTING.md`: test layout, helpers, quality ratchets
+- `docs/CONTENT.md`: how to edit business content and the publication rules
 - `DEPLOYMENT.md`: deployment notes (rewritten in P5 with hosting decision R-9)
 
 ## Confidential material

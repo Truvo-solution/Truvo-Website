@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SectionHeading } from './SectionHeading';
-import { APPROACH_STAGES } from '@/data';
+import type { ApproachStageSpec } from '@/features/approach/stages';
 import { useQualityProfile } from '@/lib/qualityProfile';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -14,7 +14,11 @@ function suppressVelocity(untilRef: { current: number }, ms: number) {
 
 const ApproachGrowthExperience3D = lazy(() => import('./three/ApproachGrowthExperience3D'));
 
-export function ApproachSection() {
+export interface ApproachSectionProps {
+  stages: ApproachStageSpec[];
+}
+
+export function ApproachSection({ stages }: ApproachSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const mobileStageRefs = useRef<Array<HTMLElement | null>>([null, null, null, null]);
   const progressRef = useRef<number>(0);
@@ -43,7 +47,7 @@ export function ApproachSection() {
   const [staticModeApplied, setStaticModeApplied] = useState(false);
   if (isStaticMode !== staticModeApplied) {
     setStaticModeApplied(isStaticMode);
-    if (isStaticMode) setActiveStage(APPROACH_STAGES.length - 1);
+    if (isStaticMode) setActiveStage(stages.length - 1);
   }
 
   useEffect(() => {
@@ -184,7 +188,7 @@ export function ApproachSection() {
   }, [isDesktop, isMobileImmersive, isStaticMode]);
 
   const scrollToStage = (stageIndex: number) => {
-    const stage = APPROACH_STAGES[stageIndex];
+    const stage = stages[stageIndex];
     if (!stage) return;
 
     if (isMobileImmersive) {
@@ -227,6 +231,7 @@ export function ApproachSection() {
           {shouldLoad3D ? (
             <Suspense fallback={<div className="approach-growth-module__fallback" />}>
               <ApproachGrowthExperience3D
+                stages={stages}
                 progressRef={progressRef}
                 hoveredStepRef={hoveredStepRef}
                 simplified={false}
@@ -253,7 +258,7 @@ export function ApproachSection() {
           </div>
 
           <div className="approach-mobile-controls" role="group" aria-label="Process stages">
-            {APPROACH_STAGES.map((stage, idx) => {
+            {stages.map((stage, idx) => {
               const isActive = displayedMobileStage === idx;
               return (
                 <button
@@ -271,7 +276,7 @@ export function ApproachSection() {
           </div>
 
           <div className="approach-mobile-stages">
-            {APPROACH_STAGES.map((stage, idx) => {
+            {stages.map((stage, idx) => {
               const isActive = displayedMobileStage === idx;
               return (
                 <article
@@ -326,7 +331,7 @@ export function ApproachSection() {
                 knows what we're solving and what happens next.
               </p>
               <div className="approach-chapters" role="group" aria-label="Process stages">
-                {APPROACH_STAGES.map((stage, idx) => (
+                {stages.map((stage, idx) => (
                   <button
                     key={stage.id}
                     type="button"
@@ -368,6 +373,7 @@ export function ApproachSection() {
                 }
               >
                 <ApproachGrowthExperience3D
+                  stages={stages}
                   progressRef={progressRef}
                   hoveredStepRef={hoveredStepRef}
                   simplified={simplified}

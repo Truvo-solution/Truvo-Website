@@ -14,7 +14,12 @@ type FormFields = {
 
 const initialFields: FormFields = { name: '', email: '', company: '', service: '', message: '' };
 
-export function ContactForm() {
+export interface ContactFormProps {
+  /** Approved service names offered in the "What do you need?" select. */
+  serviceOptions: string[];
+}
+
+export function ContactForm({ serviceOptions }: ContactFormProps) {
   const [fields, setFields] = useState<FormFields>(initialFields);
   const [status, setStatus] = useState<FormState>('idle');
 
@@ -38,7 +43,7 @@ export function ContactForm() {
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...fields, source: 'Nexus Lab website' }),
+        body: JSON.stringify({ ...fields, source: 'TRUVO website' }),
       });
       if (!response.ok) throw new Error('The form endpoint returned an error.');
       setStatus('sent');
@@ -100,11 +105,10 @@ export function ContactForm() {
             onChange={(e) => update('service', e.target.value)}
           >
             <option value="">Choose a service</option>
-            <option>Brand strategy</option>
-            <option>Creative & content</option>
-            <option>Performance marketing</option>
-            <option>Website & funnel design</option>
-            <option>Full-funnel partnership</option>
+            {serviceOptions.map((option) => (
+              <option key={option}>{option}</option>
+            ))}
+            <option>Full marketing partnership</option>
             <option>Not sure yet</option>
           </select>
         </div>

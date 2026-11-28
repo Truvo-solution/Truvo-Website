@@ -3,7 +3,9 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { resetMediaQueries } from '@tests/setup/vitest.setup';
 import { WorkSection } from './WorkSection';
-import { workConcepts } from '@/data';
+import { siteContent } from '@tests/fixtures/content';
+
+const { workConcepts } = siteContent;
 
 beforeEach(() => resetMediaQueries());
 
@@ -13,20 +15,22 @@ function filterGroup() {
 
 describe('WorkSection', () => {
   it('renders every concept with "All" selected by default', () => {
-    render(<WorkSection />);
+    render(<WorkSection workConcepts={workConcepts} />);
     expect(within(filterGroup()).getByRole('button', { name: 'All' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
     expect(screen.getAllByRole('article')).toHaveLength(workConcepts.length);
-    expect(screen.getByText(`01 / 0${workConcepts.length}`)).toBeInTheDocument();
+    expect(
+      screen.getByText(`01 / ${String(workConcepts.length).padStart(2, '0')}`),
+    ).toBeInTheDocument();
   });
 
   it.each(['Brand', 'Creative', 'Digital'] as const)(
     'filters to %s concepts only',
     async (category) => {
       const user = userEvent.setup();
-      render(<WorkSection />);
+      render(<WorkSection workConcepts={workConcepts} />);
       await user.click(within(filterGroup()).getByRole('button', { name: category }));
 
       const expected = workConcepts.filter((c) => c.category === category);
@@ -47,18 +51,20 @@ describe('WorkSection', () => {
   // Regression: the active-card reset moved from an effect into the click handler.
   it('marks the first visible card active after switching filters and back', async () => {
     const user = userEvent.setup();
-    const { container } = render(<WorkSection />);
+    const { container } = render(<WorkSection workConcepts={workConcepts} />);
     await user.click(within(filterGroup()).getByRole('button', { name: 'Digital' }));
     await user.click(within(filterGroup()).getByRole('button', { name: 'All' }));
     const slides = container.querySelectorAll('.work-slide');
     expect(slides[0]).toHaveClass('work-slide--active');
     expect(container.querySelectorAll('.work-slide--active')).toHaveLength(1);
-    expect(screen.getByText(`01 / 0${workConcepts.length}`)).toBeInTheDocument();
+    expect(
+      screen.getByText(`01 / ${String(workConcepts.length).padStart(2, '0')}`),
+    ).toBeInTheDocument();
   });
 
   it('exposes filters as keyboard-operable toggle buttons', async () => {
     const user = userEvent.setup();
-    render(<WorkSection />);
+    render(<WorkSection workConcepts={workConcepts} />);
     const brand = within(filterGroup()).getByRole('button', { name: 'Brand' });
     brand.focus();
     await user.keyboard('{Enter}');

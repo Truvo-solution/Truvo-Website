@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
 test('home page loads with title, main heading and landmarks', async ({ page, pageErrors }) => {
   const response = await page.goto('/');
   expect(response?.status()).toBe(200);
-  await expect(page).toHaveTitle(/Strategy/);
+  await expect(page).toHaveTitle(/^TRUVO/);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.getByRole('banner')).toBeVisible();
   await expect(page.getByRole('main')).toBeVisible();

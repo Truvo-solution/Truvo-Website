@@ -2,6 +2,7 @@ import { useEffect, useState, type MouseEvent } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Menu, X } from 'lucide-react';
 import { BookACallLink } from './BookACallLink';
+import { TruvoLogo } from '@/shared/brand/TruvoLogo';
 
 const navItems = [
   { label: 'Services', href: '#services' },
@@ -86,10 +87,10 @@ export function Header() {
         <a
           className="brand-lockup"
           href="#top"
-          aria-label="Nexus Lab home"
+          aria-label="TRUVO home"
           onClick={handleAnchorClick('#top')}
         >
-          <img src="/assets/nexus-lab-logo-offwhite.png" alt="Nexus Lab" />
+          <TruvoLogo />
         </a>
 
         <nav

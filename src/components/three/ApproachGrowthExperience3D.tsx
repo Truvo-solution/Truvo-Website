@@ -9,11 +9,13 @@ import {
   createBrushedMetalRoughnessMap,
   createStudioEnvironment,
   disposeObject3D,
-} from '@/lib/three/nexusGeometry';
+} from '@/lib/three/sceneGeometry';
 import { useQualityProfile } from '@/lib/qualityProfile';
-import { APPROACH_STAGES } from '@/data';
+import type { ApproachStageSpec } from '@/features/approach/stages';
 
 export interface ApproachGrowthExperience3DProps {
+  /** Approved process stages (content text merged with scroll layout). Must be referentially stable. */
+  stages: ApproachStageSpec[];
   /** Scroll progress [0..1] mutated directly by GSAP ScrollTrigger scrub (zero React re-renders per frame). */
   progressRef: MutableRefObject<number>;
   /** Currently focused stage [0..3] from external header rail hover/click (or null for pure scroll control). */
@@ -58,7 +60,7 @@ function createBeaconBadgeTexture(
   const ctx = canvas.getContext('2d');
   if (ctx) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.font = '800 44px "Manrope", "DM Sans", sans-serif';
+    ctx.font = '800 44px "Manrope Variable", "DM Sans Variable", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.shadowColor = active ? 'rgba(250, 48, 2, 0.85)' : 'rgba(0, 0, 0, 0.9)';
@@ -291,6 +293,7 @@ function sampleCameraWaypoints(p: number, outPos: THREE.Vector3, outTarget: THRE
 }
 
 export default function ApproachGrowthExperience3D({
+  stages,
   progressRef,
   hoveredStepRef,
   simplified,
@@ -415,7 +418,7 @@ export default function ApproachGrowthExperience3D({
 
     const brushedMap = createBrushedMetalRoughnessMap(256);
 
-    // Architectural Materials (unchanged Nexus Lab material language)
+    // Architectural Materials (unchanged TRUVO material language)
     const deckMat = new THREE.MeshPhysicalMaterial({
       color: 0x09090d,
       metalness: 0.86,
@@ -529,7 +532,7 @@ export default function ApproachGrowthExperience3D({
     // 9 Sculpted 3D Bars sweeping upward from Discover -> Define -> Create -> Improve
     const barSpacing = 0.6;
     const startX = -((BAR_HEIGHTS.length - 1) * barSpacing) / 2;
-    const stageBarSet = new Set(APPROACH_STAGES.map((s) => s.barIndex));
+    const stageBarSet = new Set(stages.map((s) => s.barIndex));
 
     const barEntries: Array<{
       group: THREE.Group;
@@ -631,7 +634,7 @@ export default function ApproachGrowthExperience3D({
       isActiveTex: boolean;
     }> = [];
 
-    APPROACH_STAGES.forEach((stageSpec) => {
+    stages.forEach((stageSpec) => {
       const pt = curvePts[stageSpec.barIndex].clone();
       const g = new THREE.Group();
       g.position.copy(pt);
@@ -801,7 +804,7 @@ export default function ApproachGrowthExperience3D({
       const explicitHover = hoveredStageRef.current ?? hoveredStepRef.current;
       const finalReveal = smoothstep(0.86, 0.96, p);
 
-      APPROACH_STAGES.forEach((stageSpec, idx) => {
+      stages.forEach((stageSpec, idx) => {
         const cardEl = cardRefs.current[idx];
         const lineEl = svgLinesRef.current[idx];
         const dotEl = svgDotsRef.current[idx];
@@ -878,7 +881,7 @@ export default function ApproachGrowthExperience3D({
 
       if (mobileBackground && stage) {
         stage.dataset.progress = p.toFixed(3);
-        stage.dataset.stage = APPROACH_STAGES[stageIdx]?.id ?? 'discover';
+        stage.dataset.stage = stages[stageIdx]?.id ?? 'discover';
       }
 
       smoothPointer.x = THREE.MathUtils.damp(smoothPointer.x, pointer.x, 4.5, delta);
@@ -978,7 +981,7 @@ export default function ApproachGrowthExperience3D({
             ? Math.max(0.45, easeOutCubic(smoothstep(barStart, barEnd, p)))
             : easeOutCubic(smoothstep(barStart, barEnd, p));
 
-        const stageBoost = APPROACH_STAGES.reduce((acc, st, sIdx) => {
+        const stageBoost = stages.reduce((acc, st, sIdx) => {
           if (st.barIndex !== i) return acc;
           const focused =
             activeFocusStage === sIdx ||
@@ -1023,7 +1026,7 @@ export default function ApproachGrowthExperience3D({
 
       // 4 Stage Beacons (Discover, Define, Create, Improve)
       stageNodes.forEach((node, idx) => {
-        const st = APPROACH_STAGES[idx];
+        const st = stages[idx];
         const appear =
           idx === 0
             ? Math.max(0.75, easeOutCubic(smoothstep(st.enterStart, st.enterEnd, p)))
@@ -1165,6 +1168,7 @@ export default function ApproachGrowthExperience3D({
     hoveredStepRef,
     simplified,
     mobileBackground,
+    stages,
   ]);
 
   if (mobileBackground) {
@@ -1189,7 +1193,7 @@ export default function ApproachGrowthExperience3D({
     <div
       ref={stageRef}
       className={`approach-growth-module approach-growth-module--expanded ${sceneReady ? 'approach-growth-module--ready' : ''}`}
-      aria-label="Scroll-driven 3D Organic Growth Trajectory visualising Nexus Lab's four process stages: Discover, Define, Create, and Improve"
+      aria-label="Scroll-driven 3D Organic Growth Trajectory visualising TRUVO's four process stages: Discover, Define, Create, and Improve"
     >
       <div className="approach-growth-module__bar">
         <span className="approach-growth-module__tag">
@@ -1208,7 +1212,7 @@ export default function ApproachGrowthExperience3D({
         {/* Dynamic 3D-to-2D SVG leader lines connecting glowing 3D trajectory beacons to each stage marker */}
         {!simplified && (
           <svg className="approach-growth-module__leaders" aria-hidden="true">
-            {APPROACH_STAGES.map((stageSpec, idx) => (
+            {stages.map((stageSpec, idx) => (
               <g
                 key={stageSpec.id}
                 className={`growth-leader ${hoveredStage === idx ? 'growth-leader--active' : ''}`}
@@ -1237,7 +1241,7 @@ export default function ApproachGrowthExperience3D({
 
         {/* Four Anchored Process Stage Markers driven by the 3D scroll trajectory */}
         <div className={`growth-stats-layer ${simplified ? 'growth-stats-layer--simplified' : ''}`}>
-          {APPROACH_STAGES.map((stageSpec, idx) => (
+          {stages.map((stageSpec, idx) => (
             <button
               key={stageSpec.id}
               ref={(el) => {
@@ -1274,7 +1278,7 @@ export default function ApproachGrowthExperience3D({
       </div>
 
       <div className="approach-growth-module__footer">
-        <span>NEXUS LAB PROCESS ARCHITECTURE</span>
+        <span>TRUVO PROCESS ARCHITECTURE</span>
         <span>
           {simplified ? 'FOUR CONNECTED STAGES IN 3D' : 'SCROLL TO TRAVEL FROM DISCOVER TO IMPROVE'}
         </span>

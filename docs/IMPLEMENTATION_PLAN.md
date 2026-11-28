@@ -191,3 +191,29 @@ Behaviour-affecting changes in P0 (all covered by regression tests, see `docs/TE
 - Dev server binds to `127.0.0.1` instead of `0.0.0.0` (A-18).
 
 Not changed yet, by design: branding (P1), fonts (P1, decision R-8), bundle size and Lighthouse (P2/P3). JS output is about the same as baseline.
+
+### P1 Brand & content model: implemented (2026-11-29), not yet committed
+
+| Exit check                                                                                                    | Result                                                                                     |
+| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `npm run check` (format, lint, types, 107 unit/component tests, coverage gates, build, artifact + brand scan) | ✔ pass                                                                                     |
+| E2E local Chrome (`desktop-chromium`, `android-chromium`, `software-gl-chromium`)                             | ✔ 20 passed, 1 skipped by design                                                           |
+| Brand guard                                                                                                   | ✔ the build fails on any "nexus" in `dist/`; a unit test scans `src/` and `public/`        |
+| Self-hosted fonts                                                                                             | ✔ no requests to Google Fonts (e2e). Manrope and DM Sans variable fonts (OFL) are bundled. |
+| a11y ratchet                                                                                                  | tightened to 36 contrast / 3 label nodes (was 39/4)                                        |
+
+What changed:
+
+- **Brand:** TRUVO lockup made from the supplied infinity mark plus a real-text wordmark (header, footer, CTA avatar, hero fallback). New favicon follows Brand Identity Board item 10. Palette tokens `--truvo-*` use near-black `#080808` and soft neutral `#F4F4F2`. The Nexus Lab logo files, names, copy and `mailto` are removed.
+- **Content model:** Astro content collections (`src/content/data/*.json`, zod schemas) with approved-only publishing; see `docs/CONTENT.md`. Services now show the 8 official pillars in the deck's 4 groups. Process wording comes from the Company Profile.
+- **A-14 fixed:** the reviews section and the email row are not rendered without approved content. The fabricated demo testimonials are deleted.
+- **A-06 fixed:** fonts are self-hosted.
+- Testimonial images are https or same-origin only (mixed-content fix). The avatar fallback no longer uses "NL" initials.
+
+Decisions taken under the brand guide's own rules (reversible, please confirm):
+
+- **Logo (R-6):** the Brand Identity Board shows the infinity mark + TRUVO suite as official, so the supplied mark is used. The supplied SVG wordmark is Arial text, so the site sets "TRUVO" in Manrope 800 instead. An outlined wordmark file would replace this.
+- **Brand line (R-7):** two candidates conflict, "STRATEGY. CREATIVE. PERFORMANCE." (guide, "proposed") and "Trust In Every Build" (identity board). **Neither is published.** `site.json › brandLine` is `null`.
+- **Fonts (R-8):** kept Manrope + DM Sans (self-hosted). The guide's suggested Space Grotesk + Inter is a one-line token change if chosen.
+
+Still blocked: R-1 domain, R-2 email, R-3 legal name/address, R-4 phone, R-5 socials (UI hidden until set), R-14 location for preserving `Buissnes Suit/`.

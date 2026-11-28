@@ -4,14 +4,19 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Sparkles } from 'lucide-react';
 import { SectionHeading } from './SectionHeading';
 import { WorkCard } from './WorkCard';
-import { workConcepts } from '@/data';
+import type { WorkConcept } from '@/content/schemas';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const filters = ['All', 'Brand', 'Creative', 'Digital'] as const;
-type WorkFilter = (typeof filters)[number];
+type WorkFilter = 'All' | WorkConcept['category'];
+const CATEGORY_ORDER: WorkConcept['category'][] = ['Brand', 'Creative', 'Digital'];
+const pad = (n: number) => String(n).padStart(2, '0');
 
-export function WorkSection() {
+export interface WorkSectionProps {
+  workConcepts: WorkConcept[];
+}
+
+export function WorkSection({ workConcepts }: WorkSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLSpanElement>(null);
@@ -19,12 +24,18 @@ export function WorkSection() {
   const [workFilter, setWorkFilter] = useState<WorkFilter>('All');
   const [activeCardIdx, setActiveCardIdx] = useState(0);
 
+  // Only offer filters for categories that have approved concepts.
+  const filters = useMemo<WorkFilter[]>(
+    () => ['All', ...CATEGORY_ORDER.filter((c) => workConcepts.some((w) => w.category === c))],
+    [workConcepts],
+  );
+
   const visibleWork = useMemo(
     () =>
       workFilter === 'All'
         ? workConcepts
         : workConcepts.filter((item) => item.category === workFilter),
-    [workFilter],
+    [workFilter, workConcepts],
   );
 
   // Non-pinning GSAP ScrollTrigger scrub paired with native CSS sticky runway (zero pin-spacer conflicts)
@@ -151,7 +162,7 @@ export function WorkSection() {
               {workFilter === 'All' && (
                 <div className="work-rail-meta" aria-hidden="true">
                   <span>
-                    0{activeCardIdx + 1} / 0{workConcepts.length}
+                    {pad(activeCardIdx + 1)} / {pad(workConcepts.length)}
                   </span>
                   <div className="work-rail-bar">
                     <span ref={progressBarRef} className="work-rail-bar__fill" />
@@ -171,7 +182,7 @@ export function WorkSection() {
                   key={item.category}
                   className={`work-slide ${activeCardIdx === idx ? 'work-slide--active' : ''}`}
                 >
-                  <WorkCard item={item} />
+                  <WorkCard item={item} index={workConcepts.indexOf(item)} />
                 </div>
               ))}
             </div>

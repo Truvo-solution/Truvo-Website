@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDown, ArrowUpRight, Check } from 'lucide-react';
@@ -12,11 +12,22 @@ import { ReviewsSection } from './components/sections/reviews-section';
 import { AboutSection } from './components/AboutSection';
 import { ContactForm } from './components/ContactForm';
 import { Footer } from './components/Footer';
-import { HeroNexusScene, type DisciplineId } from './components/three/HeroNexusScene';
+import { HeroScene, type DisciplineId } from './components/three/HeroScene';
+import type { SiteContent } from '@/content/site-content';
+import { buildApproachStages } from '@/features/approach/stages';
 
 gsap.registerPlugin(ScrollTrigger);
 
-function App() {
+export interface AppProps {
+  content: SiteContent;
+}
+
+function App({ content }: AppProps) {
+  const { site, services, workConcepts, principles, testimonials } = content;
+  const approachStages = useMemo(
+    () => buildApproachStages(content.approachStages),
+    [content.approachStages],
+  );
   const [activeDiscipline, setActiveDiscipline] = useState<DisciplineId>('overview');
   const mainRef = useRef<HTMLElement>(null);
 
@@ -249,7 +260,7 @@ function App() {
         {/* SECTION 01 — HERO */}
         <section className="hero hero--3d section-dark" id="top">
           <div className="hero-3d-backdrop">
-            <HeroNexusScene
+            <HeroScene
               activeDiscipline={activeDiscipline}
               onSelectDiscipline={setActiveDiscipline}
             />
@@ -318,7 +329,7 @@ function App() {
         </section>
 
         {/* SECTION 02 — CAPABILITY PARALLAX RIBBON */}
-        <section className="capability-strip" aria-label="Nexus Lab capabilities">
+        <section className="capability-strip" aria-label="TRUVO capabilities">
           <div className="container capability-strip__inner">
             <p>
               ONE PARTNER.
@@ -326,31 +337,30 @@ function App() {
               <strong>CONNECTED CAPABILITIES.</strong>
             </p>
             <div className="capability-strip__items">
-              <span>Brand strategy</span>
-              <i />
-              <span>Creative & content</span>
-              <i />
-              <span>Performance</span>
-              <i />
-              <span>Digital experiences</span>
+              {services.map((service, index) => (
+                <Fragment key={service.id}>
+                  {index > 0 && <i />}
+                  <span>{service.title}</span>
+                </Fragment>
+              ))}
             </div>
           </div>
         </section>
 
         {/* SECTION 03 — SERVICES (Sticky Left Heading + 3D Layered Depth Stack) */}
-        <ServicesSection />
+        {services.length > 0 && <ServicesSection services={services} />}
 
         {/* SECTION 04 — WORK / CREATIVE DIRECTIONS (Pinned Horizontal 3D Showcase) */}
-        <WorkSection />
+        {workConcepts.length > 0 && <WorkSection workConcepts={workConcepts} />}
 
         {/* SECTION 05 — OUR APPROACH (6-Scene Scroll-Driven 3D Growth Experience + Process Journey) */}
-        <ApproachSection />
+        {approachStages.length > 0 && <ApproachSection stages={approachStages} />}
 
         {/* SECTION 06 — CLIENT REVIEWS / THE EXPERIENCE */}
-        <ReviewsSection />
+        <ReviewsSection testimonials={testimonials} />
 
-        {/* SECTION 07 — ABOUT / WHY NEXUS LAB (Sticky Storytelling + Orange Phrase Highlights) */}
-        <AboutSection />
+        {/* SECTION 07 — ABOUT / WHY TRUVO (Sticky Storytelling + Orange Phrase Highlights) */}
+        {principles.length > 0 && <AboutSection principles={principles} />}
 
         {/* SECTION 07 — FINAL CTA */}
         <section className="cta-band">
@@ -407,15 +417,17 @@ function App() {
                   <span>03</span> A willingness to move
                 </div>
               </div>
-              <div className="contact-cta-row">
-                <span className="contact-aside__label">PREFER DIRECT EMAIL?</span>
-                <BookACallLink
-                  variant="emailUs"
-                  size="sm"
-                  href="mailto:hello@nexuslab.agency"
-                  ariaLabel="Email Nexus Lab directly"
-                />
-              </div>
+              {site.contact.email && (
+                <div className="contact-cta-row">
+                  <span className="contact-aside__label">PREFER DIRECT EMAIL?</span>
+                  <BookACallLink
+                    variant="emailUs"
+                    size="sm"
+                    href={`mailto:${site.contact.email}`}
+                    ariaLabel="Email TRUVO directly"
+                  />
+                </div>
+              )}
             </div>
             <div className="contact-form-wrap">
               <div className="contact-form-heading">
@@ -424,12 +436,12 @@ function App() {
                   WE'LL TAKE IT FROM HERE <ArrowUpRight size={14} />
                 </span>
               </div>
-              <ContactForm />
+              <ContactForm serviceOptions={services.map((service) => service.title)} />
             </div>
           </div>
         </section>
       </main>
-      <Footer />
+      <Footer site={site} />
     </>
   );
 }

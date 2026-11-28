@@ -1,0 +1,42 @@
+[
+  {
+    "id": "strategy-digital",
+    "order": 1,
+    "status": "approved",
+    "title": "Strategy & digital marketing",
+    "description": "Research, positioning and a channel plan your marketing can build from.",
+    "detail": "Marketing strategy covers research, positioning, channel strategy and measurement. Digital marketing turns it into integrated channel planning and campaign execution.",
+    "icon": "compass",
+    "pillars": ["Marketing strategy", "Digital marketing"]
+  },
+  {
+    "id": "social-content",
+    "order": 2,
+    "status": "approved",
+    "title": "Social media & content",
+    "description": "Consistent content and an active presence where your audience spends time.",
+    "detail": "Social media management covers content planning, publishing coordination and community support. Content production covers creative direction and production coordination.",
+    "icon": "clapperboard",
+    "pillars": ["Social media management", "Content production"]
+  },
+  {
+    "id": "branding-creative",
+    "order": 3,
+    "status": "approved",
+    "title": "Branding & creative",
+    "description": "A recognisable identity and campaign ideas with a clear point of view.",
+    "detail": "Brand identity, campaign concepts and design assets that give your business a consistent look and voice across every touchpoint.",
+    "icon": "sparkles",
+    "pillars": ["Branding & creative"]
+  },
+  {
+    "id": "seo-web-paid",
+    "order": 4,
+    "status": "approved",
+    "title": "SEO, websites & paid advertising",
+    "description": "Be found, make the next step easy and put budget where it works.",
+    "detail": "SEO covers technical, on-page and content optimisation. Website development covers design, build, testing and ongoing improvement. Paid advertising covers campaign setup, optimisation and reporting.",
+    "icon": "panels-top-left",
+    "pillars": ["Search engine optimisation (SEO)", "Website development", "Paid advertising"]
+  }
+]

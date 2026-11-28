@@ -6,11 +6,18 @@ import { Mark, MarkerText } from '@/components/kokonutui/marker-text';
 import { BookACallLink } from './BookACallLink';
 import { scrollToSectionHash } from './Header';
 import { TiltSurface } from './TiltSurface';
-import { services } from '@/data';
+import type { Service } from '@/content/schemas';
+import { ICONS } from '@/shared/icons';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function ServicesSection() {
+export interface ServicesSectionProps {
+  services: Service[];
+}
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+export function ServicesSection({ services }: ServicesSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLSpanElement>(null);
@@ -182,10 +189,10 @@ export function ServicesSection() {
               <div className="services-rail__labels">
                 {services.map((s, idx) => (
                   <span
-                    key={s.number}
+                    key={s.id}
                     className={`services-rail__item ${activeIndex === idx ? 'services-rail__item--active' : ''}`}
                   >
-                    <i>{s.number}</i> {s.title}
+                    <i>{pad(idx + 1)}</i> {s.title}
                   </span>
                 ))}
               </div>
@@ -193,7 +200,7 @@ export function ServicesSection() {
 
             <div className="services-footnote services-footnote--sticky">
               <span>
-                0{activeIndex + 1} — 0{services.length}
+                {pad(activeIndex + 1)} — {pad(services.length)}
               </span>
               <span>BUILT TO WORK TOGETHER, NOT IN SILOS.</span>
             </div>
@@ -202,18 +209,20 @@ export function ServicesSection() {
           {/* Right 3D Layered Sticky Card Stack */}
           <div className="services-stack-column">
             {services.map((service, index) => {
-              const Icon = service.icon;
+              const Icon = ICONS[service.icon];
               const isActive = activeIndex === index;
               return (
                 <div
-                  key={service.number}
+                  key={service.id}
                   className={`service-stack-item ${isActive ? 'service-stack-item--active' : ''}`}
                   style={{ '--stack-index': index } as React.CSSProperties}
                 >
                   <TiltSurface className="service-stack-tilt" maxTilt={4.5}>
                     <article className="service-card service-card--layered">
                       <div className="service-card__top">
-                        <span className="service-card__number">{service.number} / 04</span>
+                        <span className="service-card__number">
+                          {pad(index + 1)} / {pad(services.length)}
+                        </span>
                         <span className="service-card__icon">
                           <Icon size={22} strokeWidth={1.7} />
                         </span>
@@ -223,7 +232,7 @@ export function ServicesSection() {
                       <p className="service-card__detail">{service.detail}</p>
                       <div className="service-card__bottom">
                         <div className="tag-list">
-                          {service.tags.map((tag) => (
+                          {service.pillars.map((tag) => (
                             <span key={tag}>{tag}</span>
                           ))}
                         </div>

@@ -5,9 +5,9 @@ import {
   createBrushedMetalRoughnessMap,
   createStudioEnvironment,
   disposeObject3D,
-} from '@/lib/three/nexusGeometry';
+} from '@/lib/three/sceneGeometry';
 import { useQualityProfile } from '@/lib/qualityProfile';
-import type { WorkConcept } from '@/data';
+import type { WorkConcept } from '@/content/schemas';
 
 interface WorkConceptCanvasProps {
   category: WorkConcept['category'];

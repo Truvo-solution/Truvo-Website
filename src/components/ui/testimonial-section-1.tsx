@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
-import type { Testimonial } from '@/data/testimonials';
+import type { Testimonial } from '@/content/schemas';
 
 export interface TestimonialSectionProps {
   testimonials: Testimonial[];
@@ -27,7 +27,8 @@ function getCardSlotClass(testimonial: Testimonial, index: number, total: number
 function isValidImageUrl(url?: string): url is string {
   if (!url) return false;
   const trimmed = url.trim();
-  return trimmed.startsWith('https://') || trimmed.startsWith('http://') || trimmed.startsWith('/');
+  // https or same-origin only: plain http would be blocked as mixed content.
+  return trimmed.startsWith('https://') || (trimmed.startsWith('/') && !trimmed.startsWith('//'));
 }
 
 function deriveInitials(testimonial: Testimonial): string {
@@ -38,7 +39,7 @@ function deriveInitials(testimonial: Testimonial): string {
   if (parts.length >= 2) {
     return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
   }
-  return (parts[0]?.slice(0, 2) || 'NL').toUpperCase();
+  return (parts[0]?.slice(0, 2) || '?').toUpperCase();
 }
 
 interface TestimonialAvatarProps {
