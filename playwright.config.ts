@@ -29,11 +29,40 @@ export default defineConfig({
     timeout: 60_000,
   },
   projects: [
-    { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'], channel } },
-    { name: 'desktop-firefox', use: { ...devices['Desktop Firefox'] } },
-    { name: 'desktop-webkit', use: { ...devices['Desktop Safari'] } },
-    { name: 'tablet-webkit', use: { ...devices['iPad (gen 11)'] } },
-    { name: 'iphone-webkit', use: { ...devices['iPhone 15'] } },
-    { name: 'android-chromium', use: { ...devices['Pixel 7'], channel } },
+    {
+      name: 'desktop-chromium',
+      testIgnore: /software-gl\.spec/,
+      use: { ...devices['Desktop Chrome'], channel },
+    },
+    {
+      name: 'software-gl-chromium',
+      testMatch: /software-gl\.spec/,
+      use: {
+        ...devices['Desktop Chrome'],
+        channel,
+        launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
+      },
+    },
+    {
+      name: 'desktop-firefox',
+      testIgnore: /software-gl\.spec/,
+      use: { ...devices['Desktop Firefox'] },
+    },
+    {
+      name: 'desktop-webkit',
+      testIgnore: /software-gl\.spec/,
+      use: { ...devices['Desktop Safari'] },
+    },
+    {
+      name: 'tablet-webkit',
+      testIgnore: /software-gl\.spec/,
+      use: { ...devices['iPad (gen 11)'] },
+    },
+    { name: 'iphone-webkit', testIgnore: /software-gl\.spec/, use: { ...devices['iPhone 15'] } },
+    {
+      name: 'android-chromium',
+      testIgnore: /software-gl\.spec/,
+      use: { ...devices['Pixel 7'], channel },
+    },
   ],
 });

@@ -10,7 +10,9 @@
 | `PW_CHANNEL=chrome npm run test:e2e -- --project=desktop-chromium --project=android-chromium` | Local run using the installed Google Chrome, with no browser download                        |
 | `npm run check`                                                                               | Everything CI's quality job runs                                                             |
 
-Playwright projects: `desktop-chromium`, `desktop-firefox`, `desktop-webkit`, `tablet-webkit` (iPad), `iphone-webkit` (iPhone 15), `android-chromium` (Pixel 7). These are **browser emulation**, not physical-device results.
+Playwright projects: `desktop-chromium`, `software-gl-chromium` (Chrome forced onto SwiftShader; runs `software-gl.spec.ts` only), `desktop-firefox`, `desktop-webkit`, `tablet-webkit` (iPad), `iphone-webkit` (iPhone 15), `android-chromium` (Pixel 7). These are **browser emulation**, not physical-device results.
+
+**WebGL coverage note:** GitHub's Linux runners have no GPU. Their browsers report software renderers (SwiftShader / llvmpipe), so since the fix below the site deliberately shows its static fallback there. **CI therefore verifies the fallback path. The live WebGL scenes are only exercised by local runs on real GPUs** (`PW_CHANNEL=chrome npm run test:e2e`). P3 adds dedicated scene-lifecycle tests.
 
 ## Test helpers
 
@@ -30,10 +32,11 @@ These are measured baselines that **may only get stricter**. None of them hides 
 
 ## Regression tests added in P0
 
-| Audit / change                                                                                        | Test                                                                                                                                     |
-| ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| A-12: `useQualityProfile` re-rendered every 3D component on every resize                              | `src/lib/qualityProfile.test.ts` › "does not re-render on resize when the profile is unchanged". Failed before the fix (2 renders vs 1). |
-| Work filter: active-card reset moved from an effect into the click handler                            | `src/components/WorkSection.test.tsx`                                                                                                    |
-| Approach static mode: moved from setState-in-effect to a render-time adjustment                       | `src/components/ApproachSection.test.tsx`                                                                                                |
-| Approach mobile cards: click-only `<article>` removed (keyboard users already have the stage buttons) | `ApproachSection.test.tsx` › "uses keyboard-operable stage pills…"                                                                       |
-| Confidential files and secrets must never ship                                                        | `scripts/lib/scan-dist.test.mjs`, plus `verify-dist` runs after every `npm run build`                                                    |
+| Audit / change                                                                                                                       | Test                                                                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| A-12: `useQualityProfile` re-rendered every 3D component on every resize                                                             | `src/lib/qualityProfile.test.ts` › "does not re-render on resize when the profile is unchanged". Failed before the fix (2 renders vs 1).      |
+| Work filter: active-card reset moved from an effect into the click handler                                                           | `src/components/WorkSection.test.tsx`                                                                                                         |
+| Approach static mode: moved from setState-in-effect to a render-time adjustment                                                      | `src/components/ApproachSection.test.tsx`                                                                                                     |
+| Approach mobile cards: click-only `<article>` removed (keyboard users already have the stage buttons)                                | `ApproachSection.test.tsx` › "uses keyboard-operable stage pills…"                                                                            |
+| Confidential files and secrets must never ship                                                                                       | `scripts/lib/scan-dist.test.mjs`, plus `verify-dist` runs after every `npm run build`                                                         |
+| CI run 46177778245 at `7cb3f44`: with software WebGL the 3D scenes froze the main thread for over 15 s, so the page was unresponsive | `qualityProfile.test.ts` › "software renderers fall back to static visuals" (7 cases, failed before the fix); `tests/e2e/software-gl.spec.ts` |

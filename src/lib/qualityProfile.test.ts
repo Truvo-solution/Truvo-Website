@@ -62,6 +62,79 @@ describe('detectWebGLSupport', () => {
   });
 });
 
+/** Fake WebGL context reporting a given renderer string (as browsers expose it). */
+function fakeGL(renderer: string | null, { debugExt = true } = {}) {
+  const DEBUG_RENDERER = 0x9246;
+  const RENDERER = 0x1f01;
+  return {
+    RENDERER,
+    getExtension: (name: string) =>
+      debugExt && name === 'WEBGL_debug_renderer_info'
+        ? { UNMASKED_RENDERER_WEBGL: DEBUG_RENDERER }
+        : null,
+    getParameter: (p: number) => (p === DEBUG_RENDERER || p === RENDERER ? renderer : null),
+  } as unknown as RenderingContext;
+}
+
+async function loadWith(
+  getContextImpl: (type: string, attrs?: WebGLContextAttributes) => RenderingContext | null,
+) {
+  vi.resetModules();
+  HTMLCanvasElement.prototype.getContext = vi.fn(
+    getContextImpl,
+  ) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+  return import('./qualityProfile');
+}
+
+// Regression (CI run 46178…): with software WebGL the 3D scenes froze the main thread for
+// more than 15 s, so visitors on blocklisted GPUs / VMs saw an unresponsive page.
+describe('detectWebGLSupport — software renderers fall back to static visuals', () => {
+  it.each([
+    'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)',
+    'llvmpipe (LLVM 15.0.7, 256 bits)',
+    'softpipe',
+    'Microsoft Basic Render Driver',
+    'Google SwiftShader',
+  ])('treats "%s" as unsupported', async (renderer) => {
+    const m = await loadWith((type) => (type === 'webgl2' ? fakeGL(renderer) : null));
+    expect(m.detectWebGLSupport()).toBe(false);
+  });
+
+  it('accepts a hardware renderer', async () => {
+    const m = await loadWith((type) =>
+      type === 'webgl2'
+        ? fakeGL('ANGLE (Intel, Intel(R) Graphics Direct3D11 vs_5_0 ps_5_0, D3D11)')
+        : null,
+    );
+    expect(m.detectWebGLSupport()).toBe(true);
+  });
+
+  it('reads the standard RENDERER string when the debug extension is unavailable (Firefox)', async () => {
+    const m = await loadWith((type) =>
+      type === 'webgl2' ? fakeGL('llvmpipe', { debugExt: false }) : null,
+    );
+    expect(m.detectWebGLSupport()).toBe(false);
+  });
+
+  it('accepts a context whose renderer cannot be read', async () => {
+    const m = await loadWith((type) =>
+      type === 'webgl2' ? fakeGL(null, { debugExt: false }) : null,
+    );
+    expect(m.detectWebGLSupport()).toBe(true);
+  });
+
+  it('asks the browser to refuse contexts with a major performance caveat', async () => {
+    const seen: Array<WebGLContextAttributes | undefined> = [];
+    const m = await loadWith((type, attrs) => {
+      seen.push(attrs);
+      return type === 'webgl' ? fakeGL('Apple GPU') : null;
+    });
+    expect(m.detectWebGLSupport()).toBe(true);
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen.every((a) => a?.failIfMajorPerformanceCaveat === true)).toBe(true);
+  });
+});
+
 describe('getQualityProfile', () => {
   it('returns the high tier on a capable desktop', async () => {
     const m = await load(true);
