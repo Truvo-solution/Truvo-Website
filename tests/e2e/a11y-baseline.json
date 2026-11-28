@@ -1,7 +1,0 @@
-{
-  "$comment": "Known serious violations from audit A-16. Counts may only go down. Recorded 2026-11-29: P0 39/4, P1 36/3 (max of desktop and mobile). P2 must empty this file.",
-  "allowed": {
-    "color-contrast": 36,
-    "label-content-name-mismatch": 3
-  }
-}

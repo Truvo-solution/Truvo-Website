@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { WorkConcept } from '@/content/schemas';
 import { ICONS } from '@/shared/icons';
 import { BookACallLink } from './BookACallLink';
-import { scrollToSectionHash } from './Header';
+import { scrollToSectionHash } from '@/shared/lib/scroll';
 import { WorkConceptCanvas } from './three/WorkConceptCanvas';
 
 type WorkCardProps = { item: WorkConcept; index: number };
@@ -39,7 +39,7 @@ export function WorkCard({ item, index }: WorkCardProps) {
             variant="sendEnquiry"
             size="sm"
             href="#contact"
-            ariaLabel={`Enquire about ${item.title}`}
+            ariaLabel={`Send enquiry about ${item.title}`}
             onNavigateHash={scrollToSectionHash}
           />
         </div>

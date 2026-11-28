@@ -15,9 +15,6 @@ export default defineConfig({
   reporter: isCI
     ? [['github'], ['html', { open: 'never' }]]
     : [['list'], ['html', { open: 'never' }]],
-  // TEMPORARY (P0 only): the legacy client-only app needs >5 s to hydrate under parallel CPU load
-  // (baseline TBT 9 s on mobile). P2 server-renders content and this returns to the 5 s default.
-  expect: { timeout: 15_000 },
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     trace: 'retain-on-failure',

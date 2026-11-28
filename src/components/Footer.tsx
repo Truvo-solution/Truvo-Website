@@ -5,7 +5,7 @@ import BezierAnchorType from './BezierAnchorType';
 import { TruvoLogo } from '@/shared/brand/TruvoLogo';
 import type { Site } from '@/content/schemas';
 import { GetInTouch } from './BookACallLink';
-import { scrollToSectionHash } from './Header';
+import { scrollToSectionHash } from '@/shared/lib/scroll';
 
 gsap.registerPlugin(ScrollTrigger);
 

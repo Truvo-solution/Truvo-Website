@@ -1,0 +1,139 @@
+/* Footer */
+.site-footer {
+  position: relative;
+  z-index: 8;
+  color: var(--truvo-offwhite);
+  background: #050505;
+  border-top: 1px solid rgba(227, 227, 227, 0.1);
+}
+.footer-main {
+  display: grid;
+  grid-template-columns: 1.2fr 0.6fr 1fr;
+  gap: 45px;
+  padding-block: 55px 48px;
+}
+.footer-brand .truvo-logo {
+  font-size: 28px;
+}
+.footer-brand p {
+  margin: 19px 0 0;
+  color: rgba(227, 227, 227, 0.62);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.footer-label {
+  margin: 4px 0 18px;
+  color: var(--truvo-orange);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+.footer-nav {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 12px 34px;
+}
+.footer-nav a {
+  color: rgba(227, 227, 227, 0.7);
+  font-size: 12px;
+  transition: color 0.2s ease;
+}
+.footer-nav a:hover {
+  color: var(--truvo-orange);
+}
+.footer-contact-link {
+  justify-self: end;
+  align-self: start;
+  color: rgba(227, 227, 227, 0.62);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.footer-contact-link__eyebrow {
+  margin: 0 0 12px;
+  color: rgba(227, 227, 227, 0.62);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.footer-wordmark-stage {
+  border-top: 1px solid rgba(227, 227, 227, 0.12);
+  padding-block: clamp(18px, 2.4vw, 28px) clamp(10px, 1.8vw, 20px);
+}
+.footer-wordmark-stage__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: rgba(227, 227, 227, 0.62);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+.footer-wordmark-stage__bar span:last-child {
+  color: var(--truvo-orange);
+}
+.footer-wordmark-stage__canvas {
+  width: 100%;
+  height: clamp(170px, 23vw, 310px);
+  margin-top: 6px;
+}
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  min-height: 55px;
+  border-top: 1px solid rgba(227, 227, 227, 0.12);
+  color: rgba(227, 227, 227, 0.62);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.footer-bottom span:nth-child(2) {
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+.footer-bottom i {
+  margin-left: 5px;
+  color: var(--truvo-orange);
+  font-size: 12px;
+  font-style: normal;
+}
+.footer-bottom a {
+  color: rgba(227, 227, 227, 0.68);
+}
+.footer-bottom a:hover {
+  color: var(--truvo-orange);
+}
+
+@media (max-width: 1100px) {
+  .hero-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(350px, 0.85fr);
+    gap: 30px;
+  }
+  .hero-visual {
+    min-height: 450px;
+  }
+  .hero-visual__core {
+    width: 160px;
+    height: 160px;
+  }
+  .orbit-node {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .services-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .service-card-tilt:nth-child(2) {
+    border-right: 0;
+  }
+  .service-card-tilt:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--line-dark);
+  }
+  .service-card {
+    min-height: 330px;
+  }
+  .about-layout {
+    grid-template-columns: 1fr 1.15fr;
+    gap: 45px;
+  }
+}

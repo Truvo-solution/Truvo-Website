@@ -1249,7 +1249,6 @@ export default function ApproachGrowthExperience3D({
               }}
               type="button"
               className={`growth-stat growth-stage ${stageSpec.slotClass} ${hoveredStage === idx ? 'growth-stat--active' : ''}`}
-              aria-label={`Stage ${stageSpec.number}: ${stageSpec.title} — ${stageSpec.subtitle}`}
               onMouseEnter={() => setHoveredStage(idx)}
               onMouseLeave={() => setHoveredStage(null)}
               onFocus={() => setHoveredStage(idx)}

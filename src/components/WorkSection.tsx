@@ -81,7 +81,8 @@ export function WorkSection({ workConcepts }: WorkSectionProps) {
               const dist = Math.abs(self.progress - targetCenter);
               const focus = Math.max(0, 1 - dist * 1.35);
               card.style.transform = `perspective(1200px) scale(${(0.95 + focus * 0.05).toFixed(3)}) rotateY(${((targetCenter - self.progress) * 6).toFixed(2)}deg)`;
-              card.style.opacity = (0.76 + focus * 0.24).toFixed(3);
+              // Dimming floor keeps the visible neighbour card above WCAG AA contrast.
+              card.style.opacity = (0.95 + focus * 0.05).toFixed(3);
             });
           },
         },

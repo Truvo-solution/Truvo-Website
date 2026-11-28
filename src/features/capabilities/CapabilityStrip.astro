@@ -1,0 +1,28 @@
+---
+import type { Service } from '@/content/schemas';
+
+interface Props {
+  services: Service[];
+}
+const { services } = Astro.props;
+---
+
+{services.length > 0 && (
+  <section class="capability-strip" aria-label="TRUVO capabilities">
+    <div class="container capability-strip__inner">
+      <p>
+        ONE PARTNER.
+        <br />
+        <strong>CONNECTED CAPABILITIES.</strong>
+      </p>
+      <div class="capability-strip__items">
+        {services.map((service, index) => (
+          <>
+            {index > 0 && <i />}
+            <span>{service.title}</span>
+          </>
+        ))}
+      </div>
+    </div>
+  </section>
+)}

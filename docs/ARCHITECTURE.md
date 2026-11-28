@@ -8,11 +8,11 @@
 
 ### Migration state
 
-| Phase        | Rendering                                                                                                                          |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| P0 (current) | `src/pages/index.astro` mounts the legacy `App` as **one** `client:only="react"` island. Behaviour is unchanged from the Vite SPA. |
-| P2           | Sections become `.astro` components (server-rendered HTML). Only interactive parts stay islands.                                   |
-| P3           | 3D scenes hydrate on idle/visible with static fallbacks and a shared lifecycle.                                                    |
+| Phase        | Rendering                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P0           | `src/pages/index.astro` mounts the legacy `App` as **one** `client:only="react"` island. Behaviour is unchanged from the Vite SPA.                                                                                                                                                                                                                                                                                                                                                                              |
+| P2 (current) | Every section is **server-rendered to HTML**. Static parts are `.astro` (hero copy, capability strip, CTA band, contact). Interactive sections reuse the existing React components as islands: Header `client:load`; hero 3D and hero CTA `client:idle`; Services, Work, Approach, About, Reviews, Footer, contact form and CTA buttons `client:visible` (600 px early). Page-level scroll choreography and in-page anchor handling live in `src/features/page/choreography.ts`. The hero entrance is CSS-only. |
+| P3           | 3D scenes hydrate on idle/visible with static fallbacks and a shared lifecycle.                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 ## Toolchain (verified 2026-11-28/29)
 
@@ -39,3 +39,9 @@
 ## Removed in P0 (confirmed dead code, no importers)
 
 `src/components/codrops/**` (≈ 1 MB including an 860 KB inline HTML string and vendored GSAP/Lenis copies), `src/licenses/codrops/**`, `StickyShowcaseSection.tsx` (empty), `MethodFlowScene.tsx`, `ApproachGrowthGraph3D.tsx`, `HeroVisual.tsx`, `ServiceCard.tsx`, `components.json` (shadcn config without Tailwind), `FRONTEND_SKILL_NOTES.md`, the Vite entry files (`index.html`, `main.tsx`, `vite.config.ts`, `tsconfig.app/node.json`), and the direct `vite` / `@vitejs/plugin-react` dependencies (Astro provides them).
+
+## Rendering rules (P2)
+
+- **Hydration safety:** hooks that read the browser must use `useSyncExternalStore` with a server snapshot (`useMediaQuery`, `useQualityProfile`). The server snapshot reports _no WebGL_, so the HTML contains the static fallback and the 3D scene mounts after hydration.
+- **No functions across the island boundary:** islands only receive serializable props. In-page links work without callbacks through the delegated handler in `choreography.ts`, which also moves focus to the target section.
+- **Styles:** `src/styles/index.css` imports 16 files in the original cascade order. The split was verified byte-identical to the former `styles.css`. Accessible colour tokens are `--truvo-orange-strong` (`#D92A00`, CTA fills behind white text, 4.9:1) and `--truvo-orange-ink` (`#C42400`, orange text on light surfaces, 5.3:1). Brand `#FA3002` stays for accents and large type on dark surfaces (5.2:1). The minimum font size is 12 px.

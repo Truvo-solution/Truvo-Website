@@ -1,8 +1,19 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import App from '@/App';
+import { Header } from '@/components/Header';
+import { ServicesSection } from '@/components/ServicesSection';
+import { WorkSection } from '@/components/WorkSection';
+import { ApproachSection } from '@/components/ApproachSection';
+import { ReviewsSection } from '@/components/sections/reviews-section';
+import { AboutSection } from '@/components/AboutSection';
+import { Footer } from '@/components/Footer';
+import HeroSection from '@/features/hero/HeroSection.astro';
+import CapabilityStrip from '@/features/capabilities/CapabilityStrip.astro';
+import CtaBand from '@/features/cta/CtaBand.astro';
+import ContactSection from '@/features/contact/ContactSection.astro';
 import { buildSiteContent } from '@/content/site-content';
+import { buildApproachStages } from '@/features/approach/stages';
 
 const siteEntry = await getEntry('site', 'site');
 if (!siteEntry) throw new Error('src/content/data/site.json must define the "site" entry.');
@@ -17,7 +28,10 @@ const content = buildSiteContent({
   principles: strip(await getCollection('principles')),
   testimonials: strip(await getCollection('testimonials')),
 });
-const { site } = content;
+const { site, services, workConcepts, principles, testimonials } = content;
+const approachStages = buildApproachStages(content.approachStages);
+// Hydrate section islands shortly before they scroll into view.
+const near = { rootMargin: '600px' };
 ---
 
 <BaseLayout
@@ -25,8 +39,24 @@ const { site } = content;
   description={site.description}
   lang={site.locale}
 >
-  <!-- P0–P1: the React application is one client-only island; P2 server-renders sections. -->
-  <div id="root">
-    <App client:only="react" content={content} />
-  </div>
+  <Header client:load />
+  <main id="main" tabindex="-1">
+    <HeroSection />
+    <CapabilityStrip services={services} />
+    {services.length > 0 && <ServicesSection client:visible={near} services={services} />}
+    {workConcepts.length > 0 && <WorkSection client:visible={near} workConcepts={workConcepts} />}
+    {approachStages.length > 0 && <ApproachSection client:visible={near} stages={approachStages} />}
+    {testimonials.length > 0 && (
+      <ReviewsSection client:visible={near} testimonials={testimonials} />
+    )}
+    {principles.length > 0 && <AboutSection client:visible={near} principles={principles} />}
+    <CtaBand />
+    <ContactSection site={site} services={services} />
+  </main>
+  <Footer client:visible={near} site={site} />
 </BaseLayout>
+
+<script>
+  import { initPageChoreography } from '@/features/page/choreography';
+  initPageChoreography();
+</script>

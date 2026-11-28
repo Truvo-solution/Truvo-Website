@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { BookACallLink } from '@/components/BookACallLink';
-import { scrollToSectionHash } from '@/components/Header';
+import { scrollToSectionHash } from '@/shared/lib/scroll';
 import { TestimonialSection } from '@/components/ui/testimonial-section-1';
 import type { Testimonial } from '@/content/schemas';
 
@@ -69,28 +69,6 @@ export function ReviewsSection({ testimonials }: ReviewsSectionProps) {
             invalidateOnRefresh: true,
           },
         });
-
-        // Empty-state architectural partnership statement reveal when zero approved reviews exist
-        const emptyStatement = section.querySelector<HTMLElement>('.reviews-empty-statement');
-        if (emptyStatement) {
-          gsap.fromTo(
-            emptyStatement,
-            { y: 26, opacity: 0, filter: 'blur(4px)' },
-            {
-              y: 0,
-              opacity: 1,
-              filter: 'blur(0px)',
-              duration: 0.78,
-              ease: 'power3.out',
-              scrollTrigger: {
-                trigger: emptyStatement,
-                start: 'top 86%',
-                toggleActions: 'play none none reverse',
-                invalidateOnRefresh: true,
-              },
-            },
-          );
-        }
       }, section);
 
       return () => ctx.revert();

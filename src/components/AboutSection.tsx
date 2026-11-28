@@ -66,13 +66,23 @@ export function AboutSection({ principles }: AboutSectionProps) {
       // Layered 3D entrance + focus tracking for the 4 principles
       const cards = gsap.utils.toArray<HTMLElement>('.principle-story-item', section);
       cards.forEach((card, idx) => {
+        // Fade completes while the card is still at the viewport's bottom edge, so text a
+        // reader can stop on is always full contrast; the slide/tilt keeps its longer range.
         gsap.fromTo(
           card,
-          { y: 44, rotateX: 8, opacity: 0.35, transformPerspective: 1000 },
+          { opacity: 0.35 },
+          {
+            opacity: 1,
+            ease: 'none',
+            scrollTrigger: { trigger: card, start: 'top bottom', end: 'top 90%', scrub: 0.3 },
+          },
+        );
+        gsap.fromTo(
+          card,
+          { y: 44, rotateX: 8, transformPerspective: 1000 },
           {
             y: 0,
             rotateX: 0,
-            opacity: 1,
             ease: 'none',
             scrollTrigger: {
               trigger: card,

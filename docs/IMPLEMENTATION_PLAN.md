@@ -217,3 +217,28 @@ Decisions taken under the brand guide's own rules (reversible, please confirm):
 - **Fonts (R-8):** kept Manrope + DM Sans (self-hosted). The guide's suggested Space Grotesk + Inter is a one-line token change if chosen.
 
 Still blocked: R-1 domain, R-2 email, R-3 legal name/address, R-4 phone, R-5 socials (UI hidden until set), R-14 location for preserving `Buissnes Suit/`.
+
+### P2 Server rendering & accessibility: implemented (2026-11-29), not yet committed
+
+| Exit check                                       | Result                                                                                                       |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `npm run check`                                  | ✔ pass, 142 unit/component tests                                                                             |
+| E2E local Chrome (desktop, Android, software-GL) | ✔ 33 passed, 6 skipped by design (mobile-only or desktop-only cases)                                         |
+| axe serious/critical                             | ✔ **0** at desktop, tablet and mobile, reduced motion and in-view with motion. The baseline file is deleted. |
+| Content without JavaScript                       | ✔ all sections, headline, services, form and logo are in the HTML (`rendering.spec.ts`)                      |
+| Hydration warnings / console errors              | ✔ none                                                                                                       |
+
+Lighthouse 12, lab, local `astro preview`, default throttling (not field data):
+
+|                                             | Perf      | A11y    | BP      | SEO | FCP   | LCP       | TBT        | CLS   |
+| ------------------------------------------- | --------- | ------- | ------- | --- | ----- | --------- | ---------- | ----- |
+| Mobile baseline                             | 34        | 96      | 96      | 100 | 3.6 s | 8.2 s     | 9,050 ms   | 0.019 |
+| **Mobile P2** (median of 3, identical runs) | **67**    | **100** | **100** | 100 | 1.6 s | 2.7 s     | 2,490 ms   | **0** |
+| Desktop baseline                            | 58        | 96      | 100     | 100 | 0.9 s | 1.8 s     | 1,940 ms   | 0.002 |
+| **Desktop P2**                              | **71–77** | **100** | **100** | 100 | 0.5 s | 0.6–1.1 s | 540–740 ms | 0     |
+
+Mobile LCP now meets the 2.5 s target only borderline (2.7 s), and TBT is the remaining gap. Both are owned by P3: three.js and scene construction still run on the main thread at idle, and every section island hydrates React.
+
+Audit items closed in P2: **A-11** (rAF-throttled header, no per-scroll re-render), **A-15** (focus trap, Escape, inert background, focus return), **A-16** (contrast and 12 px minimum). Server rendering fixes the SEO/no-JS problem.
+
+Decision for confirmation: **CTA buttons use a slightly deeper orange `#D92A00`** so white labels meet AA (4.9:1). The alternative is near-black labels on exact brand orange `#FA3002` (5.2:1).

@@ -28,6 +28,9 @@ export default getViteConfig({
           lines: 100,
         },
         'src/shared/**': { statements: 90, branches: 90, functions: 90, lines: 90 },
+        'src/components/Header.tsx': { statements: 90, branches: 80, functions: 90, lines: 90 },
+        // GSAP matchMedia callbacks never run in jsdom; they are exercised by the e2e browser runs.
+        'src/features/page/**': { statements: 75, branches: 85, functions: 50, lines: 75 },
       },
     },
   },

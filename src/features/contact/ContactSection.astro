@@ -1,0 +1,60 @@
+---
+import { ArrowUpRight } from 'lucide-react';
+import { BookACallLink } from '@/components/BookACallLink';
+import { ContactForm } from '@/components/ContactForm';
+import { SectionHeading } from '@/components/SectionHeading';
+import type { Service, Site } from '@/content/schemas';
+
+interface Props {
+  site: Site;
+  services: Service[];
+}
+const { site, services } = Astro.props;
+---
+
+<section class="contact-section section-dark section-pad" id="contact">
+  <div class="contact-ambient-ring" aria-hidden="true"></div>
+  <div class="container contact-layout">
+    <div class="contact-copy contact-copy--sticky">
+      <SectionHeading
+        eyebrow="LET'S CONNECT"
+        title="Tell us what you're working towards."
+        description="A new brand, a campaign that needs a sharper edge, or a marketing system ready to scale—we'd love to hear about it."
+        light
+      />
+      <div class="contact-aside">
+        <span class="contact-aside__label">GOOD CONVERSATIONS START WITH</span>
+        <div>
+          <span>01</span> A clear ambition
+        </div>
+        <div>
+          <span>02</span> An open mind
+        </div>
+        <div>
+          <span>03</span> A willingness to move
+        </div>
+      </div>
+      {site.contact.email && (
+        <div class="contact-cta-row">
+          <span class="contact-aside__label">PREFER DIRECT EMAIL?</span>
+          <BookACallLink
+            client:visible
+            variant="emailUs"
+            size="sm"
+            href={`mailto:${site.contact.email}`}
+            ariaLabel="Email TRUVO directly"
+          />
+        </div>
+      )}
+    </div>
+    <div class="contact-form-wrap">
+      <div class="contact-form-heading">
+        <span>START A PROJECT</span>
+        <span>
+          WE'LL TAKE IT FROM HERE <ArrowUpRight size={14} />
+        </span>
+      </div>
+      <ContactForm client:visible serviceOptions={services.map((service) => service.title)} />
+    </div>
+  </div>
+</section>

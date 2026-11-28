@@ -1,0 +1,193 @@
+/* Contact — Sticky Editorial Copy + Parallax Ambient Ring */
+.contact-section {
+  position: relative;
+  z-index: 7;
+  isolation: isolate;
+  background: var(--truvo-black);
+  overflow-x: clip;
+}
+.contact-ambient-ring {
+  position: absolute;
+  left: -320px;
+  bottom: -390px;
+  width: 700px;
+  height: 700px;
+  pointer-events: none;
+  border: 1px solid rgba(250, 48, 2, 0.2);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 60px rgba(250, 48, 2, 0.028),
+    0 0 0 120px rgba(250, 48, 2, 0.018);
+  will-change: transform;
+}
+.contact-layout {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: clamp(50px, 8vw, 120px);
+  align-items: start;
+}
+.contact-copy--sticky {
+  position: sticky;
+  top: 120px;
+}
+.contact-copy .section-heading h2 {
+  font-size: clamp(42px, 5vw, 62px);
+}
+.contact-aside {
+  margin-top: 64px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-dark);
+}
+.contact-aside__label {
+  display: block;
+  margin-bottom: 16px;
+  color: rgba(227, 227, 227, 0.62);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.17em;
+}
+.contact-aside > div {
+  display: flex;
+  gap: 18px;
+  padding-block: 10px;
+  color: rgba(227, 227, 227, 0.8);
+  font-size: 12px;
+}
+.contact-aside > div span {
+  color: var(--truvo-orange);
+  font-size: 12px;
+}
+.contact-form-wrap {
+  padding: clamp(23px, 3vw, 38px);
+  background: #0d0d0d;
+  border: 1px solid rgba(227, 227, 227, 0.17);
+}
+.contact-form-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 30px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid var(--line-dark);
+  color: var(--truvo-orange);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+.contact-form-heading span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(227, 227, 227, 0.62);
+  text-align: right;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 16px;
+}
+.form-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.form-field--full {
+  grid-column: 1 / -1;
+}
+.form-field label {
+  color: rgba(227, 227, 227, 0.75);
+  font-size: 12px;
+  font-weight: 600;
+}
+.form-field label span {
+  color: var(--truvo-orange);
+}
+.form-field input,
+.form-field textarea,
+.form-field select {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 13px;
+  border: 1px solid rgba(227, 227, 227, 0.18);
+  border-radius: 0;
+  outline: none;
+  color: var(--truvo-offwhite);
+  background: #080808;
+  font-size: 12px;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+.form-field textarea {
+  min-height: 116px;
+  resize: vertical;
+}
+.form-field input::placeholder,
+.form-field textarea::placeholder {
+  color: rgba(227, 227, 227, 0.62);
+}
+.form-field input:focus,
+.form-field textarea:focus,
+.form-field select:focus {
+  border-color: var(--truvo-orange);
+  background: #111;
+}
+.form-field select {
+  color: rgba(227, 227, 227, 0.72);
+}
+.form-field select option {
+  background: #111;
+}
+.form-submit-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 25px;
+}
+.form-submit-row .button {
+  cursor: pointer;
+}
+.form-submit-row .button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.form-privacy {
+  margin: 0;
+  color: rgba(227, 227, 227, 0.62);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.form-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 12px;
+  color: #f6c3b7;
+  background: rgba(250, 48, 2, 0.09);
+  border: 1px solid rgba(250, 48, 2, 0.25);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.form-status code {
+  color: var(--truvo-offwhite);
+}
+.form-status--success {
+  color: #b9e4c5;
+  background: rgba(45, 150, 80, 0.1);
+  border-color: rgba(45, 150, 80, 0.3);
+}
+.form-status--success svg {
+  flex: 0 0 auto;
+}
+.form-status--error {
+  color: #ffc0b7;
+}
+.spin {
+  animation: rotate 1.3s linear infinite;
+}

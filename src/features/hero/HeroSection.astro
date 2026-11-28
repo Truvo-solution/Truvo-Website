@@ -1,0 +1,66 @@
+---
+import { ArrowDown, Check } from 'lucide-react';
+import { BookACallLink } from '@/components/BookACallLink';
+import HeroSceneIsland from './HeroSceneIsland';
+---
+
+<section class="hero hero--3d section-dark" id="top">
+  <div class="hero-3d-backdrop">
+    <!-- Server HTML contains the static fallback visual; the 3D scene takes over when idle. -->
+    <HeroSceneIsland client:idle />
+    <div class="hero-3d-vignette" aria-hidden="true"></div>
+  </div>
+
+  <div class="container hero-layout hero-layout--3d">
+    <div class="hero-copy">
+      <p class="eyebrow hero-eyebrow-reveal">
+        <span class="eyebrow__mark" aria-hidden="true"></span>
+        INDEPENDENT MARKETING AGENCY
+      </p>
+      <h1>
+        <span class="line-mask">
+          <span class="hero-line-inner">Make your next</span>
+        </span>
+        <span class="line-mask">
+          <span class="hero-line-inner">
+            move <em>matter.</em>
+          </span>
+        </span>
+      </h1>
+      <p class="hero-copy__lead">
+        We connect strategy, creative and performance to help ambitious brands move forward with
+        clarity.
+      </p>
+      <div class="hero-actions">
+        <BookACallLink
+          client:idle
+          variant="startProject"
+          defaultLabel="LET'S BUILD SOMETHING"
+          href="#contact"
+        />
+        <a class="text-link text-link--light" href="#services">
+          Explore what we do <ArrowDown size={15} />
+        </a>
+      </div>
+      <ul class="hero-points" aria-label="Our principles">
+        <li>
+          <Check size={14} /> Strategy-led
+        </li>
+        <li>
+          <Check size={14} /> Creative-minded
+        </li>
+        <li>
+          <Check size={14} /> Performance-aware
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="hero-bottom container" aria-hidden="true">
+    <span>FROM FIRST IMPRESSION</span>
+    <span class="hero-bottom__line"></span>
+    <span>
+      TO THE NEXT ACTION <ArrowDown size={13} />
+    </span>
+  </div>
+</section>

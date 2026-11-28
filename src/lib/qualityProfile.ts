@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 
 export type QualityTier = 'high' | 'balanced' | 'low';
 
@@ -52,17 +52,7 @@ export function detectWebGLSupport(): boolean {
 }
 
 export function getQualityProfile(): QualityProfile {
-  if (typeof window === 'undefined') {
-    return {
-      tier: 'balanced',
-      dpr: 1,
-      enableBloom: false,
-      particleCount: 90,
-      reducedMotion: false,
-      isMobile: false,
-      webglSupported: true,
-    };
-  }
+  if (typeof window === 'undefined') return SERVER_PROFILE;
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isMobile = window.matchMedia('(max-width: 820px)').matches;
@@ -96,29 +86,44 @@ export function isSameProfile(a: QualityProfile, b: QualityProfile): boolean {
   return (Object.keys(a) as Array<keyof QualityProfile>).every((key) => a[key] === b[key]);
 }
 
+/**
+ * Profile used for server rendering and the hydration pass. It reports no WebGL, so the
+ * HTML contains the static fallback visuals; the 3D scenes mount right after hydration.
+ */
+export const SERVER_PROFILE: QualityProfile = Object.freeze({
+  tier: 'low',
+  dpr: 1,
+  enableBloom: false,
+  particleCount: 48,
+  reducedMotion: false,
+  isMobile: false,
+  webglSupported: false,
+});
+
+let snapshot: QualityProfile | null = null;
+
+function getSnapshot(): QualityProfile {
+  const next = getQualityProfile();
+  // Keep the previous object when nothing changed, so consumers do not re-render on
+  // every resize event (e.g. the mobile address bar showing/hiding). Audit A-12.
+  if (!snapshot || !isSameProfile(snapshot, next)) snapshot = next;
+  return snapshot;
+}
+
+function subscribe(onChange: () => void): () => void {
+  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const mobileQuery = window.matchMedia('(max-width: 820px)');
+  motionQuery.addEventListener('change', onChange);
+  mobileQuery.addEventListener('change', onChange);
+  window.addEventListener('resize', onChange, { passive: true });
+  return () => {
+    motionQuery.removeEventListener('change', onChange);
+    mobileQuery.removeEventListener('change', onChange);
+    window.removeEventListener('resize', onChange);
+  };
+}
+
+/** Device quality profile; server-safe and hydration-safe (see SERVER_PROFILE). */
 export function useQualityProfile(): QualityProfile {
-  const [profile, setProfile] = useState<QualityProfile>(() => getQualityProfile());
-
-  useEffect(() => {
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const mobileQuery = window.matchMedia('(max-width: 820px)');
-    // Keep the previous object when nothing changed, so consumers do not re-render on
-    // every resize event (e.g. the mobile address bar showing/hiding).
-    const update = () =>
-      setProfile((current) => {
-        const next = getQualityProfile();
-        return isSameProfile(current, next) ? current : next;
-      });
-
-    motionQuery.addEventListener('change', update);
-    mobileQuery.addEventListener('change', update);
-    window.addEventListener('resize', update, { passive: true });
-    return () => {
-      motionQuery.removeEventListener('change', update);
-      mobileQuery.removeEventListener('change', update);
-      window.removeEventListener('resize', update);
-    };
-  }, []);
-
-  return profile;
+  return useSyncExternalStore(subscribe, getSnapshot, () => SERVER_PROFILE);
 }

@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SectionHeading } from './SectionHeading';
 import type { ApproachStageSpec } from '@/features/approach/stages';
 import { useQualityProfile } from '@/lib/qualityProfile';
+import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -27,12 +28,9 @@ export function ApproachSection({ stages }: ApproachSectionProps) {
   const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
 
   const profile = useQualityProfile();
-  const [isDesktop, setIsDesktop] = useState(() =>
-    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : true,
-  );
-  const [isMobileImmersive, setIsMobileImmersive] = useState(() =>
-    typeof window !== 'undefined' ? window.matchMedia('(max-width: 800px)').matches : false,
-  );
+  // Server render assumes desktop (the most complete markup); the live value follows hydration.
+  const isDesktop = useMediaQuery('(min-width: 1024px)', true);
+  const isMobileImmersive = useMediaQuery('(max-width: 800px)');
   const [shouldLoad3D, setShouldLoad3D] = useState(false);
   const [activeStage, setActiveStage] = useState(0);
   const [manualMobileStage, setManualMobileStage] = useState<number | null>(null);
@@ -49,21 +47,6 @@ export function ApproachSection({ stages }: ApproachSectionProps) {
     setStaticModeApplied(isStaticMode);
     if (isStaticMode) setActiveStage(stages.length - 1);
   }
-
-  useEffect(() => {
-    const desktopMq = window.matchMedia('(min-width: 1024px)');
-    const mobileMq = window.matchMedia('(max-width: 800px)');
-    const update = () => {
-      setIsDesktop(desktopMq.matches);
-      setIsMobileImmersive(mobileMq.matches);
-    };
-    desktopMq.addEventListener('change', update);
-    mobileMq.addEventListener('change', update);
-    return () => {
-      desktopMq.removeEventListener('change', update);
-      mobileMq.removeEventListener('change', update);
-    };
-  }, []);
 
   // Pre-warm lazy 3D chunk well before entering the section (1200px margin) so it is never blank on arrival
   useEffect(() => {

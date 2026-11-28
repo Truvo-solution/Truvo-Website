@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight } from 'lucide-react';
 import { Mark, MarkerText } from '@/components/kokonutui/marker-text';
 import { BookACallLink } from './BookACallLink';
-import { scrollToSectionHash } from './Header';
+import { scrollToSectionHash } from '@/shared/lib/scroll';
 import { TiltSurface } from './TiltSurface';
 import type { Service } from '@/content/schemas';
 import { ICONS } from '@/shared/icons';

@@ -1,0 +1,51 @@
+/* Capability strip */
+.capability-strip {
+  position: relative;
+  z-index: 4;
+  overflow-x: clip;
+  color: var(--ink);
+  background: var(--paper);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+.capability-strip__inner {
+  min-height: 104px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}
+.capability-strip__inner > p {
+  flex: 0 0 auto;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  color: #666666;
+}
+.capability-strip__inner > p strong {
+  color: var(--ink);
+}
+.capability-strip__items {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  gap: 18px;
+  will-change: transform;
+}
+.capability-strip__items span {
+  font-family: var(--font-display);
+  font-size: clamp(12px, 1.1vw, 14px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.capability-strip__items i {
+  display: block;
+  width: 5px;
+  height: 5px;
+  flex: 0 0 auto;
+  background: var(--truvo-orange);
+  transform: rotate(45deg);
+}

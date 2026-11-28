@@ -1,0 +1,21 @@
+/*
+ * TRUVO stylesheet entry. Files are imported in their original cascade order (P2 split of
+ * the former src/styles.css), so the split changes no rule precedence. Responsive overrides
+ * stay in one file after all sections for the same reason.
+ */
+@import './01-base.css';
+@import './02-header.css';
+@import './03-cta.css';
+@import './04-typography.css';
+@import './05-hero.css';
+@import './06-capability-strip.css';
+@import './07-services.css';
+@import './08-work.css';
+@import './09-approach.css';
+@import './10-reviews.css';
+@import './11-about.css';
+@import './12-cta-band.css';
+@import './13-contact.css';
+@import './14-footer.css';
+@import './15-responsive.css';
+@import './16-hero-entrance.css';
