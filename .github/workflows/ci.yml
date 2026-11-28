@@ -26,6 +26,8 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
+      - name: Use the pinned npm (packageManager) so lockfile resolution matches
+        run: npm install -g "$(node -p "require('./package.json').packageManager")"
       - name: Clean install (fails if package-lock.json is out of sync)
         run: npm ci
       - name: Formatting
@@ -66,9 +68,12 @@ jobs:
         with:
           extra_args: --results=verified,unknown
 
+  # GitHub's dependency-review API needs the dependency graph, which private repositories only
+  # get with GitHub Advanced Security. Until that is enabled (then set repository variable
+  # DEPENDENCY_REVIEW_ENABLED=true), `npm audit` in the quality job and Dependabot cover this.
   dependency-review:
     name: Dependency review
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && vars.DEPENDENCY_REVIEW_ENABLED == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -90,6 +95,7 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
+      - run: npm install -g "$(node -p "require('./package.json').packageManager")"
       - run: npm ci
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium firefox webkit
