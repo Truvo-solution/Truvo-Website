@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import BezierAnchorType from './BezierAnchorType';
+import { TruvoLogo } from '@/shared/brand/TruvoLogo';
+import type { Site } from '@/content/schemas';
 import { GetInTouch } from './BookACallLink';
 import { scrollToSectionHash } from './Header';
 
@@ -15,7 +17,11 @@ const footerLinks = [
   { label: 'Contact', href: '#contact' },
 ];
 
-export function Footer() {
+export interface FooterProps {
+  site: Site;
+}
+
+export function Footer({ site }: FooterProps) {
   const footerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -48,15 +54,23 @@ export function Footer() {
           <div className="footer-brand footer-reveal">
             <a
               href="#top"
-              aria-label="Nexus Lab home"
+              aria-label="TRUVO home"
               onClick={(e) => {
                 e.preventDefault();
                 scrollToSectionHash('#top');
               }}
             >
-              <img src="/assets/nexus-lab-logo-offwhite.png" alt="Nexus Lab" />
+              <TruvoLogo />
             </a>
-            <p>Strategy. Creativity. Growth.<br />A connected marketing partner for ambitious brands.</p>
+            <p>
+              {site.brandLine && (
+                <>
+                  {site.brandLine}
+                  <br />
+                </>
+              )}
+              A connected marketing partner for businesses ready to move forward.
+            </p>
           </div>
           <div className="footer-nav-wrap footer-reveal">
             <p className="footer-label">EXPLORE</p>
@@ -77,31 +91,41 @@ export function Footer() {
           </div>
           <div className="footer-contact-link footer-reveal">
             <p className="footer-contact-link__eyebrow">Have a good one in mind?</p>
-            <GetInTouch
-              href="#contact"
-              onNavigateHash={scrollToSectionHash}
-            />
+            <GetInTouch href="#contact" onNavigateHash={scrollToSectionHash} />
           </div>
         </div>
 
-        <section className="footer-wordmark-stage footer-reveal" aria-label="Interactive NexusLab Bezier typography">
+        <section
+          className="footer-wordmark-stage footer-reveal"
+          aria-label="Interactive TRUVO Bezier typography"
+        >
           <div className="footer-wordmark-stage__bar">
-            <span>NEXUS LAB · INTERACTIVE SIGNATURE</span>
+            <span>TRUVO · INTERACTIVE SIGNATURE</span>
             <span>DRAG ANY ANCHOR NODE</span>
           </div>
           <div className="footer-wordmark-stage__canvas">
             <BezierAnchorType
-              text="NexusLab"
+              text="TRUVO"
               accent="#FA3002"
-              font={{ fontFamily: 'Manrope', fontWeight: 800, fontSize: 280, lineHeight: 1.05 }}
+              font={{
+                fontFamily: 'Manrope Variable',
+                fontWeight: 800,
+                fontSize: 280,
+                lineHeight: 1.05,
+              }}
               style={{ width: '100%', height: '100%', aspectRatio: 'auto' }}
             />
           </div>
         </section>
 
         <div className="footer-bottom footer-reveal">
-          <span>© {new Date().getFullYear()} Nexus Lab. All rights reserved.</span>
-          <span>MADE TO MOVE BRANDS FORWARD <i aria-hidden="true">✳</i></span>
+          <span>
+            © {new Date().getFullYear()}{' '}
+            {site.legalName ? `${site.legalName}, trading as TRUVO` : 'TRUVO'}. All rights reserved.
+          </span>
+          <span>
+            MADE TO MOVE BRANDS FORWARD <i aria-hidden="true">✳</i>
+          </span>
           <a
             href="#top"
             onClick={(e) => {

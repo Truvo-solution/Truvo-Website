@@ -2,16 +2,23 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SectionHeading } from './SectionHeading';
-import { APPROACH_STAGES } from '../data';
-import { useQualityProfile } from '../lib/qualityProfile';
+import type { ApproachStageSpec } from '@/features/approach/stages';
+import { useQualityProfile } from '@/lib/qualityProfile';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const ApproachGrowthExperience3D = lazy(
-  () => import('./three/ApproachGrowthExperience3D'),
-);
+/** Ignore scroll-velocity driven stage changes for `ms` after a manual stage selection. */
+function suppressVelocity(untilRef: { current: number }, ms: number) {
+  untilRef.current = performance.now() + ms;
+}
 
-export function ApproachSection() {
+const ApproachGrowthExperience3D = lazy(() => import('./three/ApproachGrowthExperience3D'));
+
+export interface ApproachSectionProps {
+  stages: ApproachStageSpec[];
+}
+
+export function ApproachSection({ stages }: ApproachSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const mobileStageRefs = useRef<Array<HTMLElement | null>>([null, null, null, null]);
   const progressRef = useRef<number>(0);
@@ -33,6 +40,15 @@ export function ApproachSection() {
   // Desktop (>= 1024px) keeps exact sticky full-frame layout; Tablet (801-1023px) keeps simplified framed layout;
   // Mobile (<= 800px) uses the immersive full-section 3D background with real touch-scroll progression!
   const simplified = !isDesktop || profile.reducedMotion;
+
+  // Static mode (reduced motion or tablet) shows the completed journey. Adjust state during
+  // render when the mode is entered instead of calling setState inside an effect.
+  const isStaticMode = profile.reducedMotion || (!isDesktop && !isMobileImmersive);
+  const [staticModeApplied, setStaticModeApplied] = useState(false);
+  if (isStaticMode !== staticModeApplied) {
+    setStaticModeApplied(isStaticMode);
+    if (isStaticMode) setActiveStage(stages.length - 1);
+  }
 
   useEffect(() => {
     const desktopMq = window.matchMedia('(min-width: 1024px)');
@@ -81,9 +97,8 @@ export function ApproachSection() {
     const section = sectionRef.current;
     if (!section) return;
 
-    if (profile.reducedMotion || (!isDesktop && !isMobileImmersive)) {
+    if (isStaticMode) {
       progressRef.current = 1;
-      setActiveStage(APPROACH_STAGES.length - 1);
       scrollTriggerRef.current = null;
       return;
     }
@@ -122,7 +137,10 @@ export function ApproachSection() {
         onUpdate: (self) => {
           progressRef.current = self.progress;
           // Clear explicit tap lock once user manually scrolls after programmatic jump completes
-          if (performance.now() > ignoreVelocityUntilRef.current && Math.abs(self.getVelocity()) > 120) {
+          if (
+            performance.now() > ignoreVelocityUntilRef.current &&
+            Math.abs(self.getVelocity()) > 120
+          ) {
             hoveredStepRef.current = null;
             setManualMobileStage(null);
           }
@@ -167,14 +185,14 @@ export function ApproachSection() {
     return () => {
       mm.revert();
     };
-  }, [isDesktop, isMobileImmersive, profile.reducedMotion]);
+  }, [isDesktop, isMobileImmersive, isStaticMode]);
 
   const scrollToStage = (stageIndex: number) => {
-    const stage = APPROACH_STAGES[stageIndex];
+    const stage = stages[stageIndex];
     if (!stage) return;
 
     if (isMobileImmersive) {
-      ignoreVelocityUntilRef.current = performance.now() + 950;
+      suppressVelocity(ignoreVelocityUntilRef, 950);
       hoveredStepRef.current = stageIndex;
       setManualMobileStage(stageIndex);
       setActiveStage(stageIndex);
@@ -213,6 +231,7 @@ export function ApproachSection() {
           {shouldLoad3D ? (
             <Suspense fallback={<div className="approach-growth-module__fallback" />}>
               <ApproachGrowthExperience3D
+                stages={stages}
                 progressRef={progressRef}
                 hoveredStepRef={hoveredStepRef}
                 simplified={false}
@@ -239,7 +258,7 @@ export function ApproachSection() {
           </div>
 
           <div className="approach-mobile-controls" role="group" aria-label="Process stages">
-            {APPROACH_STAGES.map((stage, idx) => {
+            {stages.map((stage, idx) => {
               const isActive = displayedMobileStage === idx;
               return (
                 <button
@@ -257,18 +276,21 @@ export function ApproachSection() {
           </div>
 
           <div className="approach-mobile-stages">
-            {APPROACH_STAGES.map((stage, idx) => {
+            {stages.map((stage, idx) => {
               const isActive = displayedMobileStage === idx;
               return (
                 <article
                   key={stage.id}
-                  ref={(el) => { mobileStageRefs.current[idx] = el; }}
+                  ref={(el) => {
+                    mobileStageRefs.current[idx] = el;
+                  }}
                   className={`approach-mobile-stage ${isActive ? 'approach-mobile-stage--active' : ''}`}
-                  onClick={() => scrollToStage(idx)}
                 >
                   <div className="approach-mobile-stage__eyebrow">
                     <span className="approach-mobile-stage__dot" aria-hidden="true" />
-                    <span>{stage.number} — {stage.title.toUpperCase()}</span>
+                    <span>
+                      {stage.number} — {stage.title.toUpperCase()}
+                    </span>
                   </div>
                   <h3>{stage.title}</h3>
                   <p>{stage.subtitle}</p>
@@ -305,19 +327,28 @@ export function ApproachSection() {
             />
             <div className="approach-header-bar__right">
               <p className="approach-header-bar__copy">
-                Good work comes from a good process. We make the moving parts visible, so everyone knows what we're solving and what happens next.
+                Good work comes from a good process. We make the moving parts visible, so everyone
+                knows what we're solving and what happens next.
               </p>
               <div className="approach-chapters" role="group" aria-label="Process stages">
-                {APPROACH_STAGES.map((stage, idx) => (
+                {stages.map((stage, idx) => (
                   <button
                     key={stage.id}
                     type="button"
                     className={`approach-chapter ${activeStage === idx ? 'approach-chapter--active' : ''}`}
                     aria-pressed={activeStage === idx}
-                    onMouseEnter={() => { hoveredStepRef.current = idx; }}
-                    onMouseLeave={() => { hoveredStepRef.current = null; }}
-                    onFocus={() => { hoveredStepRef.current = idx; }}
-                    onBlur={() => { hoveredStepRef.current = null; }}
+                    onMouseEnter={() => {
+                      hoveredStepRef.current = idx;
+                    }}
+                    onMouseLeave={() => {
+                      hoveredStepRef.current = null;
+                    }}
+                    onFocus={() => {
+                      hoveredStepRef.current = idx;
+                    }}
+                    onBlur={() => {
+                      hoveredStepRef.current = null;
+                    }}
                     onClick={() => scrollToStage(idx)}
                   >
                     <span>{stage.number}</span>
@@ -333,12 +364,16 @@ export function ApproachSection() {
             {shouldLoad3D ? (
               <Suspense
                 fallback={
-                  <div className="approach-growth-skeleton approach-growth-skeleton--expanded" aria-live="polite">
+                  <div
+                    className="approach-growth-skeleton approach-growth-skeleton--expanded"
+                    aria-live="polite"
+                  >
                     <span>Loading 3D process trajectory…</span>
                   </div>
                 }
               >
                 <ApproachGrowthExperience3D
+                  stages={stages}
                   progressRef={progressRef}
                   hoveredStepRef={hoveredStepRef}
                   simplified={simplified}
@@ -348,7 +383,10 @@ export function ApproachSection() {
                 />
               </Suspense>
             ) : (
-              <div className="approach-growth-skeleton approach-growth-skeleton--expanded" aria-hidden="true">
+              <div
+                className="approach-growth-skeleton approach-growth-skeleton--expanded"
+                aria-hidden="true"
+              >
                 <span>Preparing 3D process trajectory…</span>
               </div>
             )}

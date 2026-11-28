@@ -5,9 +5,9 @@ import {
   createBrushedMetalRoughnessMap,
   createStudioEnvironment,
   disposeObject3D,
-} from '../../lib/three/nexusGeometry';
-import { useQualityProfile } from '../../lib/qualityProfile';
-import type { WorkConcept } from '../../data';
+} from '@/lib/three/sceneGeometry';
+import { useQualityProfile } from '@/lib/qualityProfile';
+import type { WorkConcept } from '@/content/schemas';
 
 interface WorkConceptCanvasProps {
   category: WorkConcept['category'];
@@ -56,7 +56,11 @@ export function WorkConceptCanvas({ category, hovered }: WorkConceptCanvasProps)
     camera.lookAt(0, 0, 0);
 
     // Lighting
-    const hemi = new THREE.HemisphereLight(0xffffff, category === 'Digital' ? 0x8e8e88 : 0x190d09, 0.9);
+    const hemi = new THREE.HemisphereLight(
+      0xffffff,
+      category === 'Digital' ? 0x8e8e88 : 0x190d09,
+      0.9,
+    );
     scene.add(hemi);
     const key = new THREE.DirectionalLight(0xffffff, 2.0);
     key.position.set(4, 5, 6);
@@ -241,7 +245,11 @@ export function WorkConceptCanvas({ category, hovered }: WorkConceptCanvasProps)
 
       const targetX = (category === 'Brand' ? 0.22 : 0) + pointerRef.current.y * 0.25;
       const targetY =
-        (category === 'Brand' ? Math.sin(elapsed * 0.55) * 0.45 - 0.35 : profile.reducedMotion ? 0 : elapsed * 0.22) +
+        (category === 'Brand'
+          ? Math.sin(elapsed * 0.55) * 0.45 - 0.35
+          : profile.reducedMotion
+            ? 0
+            : elapsed * 0.22) +
         pointerRef.current.x * 0.35;
       root.rotation.x = THREE.MathUtils.damp(root.rotation.x, targetX, 5, delta);
       root.rotation.y = THREE.MathUtils.damp(root.rotation.y, targetY, 5, delta);

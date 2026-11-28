@@ -2,6 +2,7 @@ import { useEffect, useState, type MouseEvent } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Menu, X } from 'lucide-react';
 import { BookACallLink } from './BookACallLink';
+import { TruvoLogo } from '@/shared/brand/TruvoLogo';
 
 const navItems = [
   { label: 'Services', href: '#services' },
@@ -46,7 +47,9 @@ export function Header() {
   useEffect(() => {
     const updateScroll = () => {
       const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      setScrollProgress(scrollable <= 0 ? 0 : Math.min(1, Math.max(0, window.scrollY / scrollable)));
+      setScrollProgress(
+        scrollable <= 0 ? 0 : Math.min(1, Math.max(0, window.scrollY / scrollable)),
+      );
 
       let current = '';
       const probeY = 140;
@@ -84,13 +87,17 @@ export function Header() {
         <a
           className="brand-lockup"
           href="#top"
-          aria-label="Nexus Lab home"
+          aria-label="TRUVO home"
           onClick={handleAnchorClick('#top')}
         >
-          <img src="/assets/nexus-lab-logo-offwhite.png" alt="Nexus Lab" />
+          <TruvoLogo />
         </a>
 
-        <nav className={`main-nav ${menuOpen ? 'main-nav--open' : ''}`} id="primary-navigation" aria-label="Primary navigation">
+        <nav
+          className={`main-nav ${menuOpen ? 'main-nav--open' : ''}`}
+          id="primary-navigation"
+          aria-label="Primary navigation"
+        >
           {navItems.map((item) => (
             <a
               key={item.href}

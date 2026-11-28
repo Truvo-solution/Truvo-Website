@@ -1,6 +1,30 @@
-node_modules
-dist
+# dependencies
+node_modules/
+
+# build output
+dist/
+.astro/
+.vercel/
+
+# test output
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.lighthouseci/
+
+# env (only .env.example is committed)
 .env
-.env.local
+.env.*
+!.env.example
+
+# OS / editor
 .DS_Store
+Thumbs.db
 *.log
+
+# Confidential business documents must never be committed (audit A-07).
+# The existing copy is removed once it is preserved elsewhere (see docs).
+*.docx
+*.xlsx
+*.pptx

@@ -14,15 +14,37 @@ export interface QualityProfile {
 
 let cachedWebGLSupport: boolean | null = null;
 
+/**
+ * Software rasterisers (CPU-emulated WebGL). The 3D scenes freeze the main thread for many
+ * seconds on these, so they are treated like "no WebGL" and the static visuals are shown.
+ */
+const SOFTWARE_RENDERER = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+
+type GLContext = WebGLRenderingContext | WebGL2RenderingContext;
+
+function rendererName(gl: GLContext): string | null {
+  try {
+    const debug = gl.getExtension('WEBGL_debug_renderer_info');
+    const name: unknown = debug
+      ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)
+      : gl.getParameter(gl.RENDERER);
+    return typeof name === 'string' ? name : null;
+  } catch {
+    return null;
+  }
+}
+
 export function detectWebGLSupport(): boolean {
   if (cachedWebGLSupport !== null) return cachedWebGLSupport;
   if (typeof window === 'undefined') return false;
   try {
     const canvas = document.createElement('canvas');
-    const gl =
-      canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: false }) ||
-      canvas.getContext('webgl', { failIfMajorPerformanceCaveat: false });
-    cachedWebGLSupport = Boolean(gl);
+    // Ask the browser to refuse contexts it knows would be slow (e.g. blocklisted GPUs).
+    const attrs: WebGLContextAttributes = { failIfMajorPerformanceCaveat: true };
+    const gl = (canvas.getContext('webgl2', attrs) ||
+      canvas.getContext('webgl', attrs)) as GLContext | null;
+    const renderer = gl ? rendererName(gl) : null;
+    cachedWebGLSupport = Boolean(gl) && !(renderer && SOFTWARE_RENDERER.test(renderer));
   } catch {
     cachedWebGLSupport = false;
   }
@@ -70,13 +92,23 @@ export function getQualityProfile(): QualityProfile {
   };
 }
 
+export function isSameProfile(a: QualityProfile, b: QualityProfile): boolean {
+  return (Object.keys(a) as Array<keyof QualityProfile>).every((key) => a[key] === b[key]);
+}
+
 export function useQualityProfile(): QualityProfile {
   const [profile, setProfile] = useState<QualityProfile>(() => getQualityProfile());
 
   useEffect(() => {
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const mobileQuery = window.matchMedia('(max-width: 820px)');
-    const update = () => setProfile(getQualityProfile());
+    // Keep the previous object when nothing changed, so consumers do not re-render on
+    // every resize event (e.g. the mobile address bar showing/hiding).
+    const update = () =>
+      setProfile((current) => {
+        const next = getQualityProfile();
+        return isSameProfile(current, next) ? current : next;
+      });
 
     motionQuery.addEventListener('change', update);
     mobileQuery.addEventListener('change', update);

@@ -1,0 +1,32 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import App from '@/App';
+import { buildSiteContent } from '@/content/site-content';
+
+const siteEntry = await getEntry('site', 'site');
+if (!siteEntry) throw new Error('src/content/data/site.json must define the "site" entry.');
+
+const strip = <T extends { data: unknown }>(entries: T[]) =>
+  entries.map((e) => e.data as T['data']);
+const content = buildSiteContent({
+  site: siteEntry.data,
+  services: strip(await getCollection('services')),
+  workConcepts: strip(await getCollection('workConcepts')),
+  approachStages: strip(await getCollection('approachStages')),
+  principles: strip(await getCollection('principles')),
+  testimonials: strip(await getCollection('testimonials')),
+});
+const { site } = content;
+---
+
+<BaseLayout
+  title={`${site.name} — ${site.titleSuffix}`}
+  description={site.description}
+  lang={site.locale}
+>
+  <!-- P0–P1: the React application is one client-only island; P2 server-renders sections. -->
+  <div id="root">
+    <App client:only="react" content={content} />
+  </div>
+</BaseLayout>

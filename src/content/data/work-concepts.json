@@ -1,0 +1,38 @@
+[
+  {
+    "id": "brand-world",
+    "order": 1,
+    "status": "approved",
+    "kind": "concept",
+    "category": "Brand",
+    "eyebrow": "BRAND WORLD / CONCEPT",
+    "title": "A clearer point of view.",
+    "description": "A confident identity system built around a distinct position and a recognisable visual language.",
+    "art": "art-brand",
+    "icon": "aperture"
+  },
+  {
+    "id": "campaign-system",
+    "order": 2,
+    "status": "approved",
+    "kind": "concept",
+    "category": "Creative",
+    "eyebrow": "CAMPAIGN SYSTEM / CONCEPT",
+    "title": "Ideas with momentum.",
+    "description": "A modular campaign direction designed to flex across social, paid media and brand touchpoints.",
+    "art": "art-campaign",
+    "icon": "sparkles"
+  },
+  {
+    "id": "digital-experience",
+    "order": 3,
+    "status": "approved",
+    "kind": "concept",
+    "category": "Digital",
+    "eyebrow": "DIGITAL EXPERIENCE / CONCEPT",
+    "title": "Less friction. More action.",
+    "description": "A conversion-focused digital journey that makes the offer easier to understand and act on.",
+    "art": "art-digital",
+    "icon": "mouse-pointer"
+  }
+]
