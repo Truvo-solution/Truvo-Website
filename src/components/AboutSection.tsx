@@ -3,11 +3,16 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight } from 'lucide-react';
 import { TiltSurface } from './TiltSurface';
-import { principles } from '../data';
+import type { Principle } from '@/content/schemas';
+import { ICONS } from '@/shared/icons';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function AboutSection() {
+export interface AboutSectionProps {
+  principles: Principle[];
+}
+
+export function AboutSection({ principles }: AboutSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const ghostTextRef = useRef<HTMLDivElement>(null);
   const [activePrinciple, setActivePrinciple] = useState(0);
@@ -38,7 +43,7 @@ export function AboutSection() {
         );
       }
 
-      // Progressive Nexus Orange highlights across key phrases in the sticky left statement
+      // Progressive TRUVO Orange highlights across key phrases in the sticky left statement
       const highlights = gsap.utils.toArray<HTMLElement>('.about-highlight', section);
       highlights.forEach((el, idx) => {
         gsap.fromTo(
@@ -61,13 +66,23 @@ export function AboutSection() {
       // Layered 3D entrance + focus tracking for the 4 principles
       const cards = gsap.utils.toArray<HTMLElement>('.principle-story-item', section);
       cards.forEach((card, idx) => {
+        // Fade completes while the card is still at the viewport's bottom edge, so text a
+        // reader can stop on is always full contrast; the slide/tilt keeps its longer range.
         gsap.fromTo(
           card,
-          { y: 44, rotateX: 8, opacity: 0.35, transformPerspective: 1000 },
+          { opacity: 0.35 },
+          {
+            opacity: 1,
+            ease: 'none',
+            scrollTrigger: { trigger: card, start: 'top bottom', end: 'top 90%', scrub: 0.3 },
+          },
+        );
+        gsap.fromTo(
+          card,
+          { y: 44, rotateX: 8, transformPerspective: 1000 },
           {
             y: 0,
             rotateX: 0,
-            opacity: 1,
             ease: 'none',
             scrollTrigger: {
               trigger: card,
@@ -100,9 +115,13 @@ export function AboutSection() {
   }, []);
 
   return (
-    <section ref={sectionRef} className="about-section about-section--sticky section-pad" id="about">
+    <section
+      ref={sectionRef}
+      className="about-section about-section--sticky section-pad"
+      id="about"
+    >
       <div ref={ghostTextRef} className="about-ghost-type" aria-hidden="true">
-        NEXUS LAB
+        TRUVO
       </div>
 
       <div className="container about-layout about-layout--sticky">
@@ -113,10 +132,10 @@ export function AboutSection() {
             </p>
             <h2>Built around the bigger picture.</h2>
             <p className="about-manifesto">
-              Nexus Lab brings{' '}
-              <span className="about-highlight">the thinking and the making</span> closer together.
-              We look <span className="about-highlight">beyond isolated tactics</span> to understand
-              how each part of your marketing can create{' '}
+              TRUVO brings <span className="about-highlight">the thinking and the making</span>{' '}
+              closer together. We look{' '}
+              <span className="about-highlight">beyond isolated tactics</span> to understand how
+              each part of your marketing can create{' '}
               <span className="about-highlight">more value for the whole</span>.
             </p>
           </div>
@@ -127,10 +146,10 @@ export function AboutSection() {
 
         <div className="principles-story-stack">
           {principles.map((principle, index) => {
-            const Icon = principle.icon;
+            const Icon = ICONS[principle.icon];
             return (
               <div
-                key={principle.title}
+                key={principle.id}
                 className={`principle-story-item ${activePrinciple === index ? 'principle-story-item--active' : ''}`}
               >
                 <TiltSurface className="principle-card-tilt" maxTilt={4.5}>

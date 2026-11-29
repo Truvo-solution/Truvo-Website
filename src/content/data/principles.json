@@ -1,0 +1,34 @@
+[
+  {
+    "id": "clarity",
+    "order": 1,
+    "status": "approved",
+    "icon": "target",
+    "title": "Clarity before activity",
+    "text": "Every good marketing decision starts with understanding the problem worth solving."
+  },
+  {
+    "id": "connected",
+    "order": 2,
+    "status": "approved",
+    "icon": "layers",
+    "title": "Connected by design",
+    "text": "Brand, creative, media and digital should work together—not compete for attention."
+  },
+  {
+    "id": "curious",
+    "order": 3,
+    "status": "approved",
+    "icon": "scan-search",
+    "title": "Curious by default",
+    "text": "We ask better questions, test our assumptions and make room for new learning."
+  },
+  {
+    "id": "visible-progress",
+    "order": 4,
+    "status": "approved",
+    "icon": "arrow-up-right",
+    "title": "Progress you can see",
+    "text": "Clear scope, agreed approvals and transparent reporting keep the work moving."
+  }
+]

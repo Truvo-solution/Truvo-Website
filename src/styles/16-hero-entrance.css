@@ -1,0 +1,50 @@
+/* Hero entrance (P2): pure CSS so it starts at first paint, independent of JS hydration.
+   Mirrors the former GSAP timeline (power4.out ≈ cubic-bezier(0.16, 1, 0.3, 1)). */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise, 18px));
+  }
+}
+@keyframes hero-line-rise {
+  from {
+    transform: translateY(112%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-eyebrow-reveal,
+  .hero-copy__lead,
+  .hero-actions > *,
+  .hero-points > li {
+    animation: hero-rise 0.68s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .hero-line-inner {
+    display: inline-block;
+    animation: hero-line-rise 0.92s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+  }
+  .line-mask:nth-child(2) .hero-line-inner {
+    animation-delay: 0.37s;
+  }
+  .hero-copy__lead {
+    --rise: 22px;
+    animation-delay: 0.62s;
+  }
+  .hero-actions > :nth-child(1) {
+    animation-delay: 0.8s;
+  }
+  .hero-actions > :nth-child(2) {
+    animation-delay: 0.9s;
+  }
+  .hero-points > li:nth-child(1) {
+    --rise: 14px;
+    animation-delay: 0.95s;
+  }
+  .hero-points > li:nth-child(2) {
+    --rise: 14px;
+    animation-delay: 1.03s;
+  }
+  .hero-points > li:nth-child(3) {
+    --rise: 14px;
+    animation-delay: 1.11s;
+  }
+}

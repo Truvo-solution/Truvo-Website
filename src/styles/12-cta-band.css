@@ -1,0 +1,67 @@
+/* CTA — Dramatic Masked Reveal + Expanding Radial Ring */
+.cta-band {
+  position: relative;
+  z-index: 6;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--truvo-black);
+  background: var(--truvo-orange);
+}
+.cta-band__ring {
+  position: absolute;
+  width: 620px;
+  height: 620px;
+  right: -160px;
+  top: -270px;
+  pointer-events: none;
+  border: 1px solid rgba(0, 0, 0, 0.22);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 46px rgba(0, 0, 0, 0.04),
+    0 0 0 96px rgba(0, 0, 0, 0.028);
+  will-change: transform, opacity;
+}
+.cta-band__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 40px;
+  padding-block: clamp(78px, 9vw, 124px);
+}
+.cta-band .eyebrow {
+  color: var(--truvo-black);
+}
+.cta-band .eyebrow__mark {
+  background: #000;
+}
+.cta-band h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(50px, 7vw, 88px);
+  line-height: 0.98;
+  letter-spacing: -0.08em;
+  font-weight: 800;
+}
+.cta-band h2 em {
+  font-style: normal;
+  color: #ffffff;
+}
+.cta-band__action {
+  max-width: 300px;
+  padding-bottom: 8px;
+}
+.cta-band__action p {
+  margin: 0 0 23px;
+  font-size: 13px;
+  line-height: 1.75;
+}
+.cta-band__spark {
+  position: absolute;
+  right: 0;
+  top: 26px;
+  color: rgba(0, 0, 0, 0.18);
+  font-size: 65px;
+  will-change: transform;
+}

@@ -1,0 +1,64 @@
+/* Type and section headers */
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0 0 22px;
+  color: var(--truvo-orange);
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.eyebrow__mark {
+  display: inline-block;
+  width: 19px;
+  height: 2px;
+  background: var(--truvo-orange);
+}
+.eyebrow--dark {
+  color: #4f4f4f;
+}
+/* Orange text on light surfaces needs the darker ink variant for AA contrast. */
+.work-section .eyebrow:not(.eyebrow--dark),
+.about-section .eyebrow:not(.eyebrow--dark) {
+  color: var(--truvo-orange-ink);
+}
+.eyebrow--dark .eyebrow__mark {
+  background: var(--truvo-orange);
+}
+.section-heading h2 {
+  max-width: 760px;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(36px, 5.2vw, 66px);
+  line-height: 1.04;
+  font-weight: 800;
+  letter-spacing: -0.065em;
+  white-space: pre-line;
+}
+.section-heading--light h2 {
+  color: var(--truvo-offwhite);
+}
+.section-heading__description {
+  max-width: 570px;
+  margin: 22px 0 0;
+  color: #6c6c6c;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.section-heading--light .section-heading__description {
+  color: rgba(227, 227, 227, 0.62);
+}
+.section-heading--center {
+  text-align: center;
+}
+.section-heading--center .eyebrow {
+  justify-content: center;
+}
+.section-heading--center h2,
+.section-heading--center .section-heading__description {
+  margin-inline: auto;
+}

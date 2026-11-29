@@ -1,0 +1,32 @@
+---
+import { GetInTouch } from '@/components/BookACallLink';
+---
+
+<section class="cta-band" aria-labelledby="cta-band-title">
+  <div class="cta-band__ring" aria-hidden="true"></div>
+  <div class="container cta-band__inner">
+    <div>
+      <p class="eyebrow eyebrow--dark">
+        <span class="eyebrow__mark" aria-hidden="true"></span>
+        YOUR NEXT CHAPTER STARTS HERE
+      </p>
+      <h2 id="cta-band-title">
+        <span class="line-mask">
+          <span class="cta-line-inner">Ready to make</span>
+        </span>
+        <span class="line-mask">
+          <span class="cta-line-inner">
+            something <em>move?</em>
+          </span>
+        </span>
+      </h2>
+    </div>
+    <div class="cta-band__action">
+      <p>Tell us where you want to go. We'll help you work out what it takes to get there.</p>
+      <GetInTouch client:visible tone="black" href="#contact" />
+    </div>
+    <span class="cta-band__spark" aria-hidden="true">
+      ✳
+    </span>
+  </div>
+</section>

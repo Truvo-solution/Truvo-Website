@@ -1,0 +1,26 @@
+[
+  {
+    "id": "discover",
+    "status": "approved",
+    "title": "Discover",
+    "subtitle": "Understand the business, audience, offer and opportunity."
+  },
+  {
+    "id": "define",
+    "status": "approved",
+    "title": "Define",
+    "subtitle": "Agree objectives, scope, priorities, channels and success measures."
+  },
+  {
+    "id": "create",
+    "status": "approved",
+    "title": "Create",
+    "subtitle": "Produce campaigns, content and digital experiences."
+  },
+  {
+    "id": "improve",
+    "status": "approved",
+    "title": "Improve",
+    "subtitle": "Review performance, learn and optimise what matters."
+  }
+]
