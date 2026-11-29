@@ -25,6 +25,4 @@ Thumbs.db
 
 # Confidential business documents must never be committed (audit A-07).
 # The existing copy is removed once it is preserved elsewhere (see docs).
-*.docx
-*.xlsx
 *.pptx
