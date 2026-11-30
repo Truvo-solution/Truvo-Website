@@ -20,6 +20,8 @@ npm run verify
 
 The command enforces architecture boundaries and runs lint, formatting, TypeScript, Vitest, a production build and Playwright. The browser suite starts a server on port 3100 and expects empty public contact/site configuration for preview-mode scenarios. Provider and configured-metadata paths are tested separately. Tests must not send real enquiries.
 
+The animation smoke test allows up to 30 seconds for the hero's first rendered frame (or supported fallback), with a 90-second budget for the full test. This accommodates slower WebGL initialization on headless CI runners. Other assertions keep their default timeouts, and retries remain disabled.
+
 On Windows, installed Chrome is an alternative to the downloaded Chromium browser:
 
 ```powershell

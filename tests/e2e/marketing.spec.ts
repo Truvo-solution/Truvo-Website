@@ -66,13 +66,16 @@ test('work filtering changes the visible concepts', async ({ page }) => {
 });
 
 test('animated page mounts and scrolls without runtime errors', async ({ page }) => {
+  // Headless CI can initialize WebGL and compile its first shaders in software.
+  // Keep a bounded readiness wait without relaxing assertions for other tests.
+  test.setTimeout(90000);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(
     page.locator('.hero-3d-canvas--ready, .hero-3d-fallback .hero-visual__core').first(),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 30000 });
   await page.locator('#approach').scrollIntoViewIfNeeded();
   await expect(page.locator('#approach')).toBeVisible();
   await page.locator('#contact').scrollIntoViewIfNeeded();
