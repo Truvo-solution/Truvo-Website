@@ -4,3 +4,15 @@ dist
 .env.local
 .DS_Store
 *.log
+
+.next/
+
+# TypeScript incremental compiler cache
+*.tsbuildinfo
+
+# Test reports and local environment overrides
+coverage/
+playwright-report/
+test-results/
+.env.*
+!.env.example

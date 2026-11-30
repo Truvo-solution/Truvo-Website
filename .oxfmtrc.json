@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "singleQuote": true,
+  "printWidth": 100,
+  "tabWidth": 2,
+  "ignorePatterns": [
+    "node_modules/**",
+    ".next/**",
+    "dist/**",
+    "playwright-report/**",
+    "test-results/**",
+    "package-lock.json",
+    "next-env.d.ts",
+    "Nexus Lab Business Suite/**",
+    "Buissnes Suit/**",
+    "public/**",
+    "src/licenses/**",
+    "src/shared/ui/codrops/sticky-sections/upstream/**",
+    "src/shared/ui/codrops/sticky-sections/scene-document.ts"
+  ]
+}

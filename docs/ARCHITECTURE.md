@@ -1,0 +1,81 @@
+# Feature-first architecture
+
+Organize by product capability first, then by responsibility. A feature owns its content, models, rules, interaction state, provider integration and UI. Layers exist where there is a real responsibility; do not create empty services or repositories for static content.
+
+```text
+src/
+  app/                         Next.js routes, metadata and root layout
+  widgets/
+    homepage/                  Server composition of feature public APIs
+    site-shell/                Site header, footer and navigation behavior
+  features/
+    about/
+    approach/
+    contact/
+      domain/                  Validation, contracts and delivery port
+      application/             Submit use case and form state controller
+      infrastructure/          HTTP provider adapter
+      presentation/components/ Container, form view and contact section
+      index.ts                 Public section export
+    hero/
+    reviews/
+    services/
+    work/
+  shared/
+    config/                    Validated public environment and site config
+    hooks/                     Browser subscriptions and rendering capabilities
+    lib/                       Pure helpers, browser navigation and Three.js tools
+    styles/                    Existing site design system
+    ui/                        Reusable controls, typography and attributed effects
+```
+
+## Dependency direction
+
+```mermaid
+flowchart TD
+  Routes[Next.js routes] --> Widgets[Page and shell widgets]
+  Widgets --> Public[Feature public API]
+  Public --> Presentation[Feature presentation and composition]
+  Presentation --> Application[Application use cases and controllers]
+  Presentation --> Infrastructure[Provider adapters]
+  Application --> Domain[Domain models, policies and ports]
+  Infrastructure --> Domain
+  Presentation --> Shared[Shared UI and platform utilities]
+```
+
+- Domain code is independent of React, Next.js, HTTP, DOM APIs and environment variables. Zod is allowed for validation.
+- Application code owns use cases and state transitions. It depends on domain contracts rather than concrete provider adapters. React controller hooks are client entry points within the application layer; pure use cases remain framework-independent.
+- Infrastructure implements ports and owns network details. It does not import application controllers or presentation.
+- Presentation contains JSX, visual configuration, animation controllers and WebGL rendering. Animation state belongs here because it describes the view, not business policy.
+- A feature must not import another feature. Compose capabilities through widgets using public `index.ts` exports.
+- Shared code must not depend on features, widgets or routes. A reusable control receives data or callbacks; a feature-specific card stays with its feature.
+- Next.js routes and widgets import feature public APIs. Feature internals use direct imports to avoid public-barrel cycles.
+
+## Concrete examples
+
+The contact container composes the HTTP gateway with `useContactForm`. The controller manages validation feedback, pending state, duplicate prevention, success and failure. The submit use case validates and normalizes input before invoking the `ContactGateway` port. The adapter owns JSON serialization and the 15-second timeout. `ContactFormView` renders state and forwards user actions; it neither reads environment configuration nor calls `fetch`.
+
+Work filtering is a pure domain function. `useWorkFilter` owns the selected filter; `useWorkSection` coordinates scroll/animation state. Icons and CSS art names live in presentation instead of domain records.
+
+Review publication rules require an explicit production/development policy. A server container reads the local source, invokes the application selector, and passes only eligible testimonials to the client view. Unapproved/demo content is not handed to the production client view.
+
+Approach process copy lives in the domain, while animation timing and stage placement live in presentation. Shared WebGL capability detection uses a conservative server snapshot and enables rendering only after browser support is confirmed.
+
+The homepage template contains server-rendered composition and cross-section visual coordination. It does not implement enquiry delivery, work filtering or testimonial approval rules.
+
+## Automated enforcement
+
+Run `npm run check:architecture`. It resolves TypeScript imports, re-exports and dynamic imports and checks the dependency rules above. It rejects unresolved application imports, cross-feature dependencies, domain access to browser/environment APIs, and imports of concrete infrastructure from application code. Tests verify representative allowed and forbidden dependencies.
+
+The command is part of `npm run check` and therefore `npm run verify` and CI. Tests are excluded from production-layer rules so integration tests can compose multiple layers. Retained Codrops snapshots are excluded because they are third-party reference material rather than active application modules.
+
+## Adding a feature
+
+1. Add its models and pure rules to `features/<name>/domain` if it has business rules.
+2. Add application use cases/controllers for state transitions or workflows.
+3. Define a domain port before adding an infrastructure implementation for external services.
+4. Keep components, visual configuration, animations and scenes in presentation.
+5. Export the supported entry points from the feature's `index.ts` and compose them in a widget.
+6. Add rule/use-case tests and user-facing regression tests, then run `npm run verify`.
+
+The current migration keeps existing branding and styles. It adds no authentication, database or external service accounts. Real contact delivery still requires a configured provider with server-side validation and abuse protection.
