@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "react-hooks"],
+  "categories": {
+    "correctness": "error"
+  },
+  "ignorePatterns": [
+    "node_modules/**",
+    ".next/**",
+    "next-env.d.ts",
+    "src/shared/ui/codrops/sticky-sections/upstream/**",
+    "src/shared/ui/codrops/sticky-sections/scene-document.ts",
+    "playwright-report/**",
+    "test-results/**"
+  ]
+}

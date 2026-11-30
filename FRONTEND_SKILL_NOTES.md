@@ -7,7 +7,7 @@ Skill source: https://github.com/addyosmani/agent-skills/tree/main/skills/fronte
 Applied principles:
 
 1. **Focused component architecture** — header, hero visual, section heading, service card, work card, contact form and footer are isolated components.
-2. **Content/presentation separation** — service, process, principle and concept content is stored in `src/data.ts`.
+2. **Content/presentation separation** — services, process steps, principles and work concepts live in their feature's domain modules under `src/features`. React icons, CSS art mapping and animation configuration remain in presentation. See `docs/ARCHITECTURE.md` for the current dependency rules.
 3. **Design-system adherence** — brand colours, typography, spacing, borders and interaction styles are defined centrally in CSS variables and reusable classes.
 4. **Responsive, mobile-first layouts** — layouts adapt at tablet and mobile breakpoints, including the navigation, card grids, process flow and form.
 5. **Accessibility** — semantic landmarks, skip link, meaningful headings, keyboard-operable buttons, labelled form controls, visible focus treatment, ARIA state for the mobile menu and work filters, and reduced-motion support.

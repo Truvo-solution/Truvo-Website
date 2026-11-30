@@ -1,103 +1,86 @@
-# Nexus Lab — Marketing Agency Website
+# Nexus Lab
 
-A responsive, single-page marketing agency website built for Nexus Lab using React, TypeScript and Vite.
+Working repository: [Truvo-solution/Truvo-Website](https://github.com/Truvo-solution/Truvo-Website). Pull requests target this repository's `main` branch.
 
-## Brand system
+Marketing agency website built with Next.js App Router, React 19 and strict TypeScript. The architecture follows the separation used by [ixartz/Next-js-Boilerplate](https://github.com/ixartz/Next-js-Boilerplate), adapted to this site's requirements.
 
-- Nexus Orange: `#FA3002`
-- Pure Black: `#000000`
-- Nexus Off-White: `#E3E3E3`
-- Primary logo: approved off-white horizontal infinity + NEXUS LAB lockup on dark backgrounds.
-- Positioning: a modern marketing agency connecting brand strategy, creative and content, performance marketing, and website/funnel design.
-- Tagline: **Strategy. Creativity. Growth.**
+## Local setup
 
-## Reference and implementation approach
+Requirements: Node.js 24+ and npm.
 
-The site uses Flex Media's public-facing information architecture as a reference: client-focused positioning, an agency introduction, a clear service showcase, credibility/process content and a contact path. Nexus Lab's own services, copy and brand identity are used throughout; Flex Media's copy, logos, testimonials and other proprietary assets are not copied.
-
-The frontend structure follows the `frontend-ui-engineering` skill listed in [finfin/awesome-frontend-skills](https://github.com/finfin/awesome-frontend-skills), sourced from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills): focused components, composable UI, separation of content and presentation, mobile-first responsive layouts, semantic headings, keyboard-friendly controls, labelled forms, focus states, reduced-motion support and meaningful form states.
-
-## Features
-
-- Responsive navigation with accessible mobile menu.
-- Hero section with custom CSS/SVG-style visual system (no external stock-photo dependency).
-- Four agency service pillars.
-- Filterable illustrative creative directions (explicitly labelled as concepts, not client case studies).
-- Four-step working process.
-- Brand principles section.
-- Responsive contact form with validation and sending/error/preview states.
-- Local brand logo and favicon assets.
-- SEO basics: title, description, Open Graph metadata and semantic landmarks.
-
-## Run locally
-
-Requirements: Node.js 18+ and npm.
-
-```bash
-npm install
+```sh
+npm ci
+# Copy .env.example to .env using your shell or editor.
 npm run dev
 ```
 
-Vite will print a local development URL, normally `http://localhost:5173`.
+Open http://localhost:3000. The production commands are `npm run build` and `npm start`; Next.js writes build output to `.next/`.
 
-## Production build
+## Architecture
 
-```bash
-npm run build
-npm run preview
+The application uses feature-first modules under `src/features`. Each feature owns its domain rules, application controllers, infrastructure adapters and presentation as needed. Shared controls and platform utilities live under `src/shared`; page and site-shell widgets compose feature public APIs.
+
+See [the architecture guide](docs/ARCHITECTURE.md) for the folder map, dependency rules, contact workflow and instructions for adding a feature. Run `npm run check:architecture` to enforce the boundaries. This check is included in `npm run check`, full verification and CI.
+
+The homepage and hero copy remain server-rendered. Animation controllers and 3D scenes live in feature presentation layers. The existing design system is retained.
+
+Contributor workflows are documented in [CONTRIBUTING.md](CONTRIBUTING.md). Repository-specific coding-agent instructions are maintained in [AGENTS.md](AGENTS.md).
+
+## Configuration
+
+Copy `.env.example` to `.env`. Values are validated with Zod; malformed or non-HTTP(S) URLs fail configuration loading.
+
+| Variable                       | Purpose                                                      |
+| ------------------------------ | ------------------------------------------------------------ |
+| `NEXT_PUBLIC_CONTACT_ENDPOINT` | Optional external form/CRM JSON POST endpoint                |
+| `NEXT_PUBLIC_SITE_URL`         | Official site URL for canonical metadata, robots and sitemap |
+
+Public variables are included in browser code. Never place credentials in them. Rebuild after changing them. With no site URL, no canonical or sitemap entry is invented; set the official HTTPS URL before publishing.
+
+## Contact delivery
+
+Without an endpoint, the form explicitly reports preview mode and sends no data. With an endpoint, it submits `name`, `email`, `company`, `service`, `message` and `source` as JSON. The source is `Nexus Lab website`.
+
+The client trims and validates required text, validates email/service values, limits field lengths, prevents duplicate requests, and times out after 15 seconds. A successful HTTP response clears fields; failures preserve input for retry. The provider must allow the deployed origin through CORS and return a successful HTTP status only when it has accepted the enquiry.
+
+Client validation is a usability feature. The external endpoint must independently validate input and enforce rate limits, spam protection and appropriate personal-data handling. Delivery tests mock the provider; no real enquiries are sent during tests.
+
+## Quality commands
+
+| Command                      | Purpose                                         |
+| ---------------------------- | ----------------------------------------------- |
+| `npm run lint`               | Oxlint correctness checks; warnings fail        |
+| `npm run lint:fix`           | Apply safe lint fixes                           |
+| `npm run format`             | Format maintained files with Oxfmt              |
+| `npm run format:check`       | Check formatting without writing                |
+| `npm run check:types`        | Generate Next.js route types and run TypeScript |
+| `npm run check:architecture` | Enforce module and layer dependency rules       |
+| `npm run check`              | Architecture, lint, formatting and type checks  |
+| `npm test`                   | Vitest unit and component/integration tests     |
+| `npm run test:watch`         | Watch mode for local tests                      |
+| `npm run build`              | Production compilation and prerendering         |
+| `npm run test:e2e`           | Playwright against the production build         |
+| `npm run verify`             | All checks, tests, build and browser tests      |
+
+Install Chromium once before the full verification:
+
+```sh
+npx playwright install chromium
+npm run verify
 ```
 
-The production build is written to `dist/`.
+Browser tests start their own production server on `127.0.0.1:3100`; that port must be free. They cover desktop and Pixel 7 Chromium viewports, navigation/menu behavior, enquiry preview, filtering, animation smoke checks, metadata, missing pages and static content without JavaScript. CI uses empty public configuration so the enquiry tests exercise preview mode. For the same deterministic local run, leave the public variables empty in `.env` before building. Configured metadata and provider success/failure paths are covered separately by Vitest.
 
-## Contact form configuration
+The GitHub Actions workflow runs the same `verify` command on pushes and pull requests. Failed browser traces and screenshots are uploaded as artifacts. A local run does not establish that the remote workflow has run.
 
-The contact form validates fields in the browser. It does **not** deliver enquiries until an endpoint is configured.
+No temporary React lint exceptions remain. Generated `.next` output, generated Next type declarations, third-party demo snapshots and the embedded Codrops scene are excluded from linting; business documents, assets and license text are also excluded from formatting. Retained demo implementations are not imported by the live page. Preserve their attribution and license notices.
 
-1. Copy `.env.example` to `.env`.
-2. Set `VITE_CONTACT_ENDPOINT` to your form provider, CRM integration, or serverless API endpoint.
-3. The endpoint should accept a JSON `POST` request containing `name`, `email`, `company`, `service`, `message` and `source`.
-4. Rebuild and deploy the site.
+## Publishing checklist
 
-If no endpoint is configured, the site shows an explicit preview-mode message rather than pretending an enquiry was sent.
+- Set the official domain, contact endpoint and verified business details.
+- Verify the provider's CORS rules, validation and spam protection.
+- Publish client testimonials only with approved status and explicit permission; production filters out demo and unapproved entries.
+- Review legal/privacy content, analytics requirements, real-device accessibility and performance.
+- Follow `DEPLOYMENT.md` for Next.js hosting.
 
-For production, configure server-side spam protection, rate limiting, validation, consent/privacy language and secure handling of personal data.
-
-## Before publishing
-
-- Confirm the official domain, contact email, phone number and social profile URLs.
-- Connect the contact form to a real endpoint / CRM.
-- Add approved client logos, testimonials and verified case studies only after receiving permission.
-- Add final privacy, cookie and legal pages that reflect the actual business and applicable jurisdiction.
-- Configure analytics and consent controls if required.
-- Review all copy, accessibility and responsive layouts on real devices.
-
-## Project structure
-
-```text
-public/
-  assets/
-    nexus-lab-logo-offwhite.png
-    nexus-lab-logo-black.png
-    nexus-lab-icon-offwhite.svg
-  favicon.svg
-src/
-  components/
-    ContactForm.tsx
-    Footer.tsx
-    Header.tsx
-    HeroVisual.tsx
-    SectionHeading.tsx
-    ServiceCard.tsx
-    WorkCard.tsx
-  App.tsx
-  data.ts
-  main.tsx
-  styles.css
-index.html
-package.json
-vite.config.ts
-```
-
-## Notes
-
-This package is the frontend source code. It does not include a database, CMS, authentication system, analytics account, CRM credentials or a deployed backend. Those integrations should be selected and configured for Nexus Lab's actual operating requirements.
+On Windows, an installed Google Chrome can be used instead of downloading Chromium: set PLAYWRIGHT_CHANNEL=chrome in your shell before running verify. The default and CI use Playwright Chromium.
