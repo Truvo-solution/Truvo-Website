@@ -100,23 +100,6 @@ export function MarketingEffects() {
             },
           },
         );
-
-        // Contact ambient ring parallax
-        gsap.fromTo(
-          '.contact-ambient-ring',
-          { scale: 0.85, y: 40 },
-          {
-            scale: 1.15,
-            y: -40,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: '#contact',
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 0.8,
-            },
-          },
-        );
       });
 
       // Mobile-specific reversible touch-scroll choreography for Hero exit & Capability Strip
@@ -188,20 +171,6 @@ export function MarketingEffects() {
         scrollTrigger: {
           trigger: '.cta-band',
           start: 'top 80%',
-          once: true,
-        },
-      });
-
-      // Contact form layered entrance
-      gsap.from('.contact-form-wrap', {
-        y: 34,
-        opacity: 0,
-        duration: 0.75,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-        scrollTrigger: {
-          trigger: '#contact',
-          start: 'top 76%',
           once: true,
         },
       });

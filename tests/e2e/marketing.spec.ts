@@ -28,7 +28,7 @@ test('homepage hydrates, navigation works, and layout fits the viewport', async 
     .click();
   await expect(page).toHaveURL(/#contact$/);
   await expect(page.locator('#contact')).toBeInViewport();
-  await expect(page.getByLabel(/Your name/)).toBeVisible();
+  await expect(page.getByRole('button', { name: /Let's work together/i })).toBeVisible();
   if (info.project.name.startsWith('mobile'))
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
@@ -38,17 +38,151 @@ test('homepage hydrates, navigation works, and layout fits the viewport', async 
   expect(errors).toEqual([]);
 });
 
-test('contact validates in the browser and clearly reports preview mode', async ({ page }) => {
+test('integrated LET’S TALK booking and project enquiry flow works end-to-end inside #contact', async ({
+  page,
+}, info) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+
+  await page.route('**/api/booking/availability**', async (route) => {
+    const today = new Date();
+    const y = today.getFullYear();
+    const m = String(today.getMonth() + 1).padStart(2, '0');
+    const futureDay = String(Math.min(today.getDate() + 1, 28)).padStart(2, '0');
+    const dateKey = `${y}-${m}-${futureDay}`;
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        host: {
+          hostName: 'TRUVO',
+          eventTitle: '15 Min Meeting',
+          durationMinutes: 15,
+          platform: 'Google Meet',
+          timeZone: 'Asia/Colombo',
+          googleMeetConfigured: true,
+        },
+        slotsByDate: {
+          [dateKey]: [
+            { date: dateKey, startUtc: `${dateKey}T04:30:00.000Z` },
+            { date: dateKey, startUtc: `${dateKey}T05:00:00.000Z` },
+            { date: dateKey, startUtc: `${dateKey}T06:15:00.000Z` },
+          ],
+        },
+      }),
+    });
+  });
+
+  await page.route('**/api/booking/reservations**', async (route) => {
+    if (route.request().method() === 'DELETE') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: '{"released":true}',
+      });
+      return;
+    }
+    const body = route.request().postDataJSON() as { slotStart: string };
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        supported: true,
+        reservationUid: 'res_e2e_1',
+        slotStart: body.slotStart,
+        reservationUntil: '2099-12-31T00:00:00.000Z',
+      }),
+    });
+  });
+
+  await page.route('**/api/booking/submit', async (route) => {
+    const body = route.request().postDataJSON() as { slot: { startUtc: string } };
+    await route.fulfill({
+      status: 201,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        booking: {
+          uid: 'bk_e2e_truvo',
+          status: 'accepted',
+          startUtc: body.slot.startUtc,
+          meetingDateLabel: 'Upcoming Meeting Date',
+          meetingTimeLabel: '10:00 AM',
+          timeZone: 'Asia/Colombo',
+          meetingUrl: 'https://meet.google.com/trv-e2e-meet',
+          hostName: 'TRUVO',
+          eventTitle: '15 Min Meeting',
+          durationMinutes: 15,
+          platform: 'Google Meet',
+        },
+        notification: { status: 'sent' },
+      }),
+    });
+  });
+
   await page.goto('/#contact', { waitUntil: 'domcontentloaded' });
-  const submit = page.getByRole('button', { name: /SEND ENQUIRY/i });
-  await submit.click();
-  await expect(page.getByRole('status')).toHaveCount(0);
-  await page.getByLabel(/Your name/).fill('Ada');
-  await page.getByLabel(/Work email/).fill('ada@example.com');
-  await page.getByLabel(/A little about/).fill('A new marketing website');
-  await submit.click();
-  await expect(page.getByRole('status')).toContainText('No message was delivered');
-  await expect(page.getByLabel(/Your name/)).toHaveValue('Ada');
+  await expect(page.locator('#contact')).toHaveCount(1);
+  await expect(page.getByText(/LET'S CONNECT/i)).toHaveCount(0);
+  await expect(page.getByText('PROJECT ENQUIRY')).toHaveCount(0);
+  await expect(page.locator('a[href*="cal.com"]')).toHaveCount(0);
+
+  // Step 0: LET'S WORK TOGETHER → PERFECT / LET'S TALK → BOOK A CALL
+  await page.getByRole('button', { name: /Let's work together/i }).click();
+  await expect(page.locator('#contact')).toHaveAttribute('data-stage', 'success');
+  await expect(page.getByText('PERFECT')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 3, name: /LET'S TALK/i })).toBeVisible();
+  await expect(page.getByText('15 MIN INTRO CALL')).toBeVisible();
+
+  await page.getByRole('button', { name: /BOOK A CALL/i }).click();
+
+  // Step 1: Email entry + inline validation
+  await expect(page.getByText("Let's start with your email.")).toBeVisible();
+  await page.getByLabel(/Email address/i).fill('bad-email');
+  await page.getByRole('button', { name: /CONTINUE/i }).click();
+  await expect(page.locator('#contact').getByRole('alert')).toContainText(/valid email/i);
+  await page.getByLabel(/Email address/i).fill('founder@truvo.lk');
+  await page.getByRole('button', { name: /CONTINUE/i }).click();
+
+  // Step 2: 3-column calendar + views + 12h/24h (shows user's real email + avatar, never example name)
+  await expect(page.getByText('founder@truvo.lk')).toBeVisible();
+  await expect(page.getByText(/Jatin Yadav/i)).toHaveCount(0);
+  await expect(page.getByText('15 Min Meeting')).toBeVisible();
+  await expect(page.getByText('Google Meet')).toBeVisible();
+  await expect(page.getByText('Asia/Colombo')).toBeVisible();
+  await page.getByRole('button', { name: 'Weekly' }).click();
+  await page.getByRole('button', { name: 'Column' }).click();
+  await page.getByRole('button', { name: 'Monthly' }).click();
+  await page.getByRole('button', { name: '24h' }).click();
+  await expect(page.getByRole('button', { name: /10:00/i })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+    true,
+  );
+  await page.screenshot({ path: info.outputPath('booking-calendar.png') });
+
+  // Step 3: Project Enquiry
+  await page.getByRole('button', { name: /10:00/i }).click();
+  await expect(page.getByRole('heading', { level: 3, name: 'PROJECT ENQUIRY' })).toBeVisible();
+  await expect(page.getByText('founder@truvo.lk').first()).toBeVisible();
+  await page.getByLabel(/Full Name/i).fill('Kavindu Silva');
+  await page.getByLabel(/Company \/ Brand Name/i).fill('TRUVO Partner');
+  await page.getByLabel(/Project Details/i).fill('Full brand strategy and website rebuild.');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+    true,
+  );
+  await page.screenshot({ path: info.outputPath('booking-enquiry.png') });
+
+  // Step 4: Submit once → Booking Success
+  await page.getByRole('button', { name: /CONFIRM PROJECT ENQUIRY/i }).click();
+  await expect(page.getByText('BOOKING CONFIRMED', { exact: true })).toBeVisible();
+  await expect(page.getByText('bk_e2e_truvo')).toBeVisible();
+  await expect(page.getByRole('link', { name: /JOIN GOOGLE MEET/i })).toHaveAttribute(
+    'href',
+    'https://meet.google.com/trv-e2e-meet',
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+    true,
+  );
+  await page.screenshot({ path: info.outputPath('booking-success.png') });
+  expect(errors).toEqual([]);
 });
 
 test('work filtering changes the visible concepts', async ({ page }) => {
@@ -79,7 +213,7 @@ test('animated page mounts and scrolls without runtime errors', async ({ page })
   await page.locator('#approach').scrollIntoViewIfNeeded();
   await expect(page.locator('#approach')).toBeVisible();
   await page.locator('#contact').scrollIntoViewIfNeeded();
-  await expect(page.getByLabel(/Your name/)).toBeVisible();
+  await expect(page.getByRole('button', { name: /Let's work together/i })).toBeVisible();
   expect(errors).toEqual([]);
 });
 

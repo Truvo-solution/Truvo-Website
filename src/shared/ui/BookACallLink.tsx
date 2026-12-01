@@ -49,6 +49,7 @@ export interface BookACallLinkProps {
   disabled?: boolean;
   loading?: boolean;
   loadingLabel?: string;
+  engageOnLoading?: boolean;
   ariaLabel?: string;
   className?: string;
   onClick?: (event: MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => void;
@@ -67,6 +68,7 @@ export function BookACallLink({
   disabled = false,
   loading = false,
   loadingLabel = 'SENDING',
+  engageOnLoading = false,
   ariaLabel,
   className,
   onClick,
@@ -104,9 +106,10 @@ export function BookACallLink({
   }, [clearPhaseTimer, disabled, loading, prefersReducedMotion]);
 
   const leaveInteraction = useCallback(() => {
+    if (engageOnLoading && loading) return;
     clearPhaseTimer();
     setPhase('idle');
-  }, [clearPhaseTimer]);
+  }, [clearPhaseTimer, engageOnLoading, loading]);
 
   const handlePointerEnter = (event: PointerEvent<HTMLElement>) => {
     if (event.pointerType === 'touch') return;
@@ -135,11 +138,16 @@ export function BookACallLink({
       event.preventDefault();
       return;
     }
+    if (engageOnLoading) {
+      enterInteraction();
+    }
     onClick?.(event);
   };
 
-  const isEngaged = !loading && phase !== 'idle';
-  const isMerged = !loading && phase === 'end';
+  const isEngaged = engageOnLoading ? phase !== 'idle' || loading : !loading && phase !== 'idle';
+  const isMerged = engageOnLoading
+    ? phase === 'end' || (loading && Boolean(prefersReducedMotion))
+    : !loading && phase === 'end';
 
   const rootClassName = cn(
     'nexus-cta',
@@ -166,8 +174,8 @@ export function BookACallLink({
         </span>
       </span>
 
-      {/* Phase: Loading (for form submit buttons) */}
-      {loading ? (
+      {/* Phase: Loading (for form submit buttons unless engageOnLoading animates avatars) */}
+      {loading && !engageOnLoading ? (
         <span className="nexus-cta__layer nexus-cta__layer--idle">
           <span>{loadingLabel}</span>
           <LoaderCircle className="spin" size={size === 'sm' ? 14 : 16} aria-hidden="true" />
@@ -238,18 +246,21 @@ export function BookACallLink({
                 </motion.span>
               </span>
 
-              {/* LET'S TALK! reveal */}
+              {/* LET'S TALK! or active confirming label reveal */}
               <motion.span
                 className="nexus-cta__hover-label"
                 initial={prefersReducedMotion ? { opacity: 1, x: 0 } : { opacity: 0, x: 10 }}
                 animate={{
-                  opacity: isMerged ? 1 : 0.45,
-                  x: isMerged ? 0 : 6,
+                  opacity: isMerged || loading ? 1 : 0.45,
+                  x: isMerged || loading ? 0 : 6,
                 }}
                 transition={prefersReducedMotion ? { duration: 0.08 } : TEXT_SPRING}
               >
-                {activeText}
+                {loading && engageOnLoading ? loadingLabel : activeText}
               </motion.span>
+              {loading && engageOnLoading && (
+                <LoaderCircle className="spin" size={size === 'sm' ? 14 : 15} aria-hidden="true" />
+              )}
             </motion.span>
           )}
         </AnimatePresence>
