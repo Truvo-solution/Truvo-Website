@@ -1,5 +1,4 @@
 'use client';
-import { ArrowUpRight } from 'lucide-react';
 import { TiltSurface } from '@/shared/ui/TiltSurface';
 import { principles } from '@/features/about/domain/principles';
 import { principleIcons } from '@/features/about/presentation/icons';
@@ -14,7 +13,7 @@ export function AboutSection() {
       id="about"
     >
       <div ref={ghostTextRef} className="about-ghost-type" aria-hidden="true">
-        NEXUS LAB
+        TRUVO
       </div>
 
       <div className="container about-layout about-layout--sticky">
@@ -25,16 +24,13 @@ export function AboutSection() {
             </p>
             <h2>Built around the bigger picture.</h2>
             <p className="about-manifesto">
-              Nexus Lab brings <span className="about-highlight">the thinking and the making</span>{' '}
+              Truvo brings <span className="about-highlight">the thinking and the making</span>{' '}
               closer together. We look{' '}
               <span className="about-highlight">beyond isolated tactics</span> to understand how
               each part of your marketing can create{' '}
               <span className="about-highlight">more value for the whole</span>.
             </p>
           </div>
-          <a className="text-link text-link--dark" href="#contact">
-            Meet your next marketing partner <ArrowUpRight size={16} />
-          </a>
         </div>
 
         <div className="principles-story-stack">

@@ -58,7 +58,6 @@ export function ApproachSection() {
             <SectionHeading
               eyebrow="OUR APPROACH"
               title="A clear path from ambition to action."
-              description="Good work comes from a good process. We make the moving parts visible, so everyone knows what we're solving and what happens next."
               light
             />
           </div>
@@ -105,18 +104,11 @@ export function ApproachSection() {
               );
             })}
           </div>
-
-          <div className="approach-bottom approach-bottom--mobile">
-            <span>SHARED DIRECTION</span>
-            <span>VISIBLE PROGRESS</span>
-            <span>CONTINUOUS LEARNING</span>
-          </div>
         </div>
       </section>
     );
   }
 
-  // DESKTOP (>= 1024px) & TABLET (801px–1023px) — COMPLETELY UNCHANGED
   return (
     <section
       ref={sectionRef}
@@ -133,10 +125,6 @@ export function ApproachSection() {
               light
             />
             <div className="approach-header-bar__right">
-              <p className="approach-header-bar__copy">
-                Good work comes from a good process. We make the moving parts visible, so everyone
-                knows what we're solving and what happens next.
-              </p>
               <div className="approach-chapters" role="group" aria-label="Process stages">
                 {APPROACH_STAGES.map((stage, idx) => (
                   <button
@@ -171,10 +159,7 @@ export function ApproachSection() {
             {shouldLoad3D ? (
               <Suspense
                 fallback={
-                  <div
-                    className="approach-growth-skeleton approach-growth-skeleton--expanded"
-                    aria-live="polite"
-                  >
+                  <div className="approach-growth-skeleton" aria-live="polite">
                     <span>Loading 3D process trajectory…</span>
                   </div>
                 }
@@ -189,19 +174,10 @@ export function ApproachSection() {
                 />
               </Suspense>
             ) : (
-              <div
-                className="approach-growth-skeleton approach-growth-skeleton--expanded"
-                aria-hidden="true"
-              >
+              <div className="approach-growth-skeleton" aria-hidden="true">
                 <span>Preparing 3D process trajectory…</span>
               </div>
             )}
-          </div>
-
-          <div className="approach-bottom">
-            <span>SHARED DIRECTION</span>
-            <span>VISIBLE PROGRESS</span>
-            <span>CONTINUOUS LEARNING</span>
           </div>
         </div>
       </div>

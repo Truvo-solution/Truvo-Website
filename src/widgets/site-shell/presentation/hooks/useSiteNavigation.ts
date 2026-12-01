@@ -2,7 +2,7 @@
 import { AppConfig } from '@/shared/config/AppConfig';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { scrollToSectionHash } from '@/shared/lib/browser/navigation';
-const navItems = AppConfig.navigation;
+const navItems = AppConfig.navigation.filter(({ href }) => href !== '#approach');
 export function useSiteNavigation() {
   const menuToggleRef = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -62,6 +62,7 @@ export function useSiteNavigation() {
   };
 
   return {
+    navItems,
     menuToggleRef,
     menuOpen,
     setMenuOpen,

@@ -1,14 +1,12 @@
 'use client';
 import { scrollToSectionHash } from '@/shared/lib/browser/navigation';
-import { AppConfig } from '@/shared/config/AppConfig';
 import { Menu, X } from 'lucide-react';
 import { BookACallLink } from '@/shared/ui/BookACallLink';
 import { useSiteNavigation } from '@/widgets/site-shell/presentation/hooks/useSiteNavigation';
 
-const navItems = AppConfig.navigation;
-
 export function Header() {
   const {
+    navItems,
     menuToggleRef,
     menuOpen,
     setMenuOpen,
