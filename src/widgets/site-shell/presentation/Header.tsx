@@ -1,5 +1,5 @@
 'use client';
-import { scrollToSectionHash } from '@/shared/lib/browser/navigation';
+import Link from 'next/link';
 import { Menu, X } from 'lucide-react';
 import { BookACallLink } from '@/shared/ui/BookACallLink';
 import { useSiteNavigation } from '@/widgets/site-shell/presentation/hooks/useSiteNavigation';
@@ -13,6 +13,7 @@ export function Header() {
     scrollProgress,
     activeHref,
     closeMenu,
+    navigateToHash,
     handleAnchorClick,
   } = useSiteNavigation();
 
@@ -22,10 +23,10 @@ export function Header() {
         <a
           className="brand-lockup"
           href="#top"
-          aria-label="Nexus Lab home"
+          aria-label="TRUVO home"
           onClick={handleAnchorClick('#top')}
         >
-          <img src="/assets/nexus-lab-logo-offwhite.png" alt="Nexus Lab" />
+          <img src="/assets/truvo-logo.svg" alt="TRUVO" />
         </a>
 
         <nav
@@ -33,22 +34,33 @@ export function Header() {
           id="primary-navigation"
           aria-label="Primary navigation"
         >
-          {navItems.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className={activeHref === item.href ? 'nav-link--active' : undefined}
-              onClick={handleAnchorClick(item.href)}
-            >
-              {item.label}
-            </a>
-          ))}
+          {navItems.map((item) =>
+            item.href.startsWith('/') ? (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={activeHref === item.href ? 'nav-link--active' : undefined}
+                onClick={closeMenu}
+              >
+                {item.label}
+              </Link>
+            ) : (
+              <a
+                key={item.href}
+                href={item.href}
+                className={activeHref === item.href ? 'nav-link--active' : undefined}
+                onClick={handleAnchorClick(item.href)}
+              >
+                {item.label}
+              </a>
+            ),
+          )}
           <BookACallLink
             variant="startProject"
             href="#contact"
             className="nav-mobile-cta"
             onClick={closeMenu}
-            onNavigateHash={scrollToSectionHash}
+            onNavigateHash={navigateToHash}
           />
         </nav>
 
@@ -57,7 +69,7 @@ export function Header() {
           size="sm"
           href="#contact"
           className="header-cta"
-          onNavigateHash={scrollToSectionHash}
+          onNavigateHash={navigateToHash}
         />
 
         <button

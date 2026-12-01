@@ -1,9 +1,20 @@
 'use client';
 import { AppConfig } from '@/shared/config/AppConfig';
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { scrollToSectionHash } from '@/shared/lib/browser/navigation';
-const navItems = AppConfig.navigation.filter(({ href }) => href !== '#approach');
+
+const baseNavItems = AppConfig.navigation.filter(({ href }) => href !== '#approach');
+const aboutIndex = baseNavItems.findIndex(({ href }) => href === '#about');
+const navItems = [
+  ...baseNavItems.slice(0, aboutIndex + 1),
+  { label: 'Blog', href: '/blog' } as const,
+  ...baseNavItems.slice(aboutIndex + 1),
+];
+
 export function useSiteNavigation() {
+  const pathname = usePathname();
+  const router = useRouter();
   const menuToggleRef = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -31,9 +42,15 @@ export function useSiteNavigation() {
         scrollable <= 0 ? 0 : Math.min(1, Math.max(0, window.scrollY / scrollable)),
       );
 
+      if (pathname !== '/') {
+        setActiveHref(pathname === '/blog' ? '/blog' : '');
+        return;
+      }
+
       let current = '';
       const probeY = 140;
       for (const item of navItems) {
+        if (!item.href.startsWith('#')) continue;
         const el = document.getElementById(item.href.slice(1));
         if (!el) continue;
         const rect = el.getBoundingClientRect();
@@ -51,14 +68,25 @@ export function useSiteNavigation() {
       window.removeEventListener('scroll', updateScroll);
       window.removeEventListener('resize', updateScroll);
     };
-  }, []);
+  }, [pathname]);
 
-  const closeMenu = () => setMenuOpen(false);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+
+  const navigateToHash = useCallback(
+    (href: string) => {
+      if (pathname === '/') {
+        scrollToSectionHash(href);
+        return;
+      }
+      router.push(href === '#top' ? '/' : `/${href}`);
+    },
+    [pathname, router],
+  );
 
   const handleAnchorClick = (href: string) => (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
     closeMenu();
-    scrollToSectionHash(href);
+    navigateToHash(href);
   };
 
   return {
@@ -69,6 +97,7 @@ export function useSiteNavigation() {
     scrollProgress,
     activeHref,
     closeMenu,
+    navigateToHash,
     handleAnchorClick,
   };
 }

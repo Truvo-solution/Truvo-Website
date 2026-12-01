@@ -1,4 +1,4 @@
-import { ArrowDown, Check } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import { BookACallLink } from '@/shared/ui/BookACallLink';
 import { HeroScene } from '@/features/hero/presentation/components/HeroScene';
 export function HeroSection() {
@@ -35,20 +35,6 @@ export function HeroSection() {
               defaultLabel="LET'S BUILD SOMETHING"
               href="#contact"
             />
-            <a className="text-link text-link--light" href="#services">
-              Explore what we do <ArrowDown size={15} />
-            </a>
-          </div>
-          <div className="hero-points" aria-label="Our principles">
-            <span>
-              <Check size={14} /> Strategy-led
-            </span>
-            <span>
-              <Check size={14} /> Creative-minded
-            </span>
-            <span>
-              <Check size={14} /> Performance-aware
-            </span>
           </div>
         </div>
       </div>
