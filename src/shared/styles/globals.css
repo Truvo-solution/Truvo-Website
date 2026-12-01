@@ -2519,9 +2519,6 @@ img {
   background-size: 100% 100%;
   transition: color 0.2s ease;
 }
-.about-heading .text-link {
-  margin-top: 34px;
-}
 .principles-story-stack {
   display: flex;
   flex-direction: column;
