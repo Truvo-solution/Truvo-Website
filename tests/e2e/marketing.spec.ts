@@ -78,16 +78,28 @@ test('animated page mounts and scrolls without runtime errors', async ({ page })
   ).toBeVisible({ timeout: 30000 });
   await page.locator('#approach').scrollIntoViewIfNeeded();
   await expect(page.locator('#approach')).toBeVisible();
+  const approach = page.locator('#approach');
+  await expect(
+    approach.getByRole('heading', { name: 'A clear path from ambition to action.' }),
+  ).toBeVisible();
+  await expect(page.locator('#primary-navigation a[href="#approach"]')).toHaveCount(0);
+  await expect(page.locator('footer a[href="#approach"]')).toHaveCount(1);
+  await expect(
+    approach.getByRole('group', { name: 'Process stages' }).getByRole('button'),
+  ).toHaveCount(4);
+  await expect(
+    approach.getByText(/Good work comes from a good process|Shared Direction/i),
+  ).toHaveCount(0);
   await page.locator('#contact').scrollIntoViewIfNeeded();
   await expect(page.getByLabel(/Your name/)).toBeVisible();
   expect(errors).toEqual([]);
 });
 
-test('static content remains readable without JavaScript', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false });
+test('static content remains readable without JavaScript', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
   const page = await context.newPage();
   try {
-    await page.goto('http://127.0.0.1:3100/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Make your next');
     await expect(page.locator('#services')).toBeVisible();
     await expect(page.locator('#contact')).toBeVisible();
