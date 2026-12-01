@@ -18,7 +18,8 @@ The browser suite uses preview-mode configuration. Keep the public endpoint and 
 2. Use `npm ci` to install and `npm run build` to build. Keep the framework-managed output settings; do not configure `dist` as an output directory.
 3. Set `NEXT_PUBLIC_SITE_URL` to the official HTTPS origin.
 4. Set `NEXT_PUBLIC_CONTACT_ENDPOINT` when the enquiry provider is ready.
-5. Deploy and verify the homepage, metadata and a controlled enquiry through the real provider.
+5. Optionally set `NEXT_PUBLIC_BOOKING_URL` to connect the contact section's `BOOK A CALL` button to a live scheduling link (when omitted, it focuses the enquiry form instead).
+6. Deploy and verify the homepage, metadata and a controlled enquiry through the real provider.
 
 ## Other hosts
 
