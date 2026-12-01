@@ -7,6 +7,7 @@ import { ApproachSection } from '@/features/approach';
 import { ReviewsSection } from '@/features/reviews';
 import { AboutSection } from '@/features/about';
 import { ContactSection } from '@/features/contact';
+import { FAQSection } from '@/features/faq';
 import { AppConfig } from '@/shared/config/AppConfig';
 import { Footer } from '@/widgets/site-shell';
 
@@ -89,6 +90,9 @@ export function Homepage() {
         </section>
 
         <ContactSection />
+
+        {/* SECTION 09 — FREQUENTLY ASKED QUESTIONS */}
+        <FAQSection />
       </main>
       <Footer year={AppConfig.copyrightYear} />
     </>

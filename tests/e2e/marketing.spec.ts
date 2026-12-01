@@ -132,7 +132,10 @@ test('integrated LET’S TALK booking and project enquiry flow works end-to-end 
   await expect(page.getByRole('heading', { level: 3, name: /LET'S TALK/i })).toBeVisible();
   await expect(page.getByText('15 MIN INTRO CALL')).toBeVisible();
 
-  await page.getByRole('button', { name: /BOOK A CALL/i }).click();
+  await page
+    .locator('#contact')
+    .getByRole('button', { name: /BOOK A CALL/i })
+    .click();
 
   // Step 1: Email entry + inline validation
   await expect(page.getByText("Let's start with your email.")).toBeVisible();
@@ -183,6 +186,49 @@ test('integrated LET’S TALK booking and project enquiry flow works end-to-end 
   );
   await page.screenshot({ path: info.outputPath('booking-success.png') });
   expect(errors).toEqual([]);
+});
+
+test('FAQ section renders immediately after #contact and before footer with working accordion', async ({
+  page,
+}, info) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+  const orderCheck = await page.evaluate(() => {
+    const contact = document.getElementById('contact');
+    const faq = document.getElementById('faq');
+    const footer = document.querySelector('footer');
+    if (!contact || !faq || !footer) return false;
+    return (
+      contact.nextElementSibling === faq &&
+      Boolean(faq.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING)
+    );
+  });
+  expect(orderCheck).toBe(true);
+
+  const faq = page.locator('#faq');
+  await faq.scrollIntoViewIfNeeded();
+  await expect(faq.getByText('FREQUENTLY ASKED QUESTIONS')).toBeVisible();
+  await expect(
+    faq.getByRole('heading', {
+      level: 2,
+      name: /Everything you need to know before we build something great\./i,
+    }),
+  ).toBeVisible();
+
+  const firstQuestion = faq.getByRole('button', { name: 'What services does TRUVO offer?' });
+  const thirdQuestion = faq.getByRole('button', { name: 'How does the process work?' });
+  await expect(firstQuestion).toHaveAttribute('aria-expanded', 'true');
+  await expect(thirdQuestion).toHaveAttribute('aria-expanded', 'false');
+
+  await thirdQuestion.click();
+  await expect(thirdQuestion).toHaveAttribute('aria-expanded', 'true');
+  await expect(firstQuestion).toHaveAttribute('aria-expanded', 'false');
+  await expect(faq.getByText(/We begin by understanding your business/i)).toBeVisible();
+
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+    true,
+  );
+  await page.screenshot({ path: info.outputPath('faq-section.png') });
 });
 
 test('work filtering changes the visible concepts', async ({ page }) => {
