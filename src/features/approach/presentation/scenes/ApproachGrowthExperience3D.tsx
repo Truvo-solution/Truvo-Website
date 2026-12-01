@@ -1193,50 +1193,43 @@ export default function ApproachGrowthExperience3D({
       className={`approach-growth-module approach-growth-module--expanded ${sceneReady ? 'approach-growth-module--ready' : ''}`}
       aria-label="Scroll-driven 3D Organic Growth Trajectory visualising Nexus Lab's four process stages: Discover, Define, Create, and Improve"
     >
-      <div className="approach-growth-module__bar">
-        <span className="approach-growth-module__tag">
-          <i aria-hidden="true" /> ORGANIC GROWTH TRAJECTORY
-        </span>
-        <span className="approach-growth-module__meta">DISCOVER · DEFINE · CREATE · IMPROVE</span>
-      </div>
+      {profile.webglSupported ? (
+        <div ref={canvasHostRef} className="approach-growth-module__canvas" aria-hidden="true" />
+      ) : (
+        <div className="approach-growth-module__fallback" aria-hidden="true" />
+      )}
+
+      {/* Dynamic 3D-to-2D SVG leader lines connecting glowing 3D trajectory beacons to each stage marker */}
+      {!simplified && (
+        <svg className="approach-growth-module__leaders" aria-hidden="true">
+          {APPROACH_STAGES.map((stageSpec, idx) => (
+            <g
+              key={stageSpec.id}
+              className={`growth-leader ${hoveredStage === idx ? 'growth-leader--active' : ''}`}
+            >
+              <line
+                ref={(el) => {
+                  svgLinesRef.current[idx] = el;
+                }}
+                x1="0"
+                y1="0"
+                x2="0"
+                y2="0"
+              />
+              <circle
+                ref={(el) => {
+                  svgDotsRef.current[idx] = el;
+                }}
+                cx="0"
+                cy="0"
+                r={hoveredStage === idx ? 4.5 : 3.2}
+              />
+            </g>
+          ))}
+        </svg>
+      )}
 
       <div className="approach-growth-module__viewport approach-growth-module__viewport--expanded">
-        {profile.webglSupported ? (
-          <div ref={canvasHostRef} className="approach-growth-module__canvas" aria-hidden="true" />
-        ) : (
-          <div className="approach-growth-module__fallback" aria-hidden="true" />
-        )}
-
-        {/* Dynamic 3D-to-2D SVG leader lines connecting glowing 3D trajectory beacons to each stage marker */}
-        {!simplified && (
-          <svg className="approach-growth-module__leaders" aria-hidden="true">
-            {APPROACH_STAGES.map((stageSpec, idx) => (
-              <g
-                key={stageSpec.id}
-                className={`growth-leader ${hoveredStage === idx ? 'growth-leader--active' : ''}`}
-              >
-                <line
-                  ref={(el) => {
-                    svgLinesRef.current[idx] = el;
-                  }}
-                  x1="0"
-                  y1="0"
-                  x2="0"
-                  y2="0"
-                />
-                <circle
-                  ref={(el) => {
-                    svgDotsRef.current[idx] = el;
-                  }}
-                  cx="0"
-                  cy="0"
-                  r={hoveredStage === idx ? 4.5 : 3.2}
-                />
-              </g>
-            ))}
-          </svg>
-        )}
-
         {/* Four Anchored Process Stage Markers driven by the 3D scroll trajectory */}
         <div className={`growth-stats-layer ${simplified ? 'growth-stats-layer--simplified' : ''}`}>
           {APPROACH_STAGES.map((stageSpec, idx) => (
@@ -1273,13 +1266,6 @@ export default function ApproachGrowthExperience3D({
       {/* Scroll progress scrub bar */}
       <div className="approach-growth-module__scrub-track" aria-hidden="true">
         <span ref={progressBarRef} className="approach-growth-module__scrub-fill" />
-      </div>
-
-      <div className="approach-growth-module__footer">
-        <span>NEXUS LAB PROCESS ARCHITECTURE</span>
-        <span>
-          {simplified ? 'FOUR CONNECTED STAGES IN 3D' : 'SCROLL TO TRAVEL FROM DISCOVER TO IMPROVE'}
-        </span>
       </div>
     </div>
   );
