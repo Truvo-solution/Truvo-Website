@@ -1,20 +1,18 @@
 import { ArrowDown } from 'lucide-react';
 import { BookACallLink } from '@/shared/ui/BookACallLink';
 import { HeroScene } from '@/features/hero/presentation/components/HeroScene';
+import styles from './HeroSection.module.css';
+
 export function HeroSection() {
   return (
-    <section className="hero hero--3d section-dark" id="top">
+    <section className={`hero hero--3d section-dark ${styles.section}`} id="top">
       <div className="hero-3d-backdrop">
         <HeroScene />
         <div className="hero-3d-vignette" aria-hidden="true" />
       </div>
 
-      <div className="container hero-layout hero-layout--3d">
-        <div className="hero-copy">
-          <p className="eyebrow hero-eyebrow-reveal">
-            <span className="eyebrow__mark" aria-hidden="true" />
-            INDEPENDENT MARKETING AGENCY
-          </p>
+      <div className={`container hero-layout hero-layout--3d ${styles.layout}`}>
+        <div className={`hero-copy ${styles.copy}`}>
           <h1>
             <span className="line-mask">
               <span className="hero-line-inner">Make your next</span>
@@ -25,11 +23,11 @@ export function HeroSection() {
               </span>
             </span>
           </h1>
-          <p className="hero-copy__lead">
+          <p className={`hero-copy__lead ${styles.lead}`}>
             We connect strategy, creative and performance to help ambitious brands move forward with
             clarity.
           </p>
-          <div className="hero-actions">
+          <div className={`hero-actions ${styles.actions}`}>
             <BookACallLink
               variant="startProject"
               defaultLabel="LET'S BUILD SOMETHING"
@@ -39,7 +37,7 @@ export function HeroSection() {
         </div>
       </div>
 
-      <div className="hero-bottom container">
+      <div className={`hero-bottom container ${styles.bottom}`}>
         <span>FROM FIRST IMPRESSION</span>
         <span className="hero-bottom__line" aria-hidden="true" />
         <span>

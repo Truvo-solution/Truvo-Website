@@ -1,0 +1,52 @@
+/* Scoped spacing and vertical-alignment refinements after removing the hero eyebrow and points. */
+@media (min-width: 960px) {
+  .section.section {
+    padding: 48px 0 28px;
+  }
+
+  .layout.layout {
+    flex: 1;
+    align-items: center;
+  }
+
+  .copy.copy {
+    padding-block: 0;
+    align-self: center;
+  }
+
+  .bottom.bottom {
+    margin-top: 20px;
+  }
+}
+
+.lead.lead {
+  margin-top: clamp(20px, 2.2vw, 26px);
+}
+
+.actions.actions {
+  margin-top: clamp(26px, 3vw, 32px);
+}
+
+@media (max-width: 959px) {
+  .section.section {
+    padding-top: 32px;
+  }
+}
+
+@media (max-width: 800px) {
+  .section.section {
+    padding: clamp(28px, 4.5svh, 44px) 0 22px;
+  }
+
+  .copy.copy {
+    padding-block: 0;
+  }
+
+  .lead.lead {
+    margin-top: 18px;
+  }
+
+  .actions.actions {
+    margin-top: 24px;
+  }
+}
