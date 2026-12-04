@@ -4,6 +4,7 @@ import BezierAnchorType from '@/shared/ui/BezierAnchorType';
 import { GetInTouch } from '@/shared/ui/BookACallLink';
 import { scrollToSectionHash } from '@/shared/lib/browser/navigation';
 import { useFooterAnimation } from '@/widgets/site-shell/presentation/hooks/useFooterAnimation';
+import { truvoSignatureMark } from './truvoSignatureMark';
 
 const footerLinks = AppConfig.navigation;
 
@@ -62,7 +63,7 @@ export function Footer({ year }: { year: number }) {
 
         <section
           className="footer-wordmark-stage footer-reveal"
-          aria-label="Interactive Truvo Bezier typography"
+          aria-label="Interactive Truvo logo and wordmark"
         >
           <div className="footer-wordmark-stage__bar">
             <span>TRUVO · INTERACTIVE SIGNATURE</span>
@@ -71,6 +72,8 @@ export function Footer({ year }: { year: number }) {
           <div className="footer-wordmark-stage__canvas">
             <BezierAnchorType
               text="Truvo"
+              leadingMark={truvoSignatureMark}
+              accentGlyphIndex={1}
               accent="#FA3002"
               font={{ fontFamily: 'Manrope', fontWeight: 800, fontSize: 280, lineHeight: 1.05 }}
               style={{ width: '100%', height: '100%', aspectRatio: 'auto' }}

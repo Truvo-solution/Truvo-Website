@@ -308,6 +308,8 @@ export interface BezierAnchorTypeProps extends EffectProps {
   speed?: number;
   hold?: number;
   text?: string;
+  leadingMark?: { path: string; bounds: readonly [number, number, number, number] };
+  accentGlyphIndex?: number;
   font?: FramerFont;
   play?: boolean;
   onComplete?: () => void;
@@ -1077,7 +1079,7 @@ function drawEffect(stage: Stage, mask: GlyphMask, fx: Effect, t: number, phase:
   ctx.lineJoin = 'round';
   for (let i = 0; i < N; i++) {
     const L = letters[i];
-    const k = clamp(Math.max(lit[i], fx.hoverK[i]), 0, 1);
+    const k = clamp(Math.max(lit[i], fx.hoverK[i], i === p.accentGlyphIndex ? 1 : 0), 0, 1);
     const L_lift = Math.max(lift[i] * pullDev, fx.drag[i]);
     const moving = L_lift > 0.3;
     let path = L.rest;
@@ -1155,7 +1157,14 @@ function drawEffect(stage: Stage, mask: GlyphMask, fx: Effect, t: number, phase:
   }
 }
 
-function buildMask(W: number, H: number, dpr: number, text: string, font: FramerFont): GlyphMask {
+function buildMask(
+  W: number,
+  H: number,
+  dpr: number,
+  text: string,
+  font: FramerFont,
+  leadingMark: BezierAnchorTypeProps['leadingMark'],
+): GlyphMask {
   const full = document.createElement('canvas');
   full.width = Math.max(1, Math.round(W * dpr));
   full.height = Math.max(1, Math.round(H * dpr));
@@ -1163,8 +1172,19 @@ function buildMask(W: number, H: number, dpr: number, text: string, font: Framer
   const size0 = num(DEFAULT_FONT.fontSize, 160);
   let f = fontShorthand(font, size0, 700);
   ctx.font = f.shorthand;
+  ctx.textBaseline = 'middle';
   const raw = String(text ?? '').split('\n');
-  const widest = Math.max(1, ...raw.map((l) => ctx.measureText(l).width));
+  const mark = raw.length === 1 ? leadingMark : undefined;
+  const markWidth = () => {
+    if (!mark) return 0;
+    const cap = ctx.measureText(raw[0][0] || 'T');
+    return (
+      ((cap.actualBoundingBoxAscent + cap.actualBoundingBoxDescent) * mark.bounds[2]) /
+        mark.bounds[3] +
+      f.size * 0.14
+    );
+  };
+  const widest = Math.max(1, ...raw.map((l) => ctx.measureText(l).width + markWidth()));
   const fit = Math.min(1, (W * 0.86) / widest, (H * 0.8) / (f.lineHeight * raw.length));
   if (fit < 1)
     f = fontShorthand(
@@ -1178,7 +1198,20 @@ function buildMask(W: number, H: number, dpr: number, text: string, font: Framer
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#fff';
   const top = H / 2 - (f.lineHeight * (raw.length - 1)) / 2;
-  raw.forEach((line, i) => ctx.fillText(line, W / 2, top + i * f.lineHeight));
+  const prefix = markWidth();
+  raw.forEach((line, i) => ctx.fillText(line, (W + prefix) / 2, top + i * f.lineHeight));
+  if (mark) {
+    const [x, y, , height] = mark.bounds;
+    const cap = ctx.measureText(raw[0][0] || 'T');
+    const scale = (cap.actualBoundingBoxAscent + cap.actualBoundingBoxDescent) / height;
+    const left = (W - ctx.measureText(raw[0]).width - prefix) / 2;
+    ctx.save();
+    ctx.translate(left, top - cap.actualBoundingBoxAscent);
+    ctx.scale(scale, scale);
+    ctx.translate(-x, -y);
+    ctx.fill(new Path2D(mark.path), 'evenodd');
+    ctx.restore();
+  }
   const pad = Math.ceil(8 * dpr);
   const x0 = Math.max(0, Math.floor((W / 2 - W * 0.47) * dpr));
   const y0 = Math.max(0, Math.floor((top - f.lineHeight) * dpr) - pad);
@@ -1273,6 +1306,7 @@ function __OriginkitBase_BezierAnchorType(rawProps: BezierAnchorTypeProps) {
     let mask: GlyphMask | null = null;
     let fx: Effect | null = null;
     let key = '';
+    let lastLeadingMark: BezierAnchorTypeProps['leadingMark'];
     let fontTick = 0;
     const loadedFonts = new Set<string>();
     const sync = () => {
@@ -1283,6 +1317,7 @@ function __OriginkitBase_BezierAnchorType(rawProps: BezierAnchorTypeProps) {
         (n) =>
           ![
             'text',
+            'leadingMark',
             'font',
             'style',
             'play',
@@ -1302,8 +1337,9 @@ function __OriginkitBase_BezierAnchorType(rawProps: BezierAnchorTypeProps) {
         fontTick,
         effectKeys.map((n) => (p as Record<string, unknown>)[n]),
       ]);
-      if (next === key && fx) return;
+      if (next === key && lastLeadingMark === p.leadingMark && fx) return;
       key = next;
+      lastLeadingMark = p.leadingMark;
       const sh = fontShorthand(font, 160, 700).shorthand;
       if (!loadedFonts.has(sh) && document.fonts?.load) {
         loadedFonts.add(sh);
@@ -1312,7 +1348,7 @@ function __OriginkitBase_BezierAnchorType(rawProps: BezierAnchorTypeProps) {
           () => {},
         );
       }
-      mask = buildMask(stage.W, stage.H, stage.dpr, text, font);
+      mask = buildMask(stage.W, stage.H, stage.dpr, text, font, p.leadingMark);
       fx = bakeEffect(stage, mask, p);
     };
 
