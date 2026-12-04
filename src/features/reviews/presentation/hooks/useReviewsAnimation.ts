@@ -45,7 +45,8 @@ export function useReviewsAnimation(reviewCount: number) {
           );
 
         const firstCard = section.querySelector<HTMLElement>('.testimonial-card');
-        const gridEl = gridStageRef.current ?? section.querySelector<HTMLElement>('.testimonial-grid');
+        const gridEl =
+          gridStageRef.current ?? section.querySelector<HTMLElement>('.testimonial-grid');
         if (firstCard && gridEl) {
           gsap.fromTo(
             firstCard,
@@ -114,7 +115,9 @@ export function useReviewsAnimation(reviewCount: number) {
           );
         }
 
-        const sequentialCards = gsap.utils.toArray<HTMLElement>('.testimonial-card', section).slice(1);
+        const sequentialCards = gsap.utils
+          .toArray<HTMLElement>('.testimonial-card', section)
+          .slice(1);
         const gridStage = gridStageRef.current;
         if (sequentialCards.length > 0 && gridStage) {
           const revealTl = gsap.timeline({
@@ -124,7 +127,9 @@ export function useReviewsAnimation(reviewCount: number) {
               pinSpacing: true,
               anticipatePin: 1,
               start: () => {
-                const topOffset = Math.round(Math.min(110, Math.max(94, window.innerHeight * 0.12)));
+                const topOffset = Math.round(
+                  Math.min(110, Math.max(94, window.innerHeight * 0.12)),
+                );
                 return `top ${topOffset}px`;
               },
               end: () => `+=${sequentialCards.length * DESKTOP_SCROLL_PER_CARD_PX}`,
@@ -164,38 +169,45 @@ export function useReviewsAnimation(reviewCount: number) {
     });
 
     // TABLET (641px–1023px) — Ordered scrubbed sequential reveals without pinning tall stacked layout
-    mm.add('(min-width: 641px) and (max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
-      const ctx = gsap.context(() => {
-        const sequentialCards = gsap.utils.toArray<HTMLElement>('.testimonial-card', section).slice(1);
-        sequentialCards.forEach((card, idx) => {
-          const isSecondInPair = idx === 1 || idx === 3;
-          gsap.fromTo(
-            card,
-            { opacity: 0, y: 22, scale: 0.985 },
-            {
-              opacity: 1,
-              y: 0,
-              scale: 1,
-              ease: 'power2.out',
-              scrollTrigger: {
-                trigger: card,
-                start: isSecondInPair ? 'top 80%' : 'top 90%',
-                end: isSecondInPair ? 'top 60%' : 'top 70%',
-                scrub: 0.35,
-                invalidateOnRefresh: true,
+    mm.add(
+      '(min-width: 641px) and (max-width: 1023px) and (prefers-reduced-motion: no-preference)',
+      () => {
+        const ctx = gsap.context(() => {
+          const sequentialCards = gsap.utils
+            .toArray<HTMLElement>('.testimonial-card', section)
+            .slice(1);
+          sequentialCards.forEach((card, idx) => {
+            const isSecondInPair = idx === 1 || idx === 3;
+            gsap.fromTo(
+              card,
+              { opacity: 0, y: 22, scale: 0.985 },
+              {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                ease: 'power2.out',
+                scrollTrigger: {
+                  trigger: card,
+                  start: isSecondInPair ? 'top 80%' : 'top 90%',
+                  end: isSecondInPair ? 'top 60%' : 'top 70%',
+                  scrub: 0.35,
+                  invalidateOnRefresh: true,
+                },
               },
-            },
-          );
-        });
-      }, section);
+            );
+          });
+        }, section);
 
-      return () => ctx.revert();
-    });
+        return () => ctx.revert();
+      },
+    );
 
     // MOBILE (<= 640px) — Single-column scrubbed touch-scroll reveals with reverse support
     mm.add('(max-width: 640px) and (prefers-reduced-motion: no-preference)', () => {
       const ctx = gsap.context(() => {
-        const sequentialCards = gsap.utils.toArray<HTMLElement>('.testimonial-card', section).slice(1);
+        const sequentialCards = gsap.utils
+          .toArray<HTMLElement>('.testimonial-card', section)
+          .slice(1);
         sequentialCards.forEach((card) => {
           gsap.fromTo(
             card,
