@@ -1,7 +1,5 @@
-'use client';
 import { TestimonialSection } from '@/features/reviews/presentation/components/TestimonialSection';
 import type { Testimonial } from '@/features/reviews/domain/testimonials';
-import { useReviewsAnimation } from '@/features/reviews/presentation/hooks/useReviewsAnimation';
 import styles from './ReviewsSection.module.css';
 
 export function ReviewsView({
@@ -10,19 +8,12 @@ export function ReviewsView({
   testimonials: Testimonial[];
   showingDemo?: boolean;
 }) {
-  const { sectionRef, ambientRingRef, gridStageRef } = useReviewsAnimation(
-    visibleTestimonials.length,
-  );
-
   return (
     <section
-      ref={sectionRef}
       className={`reviews-section section-dark section-pad ${styles.section}`}
       id="reviews"
       aria-labelledby="reviews-heading"
     >
-      <div ref={ambientRingRef} className="reviews-ambient-ring" aria-hidden="true" />
-
       <div className={`container reviews-stage-inner ${styles.stageInner}`}>
         <header className={`reviews-header ${styles.header}`}>
           <div className="reviews-header__left">
@@ -49,9 +40,7 @@ export function ReviewsView({
 
         {/* Render approved reviews (or illustrative dev preview); show editorial message in production when empty */}
         {visibleTestimonials.length > 0 ? (
-          <div ref={gridStageRef} className={styles.gridStage}>
-            <TestimonialSection testimonials={visibleTestimonials} />
-          </div>
+          <TestimonialSection testimonials={visibleTestimonials} />
         ) : (
           <div className="reviews-empty-statement">
             <span className="reviews-empty-statement__label">AUTHENTIC PARTNERSHIPS</span>
