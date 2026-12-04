@@ -1,29 +1,79 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { cn } from '@/shared/lib/cn';
 import type { Testimonial } from '@/features/reviews/domain/testimonials';
+import styles from './TestimonialSection.module.css';
 
 export interface TestimonialSectionProps {
   testimonials: Testimonial[];
   className?: string;
 }
 
-type CardSurface = 'orange' | 'dark' | 'light';
+type CardTone = 'black' | 'white';
 
-function getCardSurface(testimonial: Testimonial, index: number): CardSurface {
-  if (testimonial.featured) return 'orange';
-  if (index === 2 || index === 3) return 'light';
-  return 'dark';
+interface PinnedNoteStyle {
+  rotate: string;
+  offsetY: string;
+  minHeight: string;
+  tabletRotate: string;
+  tabletOffsetY: string;
+  mobileRotate: string;
 }
 
-function getCardSlotClass(testimonial: Testimonial, index: number, total: number): string {
-  if (total === 1) return 'testimonial-card--span-12';
-  if (total === 2)
-    return testimonial.featured ? 'testimonial-card--span-7' : 'testimonial-card--span-5';
-  if (testimonial.featured && index === 0) return 'testimonial-card--span-6';
-  if (total >= 3 && (index === 1 || index === 2)) return 'testimonial-card--span-3';
-  return 'testimonial-card--span-4';
+const PINNED_NOTE_LAYOUTS: readonly PinnedNoteStyle[] = [
+  {
+    rotate: '-1.6deg',
+    offsetY: '0px',
+    minHeight: '258px',
+    tabletRotate: '-1.1deg',
+    tabletOffsetY: '0px',
+    mobileRotate: '-0.8deg',
+  },
+  {
+    rotate: '1.3deg',
+    offsetY: '18px',
+    minHeight: '236px',
+    tabletRotate: '1deg',
+    tabletOffsetY: '12px',
+    mobileRotate: '0.7deg',
+  },
+  {
+    rotate: '-1.1deg',
+    offsetY: '6px',
+    minHeight: '250px',
+    tabletRotate: '-0.9deg',
+    tabletOffsetY: '0px',
+    mobileRotate: '-0.6deg',
+  },
+  {
+    rotate: '1.5deg',
+    offsetY: '-6px',
+    minHeight: '240px',
+    tabletRotate: '1.1deg',
+    tabletOffsetY: '12px',
+    mobileRotate: '0.8deg',
+  },
+  {
+    rotate: '-1.4deg',
+    offsetY: '14px',
+    minHeight: '256px',
+    tabletRotate: '-1deg',
+    tabletOffsetY: '0px',
+    mobileRotate: '-0.7deg',
+  },
+  {
+    rotate: '1.1deg',
+    offsetY: '-4px',
+    minHeight: '238px',
+    tabletRotate: '0.9deg',
+    tabletOffsetY: '12px',
+    mobileRotate: '0.6deg',
+  },
+];
+
+function getCardTone(index: number): CardTone {
+  return index % 2 === 0 ? 'black' : 'white';
 }
 
 function isValidImageUrl(url?: string): url is string {
@@ -40,15 +90,15 @@ function deriveInitials(testimonial: Testimonial): string {
   if (parts.length >= 2) {
     return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
   }
-  return (parts[0]?.slice(0, 2) || 'NL').toUpperCase();
+  return (parts[0]?.slice(0, 2) || 'TR').toUpperCase();
 }
 
 interface TestimonialAvatarProps {
   testimonial: Testimonial;
-  surface: CardSurface;
+  tone: CardTone;
 }
 
-function TestimonialAvatar({ testimonial, surface }: TestimonialAvatarProps) {
+function TestimonialAvatar({ testimonial, tone }: TestimonialAvatarProps) {
   const [imgFailed, setImgFailed] = useState(false);
 
   // Only render a client photograph when explicitly approved with permissionGranted = true
@@ -58,13 +108,15 @@ function TestimonialAvatar({ testimonial, surface }: TestimonialAvatarProps) {
     isValidImageUrl(testimonial.image) &&
     !imgFailed;
 
+  const avatarToneClass = tone === 'black' ? styles.avatarBlack : styles.avatarWhite;
+
   if (canRenderPhoto) {
     const altText = [testimonial.name, testimonial.role, testimonial.company]
       .filter((v) => v && v.trim().length > 0)
       .join(', ');
 
     return (
-      <span className={cn('testimonial-avatar', `testimonial-avatar--${surface}`)}>
+      <span className={cn(styles.avatar, avatarToneClass)}>
         <img
           src={testimonial.image}
           alt={altText}
@@ -77,13 +129,7 @@ function TestimonialAvatar({ testimonial, surface }: TestimonialAvatarProps) {
   }
 
   return (
-    <span
-      className={cn(
-        'testimonial-avatar testimonial-avatar--monogram',
-        `testimonial-avatar--${surface}`,
-      )}
-      aria-hidden="true"
-    >
+    <span className={cn(styles.avatar, avatarToneClass)} aria-hidden="true">
       {deriveInitials(testimonial)}
     </span>
   );
@@ -93,47 +139,49 @@ export function TestimonialSection({ testimonials, className }: TestimonialSecti
   if (testimonials.length === 0) return null;
 
   return (
-    <div className={cn('testimonial-grid', className)} role="list" aria-label="Client reviews">
+    <div className={cn(styles.grid, className)} role="list" aria-label="Client reviews">
       {testimonials.map((item, index) => {
-        const surface = getCardSurface(item, index);
-        const slotClass = getCardSlotClass(item, index, testimonials.length);
-        const cardIndexLabel = String(index + 1).padStart(2, '0');
+        const tone = getCardTone(index);
+        const noteLayout = PINNED_NOTE_LAYOUTS[index % PINNED_NOTE_LAYOUTS.length];
         const attributionLine = [item.role, item.company ?? '']
           .map((v) => v.trim())
           .filter(Boolean)
           .join(' · ');
         const locationText = item.location?.trim();
 
+        const cardStyle = {
+          '--card-rotate': noteLayout.rotate,
+          '--card-offset-y': noteLayout.offsetY,
+          '--card-min-height': noteLayout.minHeight,
+          '--card-tablet-rotate': noteLayout.tabletRotate,
+          '--card-tablet-offset-y': noteLayout.tabletOffsetY,
+          '--card-mobile-rotate': noteLayout.mobileRotate,
+        } as CSSProperties;
+
         return (
           <article
             key={item.id}
             role="listitem"
-            className={cn(
-              'testimonial-card',
-              `testimonial-card--${surface}`,
-              slotClass,
-              item.featured && 'testimonial-card--featured',
-            )}
+            style={cardStyle}
+            className={cn(styles.card, tone === 'black' ? styles.cardBlack : styles.cardWhite)}
           >
-            <div className="testimonial-card__top">
-              <span className="testimonial-card__quote-mark" aria-hidden="true">
-                “
-              </span>
-              <span className="testimonial-card__index">{cardIndexLabel}</span>
+            <div className={styles.dots} aria-hidden="true">
+              <span className={cn(styles.dot, styles.dotTopLeft)} />
+              <span className={cn(styles.dot, styles.dotTopRight)} />
+              <span className={cn(styles.dot, styles.dotBottomLeft)} />
+              <span className={cn(styles.dot, styles.dotBottomRight)} />
             </div>
 
-            <blockquote className="testimonial-card__quote">
+            <blockquote className={styles.quote}>
               <p>“{item.quote}”</p>
             </blockquote>
 
-            <footer className="testimonial-card__author">
-              <TestimonialAvatar testimonial={item} surface={surface} />
-              <div className="testimonial-card__meta">
-                <cite className="testimonial-card__name">{item.name}</cite>
-                {attributionLine && (
-                  <span className="testimonial-card__role">{attributionLine}</span>
-                )}
-                {locationText && <span className="testimonial-card__location">{locationText}</span>}
+            <footer className={styles.author}>
+              <TestimonialAvatar testimonial={item} tone={tone} />
+              <div className={styles.meta}>
+                <cite className={styles.name}>{item.name}</cite>
+                {attributionLine && <span className={styles.role}>{attributionLine}</span>}
+                {locationText && <span className={styles.location}>{locationText}</span>}
               </div>
             </footer>
           </article>
