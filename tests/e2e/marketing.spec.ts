@@ -1,5 +1,47 @@
 import { expect, test } from '@playwright/test';
 
+test('the footer draws the Truvo symbol at the height of the orange T', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const canvas = page
+    .getByRole('region', { name: 'Interactive Truvo logo and wordmark' })
+    .locator('canvas');
+  await canvas.scrollIntoViewIfNeeded();
+
+  await expect
+    .poll(() =>
+      canvas.evaluate((element: HTMLCanvasElement) => {
+        const { width, height } = element;
+        const pixels = element.getContext('2d')!.getImageData(0, 0, width, height).data;
+        let orangeLeft = width;
+        let orangeTop = height;
+        let orangeBottom = -1;
+        for (let y = 0; y < height; y++) {
+          for (let x = 0; x < width; x++) {
+            const offset = (y * width + x) * 4;
+            if (pixels[offset] < 230 || pixels[offset + 1] > 60 || pixels[offset + 3] < 240)
+              continue;
+            orangeLeft = Math.min(orangeLeft, x);
+            orangeTop = Math.min(orangeTop, y);
+            orangeBottom = Math.max(orangeBottom, y);
+          }
+        }
+        if (orangeBottom < 0) return false;
+
+        let markTop = height;
+        let markBottom = -1;
+        for (let y = 0; y < height; y++) {
+          for (let x = 0; x < orangeLeft - 2; x++) {
+            if (pixels[(y * width + x) * 4 + 3] < 240) continue;
+            markTop = Math.min(markTop, y);
+            markBottom = Math.max(markBottom, y);
+          }
+        }
+        return Math.abs(markTop - orangeTop) <= 3 && Math.abs(markBottom - orangeBottom) <= 3;
+      }),
+    )
+    .toBe(true);
+});
+
 test('homepage hydrates, navigation works, and layout fits the viewport', async ({
   page,
 }, info) => {
