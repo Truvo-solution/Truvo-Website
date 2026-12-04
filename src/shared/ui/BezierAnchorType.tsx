@@ -309,6 +309,7 @@ export interface BezierAnchorTypeProps extends EffectProps {
   hold?: number;
   text?: string;
   leadingMark?: { path: string; bounds: readonly [number, number, number, number] };
+  leadingMarkScale?: number;
   accentGlyphIndex?: number;
   font?: FramerFont;
   play?: boolean;
@@ -1164,6 +1165,7 @@ function buildMask(
   text: string,
   font: FramerFont,
   leadingMark: BezierAnchorTypeProps['leadingMark'],
+  leadingMarkScale: number,
 ): GlyphMask {
   const full = document.createElement('canvas');
   full.width = Math.max(1, Math.round(W * dpr));
@@ -1175,17 +1177,18 @@ function buildMask(
   ctx.textBaseline = 'middle';
   const raw = String(text ?? '').split('\n');
   const mark = raw.length === 1 ? leadingMark : undefined;
+  const markScale = Math.max(1, Math.min(1.5, leadingMarkScale));
   const markWidth = () => {
     if (!mark) return 0;
     const cap = ctx.measureText(raw[0][0] || 'T');
     return (
-      ((cap.actualBoundingBoxAscent + cap.actualBoundingBoxDescent) * mark.bounds[2]) /
+      ((cap.actualBoundingBoxAscent + cap.actualBoundingBoxDescent) * mark.bounds[2] * markScale) /
         mark.bounds[3] +
       f.size * 0.14
     );
   };
   const widest = Math.max(1, ...raw.map((l) => ctx.measureText(l).width + markWidth()));
-  const fit = Math.min(1, (W * 0.86) / widest, (H * 0.8) / (f.lineHeight * raw.length));
+  const fit = Math.min(1, (W * 0.96) / widest, (H * 0.88) / (f.lineHeight * raw.length));
   if (fit < 1)
     f = fontShorthand(
       { ...font, fontSize: f.size * fit, lineHeight: f.lineHeight / f.size },
@@ -1203,20 +1206,22 @@ function buildMask(
   if (mark) {
     const [x, y, , height] = mark.bounds;
     const cap = ctx.measureText(raw[0][0] || 'T');
-    const scale = (cap.actualBoundingBoxAscent + cap.actualBoundingBoxDescent) / height;
+    const capHeight = cap.actualBoundingBoxAscent + cap.actualBoundingBoxDescent;
+    const scale = (capHeight * markScale) / height;
     const left = (W - ctx.measureText(raw[0]).width - prefix) / 2;
     ctx.save();
-    ctx.translate(left, top - cap.actualBoundingBoxAscent);
+    ctx.translate(left, top - cap.actualBoundingBoxAscent - (capHeight * (markScale - 1)) / 2);
     ctx.scale(scale, scale);
     ctx.translate(-x, -y);
     ctx.fill(new Path2D(mark.path), 'evenodd');
     ctx.restore();
   }
-  const pad = Math.ceil(8 * dpr);
-  const x0 = Math.max(0, Math.floor((W / 2 - W * 0.47) * dpr));
-  const y0 = Math.max(0, Math.floor((top - f.lineHeight) * dpr) - pad);
-  const x1 = Math.min(full.width, Math.ceil((W / 2 + W * 0.47) * dpr));
-  const y1 = Math.min(full.height, Math.ceil((top + f.lineHeight * raw.length) * dpr) + pad);
+  // The enlarged leading mark can extend beyond the old 94% mask crop.
+  // Preserve the full artwork and let the canvas bounds provide the padding.
+  const x0 = 0;
+  const y0 = 0;
+  const x1 = full.width;
+  const y1 = full.height;
   const w = Math.max(1, x1 - x0);
   const h = Math.max(1, y1 - y0);
   const canvas = document.createElement('canvas');
@@ -1318,6 +1323,7 @@ function __OriginkitBase_BezierAnchorType(rawProps: BezierAnchorTypeProps) {
           ![
             'text',
             'leadingMark',
+            'leadingMarkScale',
             'font',
             'style',
             'play',
@@ -1331,6 +1337,7 @@ function __OriginkitBase_BezierAnchorType(rawProps: BezierAnchorTypeProps) {
       const next = JSON.stringify([
         text,
         font,
+        p.leadingMarkScale,
         stage.W,
         stage.H,
         stage.dpr,
@@ -1348,7 +1355,15 @@ function __OriginkitBase_BezierAnchorType(rawProps: BezierAnchorTypeProps) {
           () => {},
         );
       }
-      mask = buildMask(stage.W, stage.H, stage.dpr, text, font, p.leadingMark);
+      mask = buildMask(
+        stage.W,
+        stage.H,
+        stage.dpr,
+        text,
+        font,
+        p.leadingMark,
+        p.leadingMarkScale ?? 1,
+      );
       fx = bakeEffect(stage, mask, p);
     };
 

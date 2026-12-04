@@ -65,17 +65,14 @@ export function Footer({ year }: { year: number }) {
           className="footer-wordmark-stage footer-reveal"
           aria-label="Interactive Truvo logo and wordmark"
         >
-          <div className="footer-wordmark-stage__bar">
-            <span>TRUVO · INTERACTIVE SIGNATURE</span>
-            <span>DRAG ANY ANCHOR NODE</span>
-          </div>
           <div className="footer-wordmark-stage__canvas">
             <BezierAnchorType
-              text="Truvo"
+              text="TRUVO"
               leadingMark={truvoSignatureMark}
+              leadingMarkScale={1.2}
               accentGlyphIndex={1}
               accent="#FA3002"
-              font={{ fontFamily: 'Manrope', fontWeight: 800, fontSize: 280, lineHeight: 1.05 }}
+              font={{ fontFamily: 'Manrope', fontWeight: 800, fontSize: 340, lineHeight: 1.05 }}
               style={{ width: '100%', height: '100%', aspectRatio: 'auto' }}
             />
           </div>
