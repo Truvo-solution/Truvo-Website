@@ -1,5 +1,4 @@
 'use client';
-import type { CSSProperties } from 'react';
 import { TestimonialSection } from '@/features/reviews/presentation/components/TestimonialSection';
 import type { Testimonial } from '@/features/reviews/domain/testimonials';
 import { useReviewsAnimation } from '@/features/reviews/presentation/hooks/useReviewsAnimation';
@@ -11,10 +10,9 @@ export function ReviewsView({
   testimonials: Testimonial[];
   showingDemo?: boolean;
 }) {
-  const { sectionRef, ambientRingRef, gridRunwayRef } = useReviewsAnimation(
+  const { sectionRef, ambientRingRef, gridStageRef } = useReviewsAnimation(
     visibleTestimonials.length,
   );
-  const revealSteps = Math.max(0, visibleTestimonials.length - 1);
 
   return (
     <section
@@ -25,7 +23,7 @@ export function ReviewsView({
     >
       <div ref={ambientRingRef} className="reviews-ambient-ring" aria-hidden="true" />
 
-      <div className="container reviews-stage-inner">
+      <div className={`container reviews-stage-inner ${styles.stageInner}`}>
         <header className={`reviews-header ${styles.header}`}>
           <div className="reviews-header__left">
             <h2 id="reviews-heading" className="reviews-heading">
@@ -51,18 +49,8 @@ export function ReviewsView({
 
         {/* Render approved reviews (or illustrative dev preview); show editorial message in production when empty */}
         {visibleTestimonials.length > 0 ? (
-          <div
-            ref={gridRunwayRef}
-            className={
-              revealSteps > 0
-                ? `${styles.gridRunway} ${styles.gridRunwayActive}`
-                : styles.gridRunway
-            }
-            style={{ '--review-steps': revealSteps } as CSSProperties}
-          >
-            <div className={styles.gridStage}>
-              <TestimonialSection testimonials={visibleTestimonials} />
-            </div>
+          <div ref={gridStageRef} className={styles.gridStage}>
+            <TestimonialSection testimonials={visibleTestimonials} />
           </div>
         ) : (
           <div className="reviews-empty-statement">

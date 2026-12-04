@@ -3,6 +3,11 @@
   padding-bottom: clamp(40px, 4.5vw, 64px);
 }
 
+/* Prevent ancestor will-change: transform from creating a fixed-position containing block during GSAP pin */
+.stageInner.stageInner {
+  will-change: auto;
+}
+
 .header.header {
   align-items: center;
   margin-bottom: clamp(20px, 2.5vw, 32px);
@@ -30,37 +35,12 @@
   }
 }
 
-.gridRunway {
+.gridStage {
   position: relative;
 }
 
-.gridStage {
-  position: static;
-}
-
-.gridRunway :global(.testimonial-card) {
+.gridStage :global(.testimonial-card) {
   transition:
     border-color 0.3s ease,
     box-shadow 0.3s ease;
-}
-
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  .gridRunwayActive {
-    height: calc(clamp(560px, 58svh, 590px) + (var(--review-steps, 5) * 12svh));
-  }
-
-  .gridRunwayActive .gridStage {
-    position: sticky;
-    top: clamp(92px, 11vh, 114px);
-  }
-}
-
-@media (max-width: 1023px) {
-  .gridRunwayActive {
-    height: auto;
-  }
-
-  .gridRunwayActive .gridStage {
-    position: static;
-  }
 }
