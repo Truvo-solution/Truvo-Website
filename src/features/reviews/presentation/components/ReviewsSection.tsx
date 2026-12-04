@@ -54,7 +54,9 @@ export function ReviewsView({
           <div
             ref={gridRunwayRef}
             className={
-              revealSteps > 0 ? `${styles.gridRunway} ${styles.gridRunwayActive}` : styles.gridRunway
+              revealSteps > 0
+                ? `${styles.gridRunway} ${styles.gridRunwayActive}`
+                : styles.gridRunway
             }
             style={{ '--review-steps': revealSteps } as CSSProperties}
           >

@@ -136,7 +136,9 @@ export function useReviewsAnimation(reviewCount: number) {
           );
         }
 
-        const sequentialCards = gsap.utils.toArray<HTMLElement>('.testimonial-card', section).slice(1);
+        const sequentialCards = gsap.utils
+          .toArray<HTMLElement>('.testimonial-card', section)
+          .slice(1);
         const runway = gridRunwayRef.current;
         if (sequentialCards.length > 0 && runway) {
           gsap.set(sequentialCards, { opacity: 0, y: 20, scale: 0.99 });
@@ -232,10 +234,7 @@ export function useReviewsAnimation(reviewCount: number) {
                 const remainingPx = Math.max(0, (1 - self.progress) * totalDistance);
                 const remainingCards = total - revealedCount;
                 const adaptiveCap = remainingPx / Math.max(1, remainingCards);
-                const stepThreshold = Math.min(
-                  DESKTOP_SCROLL_STEP_PX,
-                  Math.max(55, adaptiveCap),
-                );
+                const stepThreshold = Math.min(DESKTOP_SCROLL_STEP_PX, Math.max(55, adaptiveCap));
 
                 if (accumulatedDownPx >= stepThreshold) {
                   stepCard(revealedCount, true);
@@ -298,7 +297,9 @@ export function useReviewsAnimation(reviewCount: number) {
     mm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
       let activeTween: gsap.core.Tween | null = null;
       const ctx = gsap.context(() => {
-        const sequentialCards = gsap.utils.toArray<HTMLElement>('.testimonial-card', section).slice(1);
+        const sequentialCards = gsap.utils
+          .toArray<HTMLElement>('.testimonial-card', section)
+          .slice(1);
         const gridEl = section.querySelector<HTMLElement>('.testimonial-grid');
         if (sequentialCards.length > 0 && gridEl) {
           gsap.set(sequentialCards, { opacity: 0, y: 20, scale: 0.99 });
@@ -396,7 +397,10 @@ export function useReviewsAnimation(reviewCount: number) {
 
                 if (cardTop <= triggerY) {
                   accumulatedDownPx += deltaY;
-                  if (accumulatedDownPx >= MOBILE_SCROLL_STEP_PX || cardTop <= window.innerHeight * 0.45) {
+                  if (
+                    accumulatedDownPx >= MOBILE_SCROLL_STEP_PX ||
+                    cardTop <= window.innerHeight * 0.45
+                  ) {
                     stepCard(revealedCount, true);
                   }
                 }
