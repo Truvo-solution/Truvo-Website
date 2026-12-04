@@ -1,7 +1,16 @@
 import { expect, test } from '@playwright/test';
 
-test('the footer draws the Truvo symbol at the height of the orange T', async ({ page }) => {
+test('the footer draws the uploaded infinity mark with the uppercase TRUVO wordmark', async ({
+  page,
+}) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByText('DRAG ANY ANCHOR NODE')).toHaveCount(0);
+  await expect(page.getByText('TRUVO · INTERACTIVE SIGNATURE')).toHaveCount(0);
+  expect(
+    await page
+      .getByRole('region', { name: 'Interactive Truvo logo and wordmark' })
+      .evaluate((element) => getComputedStyle(element).borderTopWidth),
+  ).toBe('0px');
   const canvas = page
     .getByRole('region', { name: 'Interactive Truvo logo and wordmark' })
     .locator('canvas');
@@ -36,7 +45,9 @@ test('the footer draws the Truvo symbol at the height of the orange T', async ({
             markBottom = Math.max(markBottom, y);
           }
         }
-        return Math.abs(markTop - orangeTop) <= 3 && Math.abs(markBottom - orangeBottom) <= 3;
+        const markHeight = markBottom - markTop;
+        const letterHeight = orangeBottom - orangeTop;
+        return markHeight >= letterHeight * 1.1 && markHeight <= letterHeight * 1.3;
       }),
     )
     .toBe(true);
