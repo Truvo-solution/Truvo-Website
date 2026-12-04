@@ -17,13 +17,13 @@ export function Footer({ year }: { year: number }) {
           <div className="footer-brand footer-reveal">
             <a
               href="#top"
-              aria-label="Nexus Lab home"
+              aria-label="Truvo home"
               onClick={(e) => {
                 e.preventDefault();
                 scrollToSectionHash('#top');
               }}
             >
-              <img src="/assets/nexus-lab-logo-offwhite.png" alt="Nexus Lab" />
+              <img src="/assets/truvo-logo.svg" alt="Truvo" />
             </a>
             <p>
               Strategy. Creativity. Growth.
@@ -50,20 +50,27 @@ export function Footer({ year }: { year: number }) {
           <div className="footer-contact-link footer-reveal">
             <p className="footer-contact-link__eyebrow">Have a good one in mind?</p>
             <GetInTouch href="#contact" onNavigateHash={scrollToSectionHash} />
+            <div className="footer-contact-links">
+              <nav className="footer-social-links" aria-label="Social media">
+                <a href="https://www.facebook.com/login/">Facebook</a>
+                <a href="https://www.instagram.com/accounts/login/">Instagram</a>
+              </nav>
+              <a href="mailto:truvosolution@gmail.com">truvosolution@gmail.com</a>
+            </div>
           </div>
         </div>
 
         <section
           className="footer-wordmark-stage footer-reveal"
-          aria-label="Interactive NexusLab Bezier typography"
+          aria-label="Interactive Truvo Bezier typography"
         >
           <div className="footer-wordmark-stage__bar">
-            <span>NEXUS LAB · INTERACTIVE SIGNATURE</span>
+            <span>TRUVO · INTERACTIVE SIGNATURE</span>
             <span>DRAG ANY ANCHOR NODE</span>
           </div>
           <div className="footer-wordmark-stage__canvas">
             <BezierAnchorType
-              text="NexusLab"
+              text="Truvo"
               accent="#FA3002"
               font={{ fontFamily: 'Manrope', fontWeight: 800, fontSize: 280, lineHeight: 1.05 }}
               style={{ width: '100%', height: '100%', aspectRatio: 'auto' }}
@@ -72,9 +79,9 @@ export function Footer({ year }: { year: number }) {
         </section>
 
         <div className="footer-bottom footer-reveal">
-          <span>© {year} Nexus Lab. All rights reserved.</span>
+          <span>© {year} Truvo. All rights reserved.</span>
           <span>
-            MADE TO MOVE BRANDS FORWARD <i aria-hidden="true">✳</i>
+            Trust in Every Built <i aria-hidden="true">✳</i>
           </span>
           <a
             href="#top"

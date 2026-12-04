@@ -5132,6 +5132,22 @@ img {
   font-size: 11px;
   line-height: 1.6;
 }
+.footer-contact-links {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+  color: rgba(227, 227, 227, 0.7);
+  overflow-wrap: anywhere;
+}
+.footer-social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+.footer-contact-links a:hover,
+.footer-contact-links a:focus-visible {
+  color: var(--nexus-orange);
+}
 .footer-wordmark-stage {
   border-top: 1px solid rgba(227, 227, 227, 0.12);
   padding-block: clamp(18px, 2.4vw, 28px) clamp(10px, 1.8vw, 20px);
