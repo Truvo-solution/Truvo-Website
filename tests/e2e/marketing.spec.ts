@@ -362,6 +362,51 @@ test('WebGL-unavailable devices receive a readable hero fallback', async ({ page
   expect(errors).toEqual([]);
 });
 
+test('blog page renders Sanity-backed journal posts or empty state without errors', async ({
+  page,
+}, info) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+
+  await page.goto('/blog', { waitUntil: 'domcontentloaded' });
+  await expect(
+    page.getByRole('heading', {
+      level: 1,
+      name: /Lately We've Been\s*Turning These Over/i,
+    }),
+  ).toBeVisible();
+  await expect(page.getByText('Thinking About', { exact: true })).toBeVisible();
+  await expect(page.getByText('Short thoughts and longer pieces.', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /View all/i })).toBeVisible();
+
+  const articleLinks = page.locator('section[aria-label="Featured articles"] a[href^="/blog/"]');
+  const articleCount = await articleLinks.count();
+
+  if (articleCount > 0) {
+    const firstHref = await articleLinks.first().getAttribute('href');
+    expect(firstHref).toMatch(/^\/blog\/.+/);
+    await articleLinks.first().click();
+    await expect(page).toHaveURL(/\/blog\/.+/);
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+    await expect(page.locator('article p').nth(1)).toBeVisible();
+    await expect(page.getByRole('link', { name: /Back to TRUVO Journal/i })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+      true,
+    );
+    await page.screenshot({ path: info.outputPath('blog-article.png') });
+    await page.getByRole('link', { name: /Back to TRUVO Journal/i }).click();
+    await expect(page).toHaveURL(/\/blog$/);
+  } else {
+    await expect(page.getByText(/No articles are published yet/i)).toBeVisible();
+  }
+
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+    true,
+  );
+  await page.screenshot({ path: info.outputPath('blog.png') });
+  expect(errors).toEqual([]);
+});
+
 test('metadata routes and missing pages return correct responses', async ({ request }) => {
   expect((await request.get('/robots.txt')).status()).toBe(200);
   const sitemap = await request.get('/sitemap.xml');

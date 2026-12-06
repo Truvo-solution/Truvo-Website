@@ -11,6 +11,7 @@
     "src/shared/ui/codrops/sticky-sections/upstream/**",
     "src/shared/ui/codrops/sticky-sections/scene-document.ts",
     "playwright-report/**",
-    "test-results/**"
+    "test-results/**",
+    "studio/**"
   ]
 }

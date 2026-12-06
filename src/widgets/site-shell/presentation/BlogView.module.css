@@ -109,6 +109,44 @@
   font-weight: 700;
 }
 
+.cardMedia {
+  margin: -1px -1px 20px;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(227, 227, 227, 0.12);
+}
+
+.cardMedia img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
+}
+
+.cardReadMore {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: color 0.2s ease;
+}
+
+.card:hover .cardReadMore {
+  color: var(--nexus-orange);
+}
+
+.emptyState {
+  margin-top: clamp(42px, 5vw, 64px);
+  padding: 36px 28px;
+  border: 1px solid rgba(227, 227, 227, 0.14);
+  background: #0a0a0a;
+  color: rgba(227, 227, 227, 0.72);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.emptyState p {
+  margin: 0;
+}
+
 @media (max-width: 1023px) {
   .page {
     min-height: calc(100vh - 72px);

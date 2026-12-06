@@ -8,11 +8,15 @@ describe('public configuration', () => {
         NEXT_PUBLIC_SITE_URL: '',
         NEXT_PUBLIC_CONTACT_ENDPOINT: ' ',
         NEXT_PUBLIC_BOOKING_URL: '',
+        NEXT_PUBLIC_SANITY_PROJECT_ID: '',
+        NEXT_PUBLIC_SANITY_DATASET: '',
       }),
     ).toEqual({
       NEXT_PUBLIC_SITE_URL: undefined,
       NEXT_PUBLIC_CONTACT_ENDPOINT: undefined,
       NEXT_PUBLIC_BOOKING_URL: undefined,
+      NEXT_PUBLIC_SANITY_PROJECT_ID: undefined,
+      NEXT_PUBLIC_SANITY_DATASET: 'production',
     });
   });
   it.each(['not-a-url', 'javascript:alert(1)', 'ftp://example.com'])(
