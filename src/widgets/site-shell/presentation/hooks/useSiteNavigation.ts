@@ -43,7 +43,7 @@ export function useSiteNavigation() {
       );
 
       if (pathname !== '/') {
-        setActiveHref(pathname === '/blog' ? '/blog' : '');
+        setActiveHref(pathname.startsWith('/blog') ? '/blog' : '');
         return;
       }
 

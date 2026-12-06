@@ -16,6 +16,7 @@
     "public/**",
     "src/licenses/**",
     "src/shared/ui/codrops/sticky-sections/upstream/**",
-    "src/shared/ui/codrops/sticky-sections/scene-document.ts"
+    "src/shared/ui/codrops/sticky-sections/scene-document.ts",
+    "studio/**"
   ]
 }
