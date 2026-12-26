@@ -195,8 +195,8 @@ export function createSanityBlogGateway(config?: SanityBlogConfig): BlogGateway 
       try {
         const rows = await cdnClient.fetch<RawSanityPost[]>(POSTS_LIST_QUERY, {}, fetchOptions);
         return (rows ?? [])
-          .map((row, index) => mapSummary(row, index))
-          .filter((item): item is BlogPostSummary => item !== null);
+          .map((row: RawSanityPost, index: number) => mapSummary(row, index))
+          .filter((item: BlogPostSummary | null): item is BlogPostSummary => item !== null);
       } catch {
         return [];
       }

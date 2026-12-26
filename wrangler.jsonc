@@ -1,0 +1,30 @@
+{
+  // Cloudflare Worker settings for the TRUVO website (Next.js via OpenNext).
+  "$schema": "node_modules/wrangler/config-schema.json",
+
+  // Must match the Worker name in the Cloudflare dashboard.
+  "name": "truvo-website",
+
+  // Worker code produced by `opennextjs-cloudflare build`.
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+
+  // Static files (JS, CSS, images) produced by the build.
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+
+  // OpenNext calls the Worker itself. The service name MUST be the same as "name" above.
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "truvo-website" }],
+
+  // Keep the *.workers.dev address on for now. Set to false after truvosolution.com is connected.
+  "workers_dev": true,
+
+  // Settings for PR preview builds (`npx wrangler preview`). Service bindings are not
+  // supported in previews, so WORKER_SELF_REFERENCE is left out there on purpose.
+  "previews": {},
+
+  "observability": { "enabled": true },
+}
