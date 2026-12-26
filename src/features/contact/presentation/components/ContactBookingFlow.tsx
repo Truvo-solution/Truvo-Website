@@ -212,7 +212,10 @@ export function ContactBookingFlow({ email }: ContactBookingFlowProps) {
   }, [releaseReservationIfActive]);
 
   const handleSubmitEnquiry = useCallback(
-    async (validatedEnquiry: ProjectEnquiryFields) => {
+    async (
+      validatedEnquiry: ProjectEnquiryFields,
+      security: { challengeToken: string; website: string },
+    ) => {
       if (submittingRef.current || !selectedSlot) return;
       submittingRef.current = true;
       setSubmitting(true);
@@ -220,9 +223,11 @@ export function ContactBookingFlow({ email }: ContactBookingFlowProps) {
 
       try {
         const response = await fetch('/api/booking/submit', {
+          signal: AbortSignal.timeout(90000),
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            ...security,
             enquiry: validatedEnquiry,
             slot: selectedSlot,
             timeZone: host.timeZone,
@@ -260,9 +265,11 @@ export function ContactBookingFlow({ email }: ContactBookingFlowProps) {
   const handleRetryNotification = useCallback(async () => {
     if (!bookingResult) return;
     const response = await fetch('/api/booking/retry-notification', {
+      signal: AbortSignal.timeout(30000),
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
+        notificationReceipt: bookingResult.notificationReceipt,
         enquiry,
         booking: {
           uid: bookingResult.booking.uid,
@@ -278,7 +285,7 @@ export function ContactBookingFlow({ email }: ContactBookingFlowProps) {
       }),
     });
 
-    if (!response.ok) return;
+    if (!response.ok) throw new Error('Notification retry failed');
     const data = (await response.json()) as {
       notification: BookingSubmitResponse['notification'];
     };

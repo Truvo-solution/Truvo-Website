@@ -8,7 +8,14 @@ import { truvoSignatureMark } from './truvoSignatureMark';
 
 const footerLinks = AppConfig.navigation;
 
-export function Footer({ year }: { year: number }) {
+export function Footer({
+  year,
+  projectsVisible = false,
+}: {
+  year: number;
+  projectsVisible?: boolean;
+}) {
+  const visibleFooterLinks = footerLinks.filter((link) => projectsVisible || link.href !== '#work');
   const { footerRef } = useFooterAnimation();
 
   return (
@@ -34,7 +41,7 @@ export function Footer({ year }: { year: number }) {
           <div className="footer-nav-wrap footer-reveal">
             <p className="footer-label">EXPLORE</p>
             <nav className="footer-nav" aria-label="Footer navigation">
-              {footerLinks.map((link) => (
+              {visibleFooterLinks.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}

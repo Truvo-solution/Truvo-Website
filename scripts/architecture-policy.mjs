@@ -37,3 +37,21 @@ export function checkDependency(source, target) {
   }
   return null;
 }
+
+/** Runtime boundaries complement Next.js's transitive server-only import guard. */
+export function checkRuntimeImport(source, { client, serverOnly }, specifier) {
+  if (specifier.startsWith('@sentry/') && !source.startsWith('src/shared/lib/monitoring/'))
+    return 'Use the privacy-filtered shared monitoring adapters instead of importing a monitoring SDK directly.';
+  if (client && (specifier === 'server-only' || /\.server(?:\.[cm]?[jt]sx?)?$/.test(specifier))) {
+    return 'Client modules cannot import server-only integrations.';
+  }
+  if (specifier === 'firebase-admin' || specifier.startsWith('firebase-admin/')) {
+    if (client || !/\.server\.tsx?$/.test(source) || !serverOnly) {
+      return 'Firebase Admin imports require a .server.ts module with the server-only marker.';
+    }
+  }
+  if ((specifier === 'firebase' || specifier.startsWith('firebase/')) && !client) {
+    return 'Firebase browser SDK imports require an explicit use client boundary; use Firebase Admin on the server.';
+  }
+  return null;
+}

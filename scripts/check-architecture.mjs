@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
-import { checkDependency } from './architecture-policy.mjs';
+import { checkDependency, checkRuntimeImport } from './architecture-policy.mjs';
 
 const root = process.cwd();
 const normalize = (file) => path.relative(root, file).replaceAll('\\', '/');
@@ -26,8 +26,24 @@ for (const file of walk(path.join(root, 'src')).filter((file) => /\.tsx?$/.test(
     true,
   );
   const domain = name.includes('/domain/');
+  const runtime = {
+    client: source.statements.some(
+      (node) =>
+        ts.isExpressionStatement(node) &&
+        ts.isStringLiteral(node.expression) &&
+        node.expression.text === 'use client',
+    ),
+    serverOnly: source.statements.some(
+      (node) =>
+        ts.isImportDeclaration(node) &&
+        ts.isStringLiteral(node.moduleSpecifier) &&
+        node.moduleSpecifier.text === 'server-only',
+    ),
+  };
   const inspect = (specifier) => {
     const value = specifier.text;
+    const runtimeViolation = checkRuntimeImport(name, runtime, value);
+    if (runtimeViolation) violations.push(name + ': ' + runtimeViolation);
     if (!value.startsWith('.') && !value.startsWith('@/')) {
       if (domain && value !== 'zod')
         violations.push(`${name}: Domain dependency ${value} is not allowed.`);

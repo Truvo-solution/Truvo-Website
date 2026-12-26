@@ -75,6 +75,13 @@ describe('ContactSection integrated booking & project enquiry flow', () => {
         }
         if (url === '/api/booking/submit') {
           submitCount++;
+          if (submitCount === 1)
+            return Response.json(
+              {
+                message: 'The service is temporarily unavailable. Please try again.',
+              },
+              { status: 503 },
+            );
           submitMock(JSON.parse(String(init?.body ?? '{}')));
           return Response.json(
             {
@@ -115,7 +122,9 @@ describe('ContactSection integrated booking & project enquiry flow', () => {
 
     // Step 1: Email Entry + invalid email check
     expect(await screen.findByText("Let's start with your email.")).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText(/Email address/i), { target: { value: 'invalid' } });
+    fireEvent.change(screen.getByLabelText(/Email address/i), {
+      target: { value: 'invalid' },
+    });
     fireEvent.click(screen.getByRole('button', { name: /CONTINUE/i }));
     expect(screen.getByRole('alert')).toHaveTextContent(/valid email/i);
 
@@ -146,14 +155,30 @@ describe('ContactSection integrated booking & project enquiry flow', () => {
     expect(screen.getAllByText('client@brand.lk').length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByRole('textbox', { name: /email/i })).not.toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText(/Full Name/i), { target: { value: 'Nimal Perera' } });
+    fireEvent.change(screen.getByLabelText(/Full Name/i), {
+      target: { value: 'Nimal Perera' },
+    });
     fireEvent.change(screen.getByLabelText(/Company \/ Brand Name/i), {
       target: { value: 'Ceylon Roasters' },
     });
     fireEvent.change(screen.getByLabelText(/Project Details/i), {
-      target: { value: 'Rebranding and performance campaigns across Sri Lanka.' },
+      target: {
+        value: 'Rebranding and performance campaigns across Sri Lanka.',
+      },
     });
 
+    fireEvent.click(screen.getByRole('button', { name: /CONFIRM PROJECT ENQUIRY/i }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('temporarily unavailable');
+    expect(screen.getByLabelText(/Full Name/i)).toHaveValue('Nimal Perera');
+    expect(screen.getByLabelText(/Project Details/i)).toHaveValue(
+      'Rebranding and performance campaigns across Sri Lanka.',
+    );
+    expect(screen.getByRole('link', { name: /privacy policy/i })).toHaveAttribute(
+      'href',
+      '/privacy',
+    );
+    expect(screen.queryByText('BOOKING CONFIRMED')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /CONFIRM PROJECT ENQUIRY/i }));
 
     // Step 4: Booking Success + safe notification retry
@@ -163,7 +188,7 @@ describe('ContactSection integrated booking & project enquiry flow', () => {
       'href',
       'https://meet.google.com/trv-meet-001',
     );
-    expect(submitCount).toBe(1);
+    expect(submitCount).toBe(2);
     expect(submitMock).toHaveBeenCalledWith(
       expect.objectContaining({
         enquiry: expect.objectContaining({
@@ -175,7 +200,10 @@ describe('ContactSection integrated booking & project enquiry flow', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Retry notification/i }));
     await waitFor(() => expect(retryMock).toHaveBeenCalledTimes(1));
-    expect(await screen.findByText(/delivered to the TRUVO team/i)).toBeInTheDocument();
-    expect(submitCount).toBe(1);
+    expect(await screen.findByText(/notification service accepted/i)).toBeInTheDocument();
+    expect(submitCount).toBe(2);
   });
 });
+vi.mock('@/shared/lib/monitoring/report.server', () => ({
+  reportServerFailure: vi.fn(),
+}));

@@ -2,7 +2,7 @@ import { Header } from '@/widgets/site-shell';
 import { GetInTouch } from '@/shared/ui/BookACallLink';
 
 import { ServicesSection } from '@/features/services';
-import { WorkSection } from '@/features/work';
+import { WorkSection, getHomepageProjectSection } from '@/features/work';
 import { ApproachSection } from '@/features/approach';
 import { ReviewsSection } from '@/features/reviews';
 import { AboutSection } from '@/features/about';
@@ -13,11 +13,12 @@ import { Footer } from '@/widgets/site-shell';
 
 import { HeroSection } from '@/features/hero';
 import { MarketingEffects } from '@/widgets/homepage/presentation/MarketingEffects';
-export function Homepage() {
+export async function Homepage() {
+  const projectSection = await getHomepageProjectSection();
   return (
     <>
-      <Header />
-      <MarketingEffects />
+      <Header projectsVisible={projectSection.visible} />
+      <MarketingEffects projectsVisible={projectSection.visible} />
       <main id="main">
         {/* SECTION 01 — HERO */}
         <HeroSection />
@@ -46,7 +47,7 @@ export function Homepage() {
         <ServicesSection />
 
         {/* SECTION 04 — WORK / CREATIVE DIRECTIONS (Pinned Horizontal 3D Showcase) */}
-        <WorkSection />
+        {projectSection.visible && <WorkSection projects={projectSection.projects} />}
 
         {/* SECTION 05 — OUR APPROACH (6-Scene Scroll-Driven 3D Growth Experience + Process Journey) */}
         <ApproachSection />
@@ -94,7 +95,7 @@ export function Homepage() {
         {/* SECTION 09 — FREQUENTLY ASKED QUESTIONS */}
         <FAQSection />
       </main>
-      <Footer year={AppConfig.copyrightYear} />
+      <Footer year={AppConfig.copyrightYear} projectsVisible={projectSection.visible} />
     </>
   );
 }

@@ -16,3 +16,27 @@ playwright-report/
 test-results/
 .env.*
 !.env.example
+
+# Firebase CLI state, ADC/service-account key files and local credentials
+.firebase/
+.firebaserc
+**/*-firebase-adminsdk-*.json
+**/service-account*.json
+**/serviceAccount*.json
+**/application_default_credentials.json
+**/credentials*.json
+*.pem
+*.key
+
+# Cloudflare generated bundles, local state and development secret files
+.open-next/
+.wrangler/
+.dev.vars*
+
+# Downloaded checksum-verified local Firestore emulator
+.firebase-emulators/
+
+# Private monitoring/source-map artifacts
+.monitoring/
+.monitoring-test/
+.playwright-mcp/

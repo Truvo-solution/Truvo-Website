@@ -284,18 +284,38 @@ test('FAQ section renders immediately after #contact and before footer with work
   await page.screenshot({ path: info.outputPath('faq-section.png') });
 });
 
-test('work filtering changes the visible concepts', async ({ page }) => {
+test('work filtering shows only the selected project and restores all projects', async ({
+  page,
+}) => {
   await page.goto('/#work', { waitUntil: 'domcontentloaded' });
-  const group = page.getByRole('group', { name: 'Filter creative directions' });
-  await group.getByRole('button', { name: 'Brand', exact: true }).click();
-  await expect(group.getByRole('button', { name: 'Brand', exact: true })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
-  const filtered = await page.locator('.work-slide').count();
-  expect(filtered).toBeGreaterThan(0);
-  await group.getByRole('button', { name: 'All', exact: true }).click();
-  expect(await page.locator('.work-slide').count()).toBeGreaterThan(filtered);
+  const group = page.getByRole('group', { name: 'Filter projects' });
+  const projects = page.locator('.work-slide');
+  const titles = [
+    'A clearer point of view.',
+    'Ideas with momentum.',
+    'Less friction. More action.',
+  ];
+  await expect(projects).toHaveCount(3);
+  await expect(projects.locator('h3')).toHaveText(titles);
+
+  for (const [index, filter] of ['Brand', 'Creative', 'Digital'].entries()) {
+    const button = group.getByRole('button', { name: filter, exact: true });
+    await button.click();
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(group.getByRole('button', { name: 'All', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    await expect(projects).toHaveCount(1);
+    await expect(projects.locator('h3')).toHaveText([titles[index]]);
+    await expect(projects.locator('h3')).toBeVisible();
+  }
+
+  const all = group.getByRole('button', { name: 'All', exact: true });
+  await all.click();
+  await expect(all).toHaveAttribute('aria-pressed', 'true');
+  await expect(projects).toHaveCount(3);
+  await expect(projects.locator('h3')).toHaveText(titles);
 });
 
 test('animated page mounts and scrolls without runtime errors', async ({ page }) => {
@@ -368,4 +388,206 @@ test('metadata routes and missing pages return correct responses', async ({ requ
   expect(sitemap.status()).toBe(200);
   expect(await sitemap.text()).not.toContain('<loc>/</loc>');
   expect((await request.get('/missing-page')).status()).toBe(404);
+});
+
+test('privacy policy is readable before submission and unconfigured production intake fails closed', async ({
+  page,
+  request,
+}, info) => {
+  await page.goto('/privacy');
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Enquiry privacy policy' }),
+  ).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Cal.com privacy notice' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Back to contact' })).toHaveAttribute(
+    'href',
+    '/#contact',
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+    true,
+  );
+  await page.screenshot({ path: info.outputPath('privacy.png'), fullPage: true });
+  const response = await request.post('/api/booking/submit', {
+    headers: { origin: 'http://127.0.0.1:3100' },
+    data: {},
+  });
+  expect(response.status()).toBe(503);
+  expect(response.headers()['cache-control']).toBe('no-store');
+  expect(await response.text()).not.toMatch(/api.key|token|secret|enquiry contents/i);
+});
+
+test('Firestore projects render on the server while drafts and invalid publications stay private', async ({
+  request,
+  page,
+}) => {
+  const response = await request.get('/');
+  const html = await response.text();
+  expect(html).toContain('A clearer point of view.');
+  expect(html).not.toContain('Private draft never expose');
+  expect(html).not.toContain('Confidential draft details');
+  expect(html).not.toContain('Invalid published content never expose');
+  await page.goto('/projects/brand-project');
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'A clearer point of view.' }),
+  ).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Brand project visual' })).toBeVisible();
+  expect((await request.get('/projects/private-draft')).status()).toBe(404);
+  expect((await request.get('/projects/invalid-project')).status()).toBe(404);
+  await page.goto('/manage/projects');
+  await expect(page.getByRole('textbox', { name: 'Email', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'New project' })).toHaveCount(0);
+});
+
+test('archived and deleted project URLs become not found on the next public request', async ({
+  request,
+}) => {
+  const endpoint =
+    'http://127.0.0.1:8080/v1/projects/demo-truvo-projects/databases/(default)/documents/projects/11111111-1111-4111-8111-111111111111?updateMask.fieldPaths=status';
+  const documentEndpoint = endpoint.split('?')[0];
+  const headers = { Authorization: 'Bearer owner' };
+  const original = await request.get(documentEndpoint, { headers });
+  expect(original.ok()).toBe(true);
+  const originalDocument = await original.json();
+  const update = async (status: string) => {
+    const response = await request.patch(endpoint, {
+      headers: { Authorization: 'Bearer owner' },
+      data: { fields: { status: { stringValue: status } } },
+    });
+    expect(response.ok()).toBe(true);
+  };
+  expect((await request.get('/projects/brand-project')).status()).toBe(200);
+  try {
+    await update('archived');
+    expect((await request.get('/projects/brand-project')).status()).toBe(404);
+    expect(await (await request.get('/')).text()).not.toContain('A clearer point of view.');
+    const removed = await request.delete(documentEndpoint, { headers });
+    expect(removed.ok()).toBe(true);
+    expect((await request.get('/projects/brand-project')).status()).toBe(404);
+  } finally {
+    const restored = await request.patch(documentEndpoint, {
+      headers,
+      data: { fields: originalDocument.fields },
+    });
+    expect(restored.ok()).toBe(true);
+  }
+});
+
+test('Firestore visibility removes project markup and navigation without breaking the remaining layout', async ({
+  page,
+  request,
+}) => {
+  const endpoint =
+    'http://127.0.0.1:8080/v1/projects/demo-truvo-projects/databases/(default)/documents/siteSettings/projects';
+  const headers = { Authorization: 'Bearer owner' };
+  const original = await (await request.get(endpoint, { headers })).json();
+  const setFields = async (fields: unknown) => {
+    expect((await request.patch(endpoint, { headers, data: { fields } })).ok()).toBe(true);
+  };
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  try {
+    await setFields({ enabled: { booleanValue: false }, revision: { integerValue: '2' } });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/');
+    await expect(page.locator('#work')).toHaveCount(0);
+    await expect(page.locator('header a[href="#work"], footer a[href="#work"]')).toHaveCount(0);
+    await page.locator('#approach').scrollIntoViewIfNeeded();
+    await expect(page.locator('#approach')).toBeVisible();
+    await page.locator('#contact').scrollIntoViewIfNeeded();
+    await expect(page.locator('#contact')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+      true,
+    );
+    await page.goto('/blog');
+    await expect(page.locator('header a[href="#work"]')).toHaveCount(0);
+    expect((await request.get('/projects/brand-project')).status()).toBe(200);
+    // Missing and invalid settings use the same documented hidden fallback.
+    expect((await request.delete(endpoint, { headers })).ok()).toBe(true);
+    await page.goto('/');
+    await expect(page.locator('#work')).toHaveCount(0);
+    await setFields({ enabled: { stringValue: 'true' }, revision: { integerValue: '1' } });
+    await page.goto('/');
+    await expect(page.locator('#work')).toHaveCount(0);
+    await expect(page.locator('a[href="#work"]')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  } finally {
+    await setFields(original.fields);
+  }
+  await page.goto('/');
+  await expect(page.locator('#work')).toBeVisible();
+  await expect(page.locator('header a[href="#work"], footer a[href="#work"]')).toHaveCount(2);
+});
+
+test('an enabled section with no eligible published projects leaves neither an empty section nor navigation links', async ({
+  page,
+  request,
+}) => {
+  const base =
+    'http://127.0.0.1:8080/v1/projects/demo-truvo-projects/databases/(default)/documents/projects/';
+  const ids = [
+    '11111111-1111-4111-8111-111111111111',
+    '22222222-2222-4222-8222-222222222222',
+    '33333333-3333-4333-8333-333333333333',
+  ];
+  const headers = { Authorization: 'Bearer owner' };
+  const originals: { id: string; fields: unknown }[] = [];
+  try {
+    for (const id of ids) {
+      const original = await (await request.get(base + id, { headers })).json();
+      originals.push({ id, fields: original.fields });
+      expect(
+        (
+          await request.patch(base + id + '?updateMask.fieldPaths=status', {
+            headers,
+            data: { fields: { status: { stringValue: 'draft' } } },
+          })
+        ).ok(),
+      ).toBe(true);
+    }
+    await page.goto('/');
+    await expect(page.locator('#work')).toHaveCount(0);
+    await expect(page.locator('header a[href="#work"], footer a[href="#work"]')).toHaveCount(0);
+    await expect(page.locator('#services')).toBeAttached();
+    await expect(page.locator('#approach')).toBeAttached();
+    await expect(page.locator('#contact')).toBeAttached();
+  } finally {
+    for (const original of originals)
+      expect(
+        (
+          await request.patch(base + original.id, { headers, data: { fields: original.fields } })
+        ).ok(),
+      ).toBe(true);
+  }
+});
+
+test('server content authorization rejects anonymous and forged identities without disclosing credentials', async ({
+  request,
+}) => {
+  const anonymous = await request.get('/api/content/access');
+  expect(anonymous.status()).toBe(401);
+  expect(anonymous.headers()['cache-control']).toBe('private, no-store');
+  const forged = await request.get('/api/content/access', {
+    headers: {
+      Authorization: 'Bearer not-a-valid-firebase-token',
+      'X-Admin': 'true',
+      'X-User-Id': 'maintainer',
+    },
+  });
+  expect(forged.status()).toBe(401);
+  expect(await forged.text()).not.toMatch(/Bearer|not-a-valid|maintainer|stack|apiKey/i);
+});
+
+test('the upload boundary rejects every file type without accepting content', async ({
+  request,
+}) => {
+  for (const mimeType of ['image/png', 'image/jpeg', 'image/svg+xml', 'application/octet-stream']) {
+    const response = await request.post('/api/content/uploads', {
+      multipart: {
+        file: { name: 'test-only-file', mimeType, buffer: Buffer.from('test-only-content') },
+      },
+    });
+    expect(response.status()).toBe(403);
+    expect(response.headers()['cache-control']).toBe('no-store');
+    expect(await response.text()).toContain('uploads are disabled');
+  }
 });

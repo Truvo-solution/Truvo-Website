@@ -1,43 +1,56 @@
 'use client';
-import { workAppearance } from '@/features/work/presentation/appearance';
-
 import { useState } from 'react';
-import type { WorkConcept } from '@/features/work/domain/work';
+import Image from 'next/image';
+import Link from 'next/link';
+import type { PublicProject } from '@/features/work/domain/project';
 import { BookACallLink } from '@/shared/ui/BookACallLink';
 import { scrollToSectionHash } from '@/shared/lib/browser/navigation';
-import { WorkConceptCanvas } from '@/features/work/presentation/scenes/WorkConceptCanvas';
 
-type WorkCardProps = { item: WorkConcept };
-
-export function WorkCard({ item }: WorkCardProps) {
-  const { icon: Icon, art } = workAppearance[item.category];
-  const [hovered, setHovered] = useState(false);
-
+export function WorkCard({ item }: { item: PublicProject }) {
+  const [imageIndex, setImageIndex] = useState(0);
+  const image = item.images[imageIndex] || item.images[0];
   return (
-    <article
-      className="work-card"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-    >
-      <div className={`work-card__art ${art}`}>
-        {/* Fallback CSS art remains beneath WebGL canvas for non-WebGL environments */}
-        <div className="work-card__art-shape work-card__art-shape--one" aria-hidden="true" />
-        <div className="work-card__art-shape work-card__art-shape--two" aria-hidden="true" />
-        <div className="work-card__art-shape work-card__art-shape--three" aria-hidden="true" />
-        <WorkConceptCanvas category={item.category} hovered={hovered} />
-        <div className="work-card__art-label">N / LAB · 3D</div>
-        <div className="work-card__art-stamp" aria-hidden="true">
-          <Icon size={24} strokeWidth={1.4} />
-        </div>
-        <span className="work-card__art-index">
-          {item.category.toUpperCase()} / 0
-          {item.category === 'Brand' ? '1' : item.category === 'Creative' ? '2' : '3'}
-        </span>
+    <article className="work-card" id={`project-${item.slug}`}>
+      <div className="work-card__art project-card-image">
+        <Image
+          src={image.url}
+          alt={image.alt}
+          fill
+          sizes="(max-width: 1023px) 90vw, 60vw"
+          referrerPolicy="no-referrer"
+          unoptimized
+        />
+        {item.images.length > 1 && (
+          <div className="project-image-controls" aria-label={`Images for ${item.title}`}>
+            {item.images.map((entry, index) => (
+              <button
+                key={entry.url + index}
+                type="button"
+                aria-pressed={imageIndex === index}
+                aria-label={`View image ${index + 1} of ${item.title}`}
+                onClick={() => setImageIndex(index)}
+              >
+                {index + 1}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
       <div className="work-card__copy">
-        <p className="eyebrow eyebrow--dark">{item.eyebrow}</p>
+        <p className="eyebrow eyebrow--dark">{item.category}</p>
         <div className="work-card__title-row">
-          <h3>{item.title}</h3>
+          <h3>
+            {item.websiteUrl ? (
+              <a href={item.websiteUrl} target="_blank" rel="noopener noreferrer">
+                {item.title}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            ) : (
+              <Link href={`/projects/${item.slug}`} prefetch={false}>
+                {item.title}
+              </Link>
+            )}
+          </h3>
           <BookACallLink
             variant="sendEnquiry"
             size="sm"

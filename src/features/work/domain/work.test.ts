@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { filterWorkConcepts, workConcepts } from './work';
+import { filterWorkConcepts } from './work';
+import { publishedProjects } from '../../../../tests/fixtures/projects';
 
-describe('creative-direction selection', () => {
-  it('shows every concept for All without exposing the mutable source array', () => {
-    const result = filterWorkConcepts(workConcepts, 'All');
-    expect(result).toEqual(workConcepts);
-    expect(result).not.toBe(workConcepts);
+describe('project selection', () => {
+  it('shows all published input without exposing its mutable array', () => {
+    const result = filterWorkConcepts(publishedProjects, 'All');
+    expect(result).toEqual(publishedProjects);
+    expect(result).not.toBe(publishedProjects);
   });
-  it.each(['Brand', 'Creative', 'Digital'] as const)('selects only %s concepts', (filter) => {
-    const source = Object.freeze([...workConcepts]);
+  it.each(['Brand', 'Creative', 'Digital'] as const)('selects only %s projects', (filter) => {
+    const source = Object.freeze([...publishedProjects]);
     const result = filterWorkConcepts(source, filter);
     expect(result.length).toBeGreaterThan(0);
     expect(result.every((item) => item.category === filter)).toBe(true);

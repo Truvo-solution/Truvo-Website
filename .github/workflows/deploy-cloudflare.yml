@@ -1,0 +1,93 @@
+name: Deploy production to Cloudflare
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-production
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'Truvo-solution/Truvo-Website' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+
+  protection:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      deployments: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Require an existing protected production environment
+        run: node scripts/check-production-environment.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  deploy:
+    needs: protection
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    env:
+      NEXT_PUBLIC_MONITORING_DSN: ${{ vars.NEXT_PUBLIC_MONITORING_DSN }}
+      NEXT_PUBLIC_MONITORING_ENVIRONMENT: production
+      NEXT_PUBLIC_MONITORING_RELEASE: truvo@${{ github.sha }}
+      NEXT_TELEMETRY_DISABLED: '1'
+      WRANGLER_SEND_METRICS: 'false'
+      CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: 'false'
+      NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
+      NEXT_PUBLIC_FIREBASE_ENVIRONMENT: production
+      NEXT_PUBLIC_FIREBASE_DEVELOPMENT_PROJECT_ID: truvo-website-dev
+      NEXT_PUBLIC_FIREBASE_PRODUCTION_PROJECT_ID: truvo-website-production
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: truvo-website-production
+      NEXT_PUBLIC_FIREBASE_API_KEY: ${{ secrets.NEXT_PUBLIC_FIREBASE_API_KEY }}
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
+      NEXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_APP_ID }}
+      FIREBASE_ENVIRONMENT: production
+      FIREBASE_PROJECT_ID: truvo-website-production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Validate public production settings without printing values
+        run: node --input-type=module -e "import { validateProductionBuildEnvironment } from './scripts/production-config.mjs'; validateProductionBuildEnvironment(process.env);"
+      - name: Build the Next.js Worker without private runtime credentials
+        run: npm run build:cloudflare
+      - name: Deploy code and encrypted runtime secrets
+        run: npm run deploy:cloudflare
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ vars.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CALCOM_API_KEY: ${{ secrets.CALCOM_API_KEY }}
+          CALCOM_EVENT_TYPE_ID: ${{ vars.CALCOM_EVENT_TYPE_ID }}
+          CALCOM_USERNAME: ${{ vars.CALCOM_USERNAME }}
+          CALCOM_EVENT_SLUG: ${{ vars.CALCOM_EVENT_SLUG }}
+          CALCOM_TIME_ZONE: ${{ vars.CALCOM_TIME_ZONE }}
+          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
+          CONTACT_REDIS_REST_URL: ${{ secrets.CONTACT_REDIS_REST_URL }}
+          CONTACT_REDIS_REST_TOKEN: ${{ secrets.CONTACT_REDIS_REST_TOKEN }}
+          CONTACT_SECURITY_SECRET: ${{ secrets.CONTACT_SECURITY_SECRET }}
+          CONTACT_DELIVERY_URL: ${{ secrets.CONTACT_DELIVERY_URL }}
+          CONTACT_DELIVERY_TOKEN: ${{ secrets.CONTACT_DELIVERY_TOKEN }}
+          CONTACT_RECIPIENT: ${{ vars.CONTACT_RECIPIENT }}

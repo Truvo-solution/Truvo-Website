@@ -1,5 +1,4 @@
-import { AppConfig } from '@/shared/config/AppConfig';
-import { getServerBookingEnv } from '@/shared/config/serverEnv';
+import { getContactSecurityEnv } from '@/shared/config/contactSecurityEnv';
 import {
   buildTruvoEnquiryEmailHtml,
   type RetryNotificationPayload,
@@ -12,22 +11,40 @@ export function createEnquiryNotificationGateway(
 ): EnquiryNotificationGateway {
   return {
     async sendProjectEnquiryEmail(payload: RetryNotificationPayload) {
-      const endpoint = endpointOverride ?? getServerBookingEnv().NEXT_PUBLIC_CONTACT_ENDPOINT;
+      const config = getContactSecurityEnv();
+      const endpoint = endpointOverride ?? config.CONTACT_DELIVERY_URL;
       if (!endpoint) {
         return {
-          status: 'preview',
+          status: 'recorded',
         };
       }
 
+      if (
+        process.env.NODE_ENV === 'production' &&
+        (!config.CONTACT_DELIVERY_TOKEN ||
+          !config.CONTACT_RECIPIENT ||
+          !endpoint.startsWith('https://'))
+      ) {
+        return {
+          status: 'failed',
+          message:
+            'Your enquiry is saved in Cal.com, but the optional inbox notification is unavailable.',
+        };
+      }
       const html = buildTruvoEnquiryEmailHtml(payload);
       const { enquiry, booking } = payload;
 
       try {
         const response = await fetch(endpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            ...(config.CONTACT_DELIVERY_TOKEN
+              ? { Authorization: 'Bearer ' + config.CONTACT_DELIVERY_TOKEN }
+              : {}),
+          },
           body: JSON.stringify({
-            recipient: AppConfig.email,
+            recipient: config.CONTACT_RECIPIENT,
             subject: `TRUVO Project Enquiry & Booking — ${enquiry.fullName} (${booking.meetingDateLabel})`,
             source: 'TRUVO Integrated Booking Flow',
             name: enquiry.fullName,
@@ -46,6 +63,8 @@ export function createEnquiryNotificationGateway(
             html,
           }),
           signal: AbortSignal.timeout(CONTACT_TIMEOUT_MS),
+          redirect: 'error',
+          cache: 'no-store',
         });
 
         if (!response.ok) {

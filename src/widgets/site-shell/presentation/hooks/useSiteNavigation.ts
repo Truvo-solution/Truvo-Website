@@ -1,18 +1,22 @@
 'use client';
 import { AppConfig } from '@/shared/config/AppConfig';
 import { usePathname, useRouter } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { scrollToSectionHash } from '@/shared/lib/browser/navigation';
 
 const baseNavItems = AppConfig.navigation.filter(({ href }) => href !== '#approach');
 const aboutIndex = baseNavItems.findIndex(({ href }) => href === '#about');
-const navItems = [
+const configuredNavItems = [
   ...baseNavItems.slice(0, aboutIndex + 1),
   { label: 'Blog', href: '/blog' } as const,
   ...baseNavItems.slice(aboutIndex + 1),
 ];
 
-export function useSiteNavigation() {
+export function useSiteNavigation(projectsVisible: boolean) {
+  const navItems = useMemo(
+    () => configuredNavItems.filter((item) => projectsVisible || item.href !== '#work'),
+    [projectsVisible],
+  );
   const pathname = usePathname();
   const router = useRouter();
   const menuToggleRef = useRef<HTMLButtonElement>(null);
@@ -68,7 +72,7 @@ export function useSiteNavigation() {
       window.removeEventListener('scroll', updateScroll);
       window.removeEventListener('resize', updateScroll);
     };
-  }, [pathname]);
+  }, [pathname, navItems]);
 
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 

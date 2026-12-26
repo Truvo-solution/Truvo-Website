@@ -107,7 +107,13 @@ export function ContactFormView({
           loading={status === 'sending'}
           loadingLabel="SENDING"
         />
-        <p className="form-privacy">Your details are only used to respond to this enquiry.</p>
+        <p className="form-privacy">
+          Your details are used to respond to this enquiry. Read our{' '}
+          <a href="/privacy" target="_blank" rel="noopener noreferrer">
+            privacy policy
+          </a>{' '}
+          before submitting.
+        </p>
       </div>
       {status === 'sent' && (
         <p className="form-status form-status--success" role="status">

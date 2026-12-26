@@ -3,14 +3,16 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useWorkFilter } from '@/features/work/application/useWorkFilter';
+import type { PublicProject } from '@/features/work/domain/project';
+import { MAX_SCROLLED_PROJECTS } from '../appearance';
 import type { WorkFilter } from '@/features/work/domain/work';
 gsap.registerPlugin(ScrollTrigger);
-export function useWorkSection() {
+export function useWorkSection(projects: readonly PublicProject[]) {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLSpanElement>(null);
 
-  const { workFilter, visibleWork, selectFilter: changeFilter, filters } = useWorkFilter();
+  const { workFilter, visibleWork, selectFilter: changeFilter, filters } = useWorkFilter(projects);
   const [activeCardIdx, setActiveCardIdx] = useState(0);
   const selectFilter = (filter: WorkFilter) => {
     changeFilter(filter);
@@ -20,9 +22,13 @@ export function useWorkSection() {
   useEffect(() => {
     const section = sectionRef.current;
     const track = trackRef.current;
-    if (!section || !track) return;
+    if (!section || !track || !visibleWork.length) return;
 
-    if (workFilter !== 'All') {
+    if (
+      workFilter !== 'All' ||
+      visibleWork.length < 2 ||
+      visibleWork.length > MAX_SCROLLED_PROJECTS
+    ) {
       gsap.set(track, { clearProps: 'transform' });
       if (progressBarRef.current) progressBarRef.current.style.transform = 'scaleX(1)';
       const t = window.setTimeout(() => ScrollTrigger.refresh(), 50);
@@ -102,7 +108,7 @@ export function useWorkSection() {
     });
 
     return () => mm.revert();
-  }, [workFilter]);
+  }, [workFilter, visibleWork.length]);
 
   return {
     sectionRef,

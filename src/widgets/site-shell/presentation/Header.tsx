@@ -4,7 +4,7 @@ import { Menu, X } from 'lucide-react';
 import { BookACallLink } from '@/shared/ui/BookACallLink';
 import { useSiteNavigation } from '@/widgets/site-shell/presentation/hooks/useSiteNavigation';
 
-export function Header() {
+export function Header({ projectsVisible = false }: { projectsVisible?: boolean }) {
   const {
     navItems,
     menuToggleRef,
@@ -15,7 +15,7 @@ export function Header() {
     closeMenu,
     navigateToHash,
     handleAnchorClick,
-  } = useSiteNavigation();
+  } = useSiteNavigation(projectsVisible);
 
   return (
     <header className="site-header">

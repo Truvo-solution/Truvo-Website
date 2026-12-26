@@ -1,0 +1,94 @@
+// Projects: stable UUID v4 ID, title/description/category/images, internal slug, order,
+// status and revision. Optional websiteUrl is empty or a bounded public HTTPS link.
+// Maintainers: admin-managed UID documents with active:true. Slugs: projectId reservation.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function maintainer() {
+      return request.auth != null &&
+        request.auth.token.get('firebase', {}).get('sign_in_provider', '') != 'anonymous' &&
+        request.auth.token.get('firebase', {}).get('tenant', null) == null &&
+        exists(/databases/$(database)/documents/projectMaintainers/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/projectMaintainers/$(request.auth.uid)).data.active == true;
+    }
+    function nonblank(value, max) {
+      return value is string && value.size() > 0 && value.size() <= max && value.matches('[\\s\\S]*\\S[\\s\\S]*');
+    }
+    function validImage(image, status) {
+      let url = image.url;
+      let alt = image.alt;
+      return image is map && image.keys().hasOnly(['url', 'alt']) &&
+        url is string && url.size() <= 1024 &&
+        (url.matches('https://[A-Za-z0-9.-]+(:[0-9]+)?(/[^\\s#]*)?') ||
+          (url.matches('/[A-Za-z0-9][A-Za-z0-9/_.-]*') && !url.matches('.*\\.\\..*'))) &&
+        alt is string && alt.size() <= 250 && (status != 'published' || nonblank(alt, 250));
+    }
+    function imageValid(data, index) {
+      return data.images.size() <= index || validImage(data.images[index], data.status);
+    }
+    function validWebsite(data) {
+      return !('websiteUrl' in data) || (data.websiteUrl is string && data.websiteUrl.size() <= 2048 &&
+        (data.websiteUrl == '' || data.websiteUrl.matches('https://[A-Za-z0-9.-]+([/?#][^\\s]*)?')));
+    }
+    function validProjectId(id) {
+      return id is string && id.size() == 36 && id.matches('[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}');
+    }
+    function releasedPreviousSlug(data) {
+      return data.slug == resource.data.slug || !existsAfter(/databases/$(database)/documents/projectSlugs/$(resource.data.slug));
+    }
+    function valid(data, id) {
+      return data.keys().hasAll(['id', 'title', 'description', 'category', 'images', 'slug', 'displayOrder', 'status', 'revision']) &&
+        data.keys().hasOnly(['id', 'title', 'description', 'category', 'images', 'slug', 'displayOrder', 'status', 'revision', 'websiteUrl']) && validWebsite(data) &&
+        validProjectId(id) && data.id == id &&
+        nonblank(data.title, 120) && data.description is string && data.description.size() <= 2000 &&
+        data.category in ['Brand', 'Creative', 'Digital'] &&
+        data.slug is string && data.slug.size() <= 80 && data.slug.matches('[a-z0-9]+(-[a-z0-9]+)*') &&
+        data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 999999 &&
+        data.status in ['draft', 'published', 'archived'] && data.revision is int && data.revision >= 1 && data.revision <= 2147483646 &&
+        data.images is list && data.images.size() <= 6 &&
+        (data.status != 'published' || (nonblank(data.description, 2000) && data.images.size() >= 1)) &&
+        imageValid(data, 0) && imageValid(data, 1) && imageValid(data, 2) && imageValid(data, 3) && imageValid(data, 4) && imageValid(data, 5);
+    }
+    function ownsSlug(data, id) {
+      return getAfter(/databases/$(database)/documents/projectSlugs/$(data.slug)).data.projectId == id;
+    }
+    // Fixed public boolean setting; no credentials/private fields belong here.
+    function validProjectSection(data) {
+      return data.keys().hasAll(['enabled', 'revision']) && data.keys().hasOnly(['enabled', 'revision']) &&
+        data.enabled is bool && data.revision is int && data.revision >= 1 && data.revision <= 2147483646;
+    }
+    match /siteSettings/projects {
+      allow get: if true;
+      allow list, delete: if false;
+      allow create: if maintainer() && validProjectSection(request.resource.data) && request.resource.data.revision == 1;
+      allow update: if maintainer() && validProjectSection(request.resource.data) && request.resource.data.revision == resource.data.revision + 1;
+    }
+    match /projectMaintainers/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+    match /projects/{id} {
+      allow get: if maintainer() || resource.data.status == 'published';
+      allow list: if request.query.limit != null && request.query.limit <= 100 && (resource.data.status == 'published' || maintainer());
+      allow create: if maintainer() && valid(request.resource.data, id) && request.resource.data.revision == 1 && ownsSlug(request.resource.data, id);
+      allow update: if maintainer() && valid(request.resource.data, id) && releasedPreviousSlug(request.resource.data) && !(resource.data.status == 'archived' && request.resource.data.status == 'published') && request.resource.data.revision == resource.data.revision + 1 && ownsSlug(request.resource.data, id);
+      // Only persisted archived records can be removed, together with their slug.
+      allow delete: if maintainer() && resource.data.status == 'archived' &&
+        !existsAfter(/databases/$(database)/documents/projectSlugs/$(resource.data.slug));
+    }
+    match /projectSlugs/{slug} {
+      allow get: if maintainer();
+      allow list: if false;
+      allow create: if maintainer() && request.resource.data.keys().hasOnly(['projectId']) &&
+        validProjectId(request.resource.data.projectId) &&
+        getAfter(/databases/$(database)/documents/projects/$(request.resource.data.projectId)).data.slug == slug;
+      allow update: if maintainer() && request.resource.data.keys().hasOnly(['projectId']) &&
+        validProjectId(request.resource.data.projectId) && request.resource.data.projectId == resource.data.projectId &&
+        getAfter(/databases/$(database)/documents/projects/$(request.resource.data.projectId)).data.slug == slug;
+      allow delete: if maintainer() &&
+        (!existsAfter(/databases/$(database)/documents/projects/$(resource.data.projectId)) ||
+          getAfter(/databases/$(database)/documents/projects/$(resource.data.projectId)).data.slug != slug);
+    }
+    match /{path=**} { allow read, write: if false; }
+  }
+}

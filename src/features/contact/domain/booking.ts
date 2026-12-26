@@ -50,6 +50,19 @@ const optionalWebsiteUrl = z.preprocess(
     ),
 );
 
+const timeZoneSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(100)
+  .refine((value) => {
+    try {
+      new Intl.DateTimeFormat('en', { timeZone: value });
+      return true;
+    } catch {
+      return false;
+    }
+  }, 'Invalid time zone.');
 export const projectEnquirySchema = z.object({
   fullName: z.string().trim().min(1, 'Please enter your full name.').max(120),
   email: z.email('Please enter a valid email address.').max(254),
@@ -67,20 +80,20 @@ export const selectedSlotSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Invalid meeting date.'),
   startUtc: z.string().datetime({ offset: true, message: 'Invalid slot start timestamp.' }),
   endUtc: z.string().datetime({ offset: true }).optional(),
-  reservationUid: z.string().trim().min(1).optional(),
+  reservationUid: z.string().trim().min(1).max(200).optional(),
   reservationUntil: z.string().datetime({ offset: true }).optional(),
 });
 
 export const bookingSubmissionSchema = z.object({
   enquiry: projectEnquirySchema,
   slot: selectedSlotSchema,
-  timeZone: z.string().trim().min(1).default(BOOKING_TIME_ZONE),
+  timeZone: timeZoneSchema.default(BOOKING_TIME_ZONE),
 });
 
 export const availabilityQuerySchema = z.object({
   start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Invalid start date.'),
   end: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Invalid end date.'),
-  timeZone: z.string().trim().min(1).default(BOOKING_TIME_ZONE),
+  timeZone: timeZoneSchema.default(BOOKING_TIME_ZONE),
 });
 
 export const slotReservationRequestSchema = z.object({
@@ -91,15 +104,18 @@ export const slotReservationRequestSchema = z.object({
 export const retryNotificationSchema = z.object({
   enquiry: projectEnquirySchema,
   booking: z.object({
-    uid: z.string().trim().min(1),
+    uid: z.string().trim().min(1).max(200),
     startUtc: z.string().datetime({ offset: true }),
     endUtc: z.string().datetime({ offset: true }).optional(),
-    meetingDateLabel: z.string().trim().min(1),
-    meetingTimeLabel: z.string().trim().min(1),
-    timeZone: z.string().trim().min(1),
-    meetingUrl: z.string().trim().min(1),
-    hostName: z.string().trim().min(1),
-    eventTitle: z.string().trim().min(1),
+    meetingDateLabel: z.string().trim().min(1).max(200),
+    meetingTimeLabel: z.string().trim().min(1).max(200),
+    timeZone: timeZoneSchema,
+    meetingUrl: z
+      .string()
+      .max(300)
+      .refine((value) => isGoogleMeetUrl(value), 'Invalid meeting URL.'),
+    hostName: z.string().trim().min(1).max(200),
+    eventTitle: z.string().trim().min(1).max(200),
   }),
 });
 
@@ -154,10 +170,11 @@ export interface ConfirmedBooking {
   platform: string;
 }
 
-export type NotificationStatus = 'sent' | 'preview' | 'failed';
+export type NotificationStatus = 'sent' | 'preview' | 'failed' | 'recorded';
 
 export interface BookingSubmitResponse {
   booking: ConfirmedBooking;
+  notificationReceipt?: string;
   notification: {
     status: NotificationStatus;
     message?: string;

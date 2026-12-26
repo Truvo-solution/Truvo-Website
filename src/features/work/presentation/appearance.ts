@@ -5,3 +5,6 @@ export const workAppearance: Record<WorkConcept['category'], { icon: LucideIcon;
   Creative: { icon: Sparkles, art: 'art-campaign' },
   Digital: { icon: MousePointer2, art: 'art-digital' },
 };
+
+// Larger catalogues use the responsive grid instead of a long pinned runway.
+export const MAX_SCROLLED_PROJECTS = 8;

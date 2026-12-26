@@ -1,0 +1,10 @@
+// Uploads are intentionally disabled under the zero-budget, URL-only media policy.
+// No file type, file size, authenticated user or object path is allowed.
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}

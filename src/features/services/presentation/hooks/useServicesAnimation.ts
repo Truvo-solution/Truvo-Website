@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
@@ -8,11 +9,9 @@ export function useServicesAnimation() {
   const headingRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLSpanElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [headingRevealed, setHeadingRevealed] = useState(
-    () =>
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  );
+  const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const [enteredViewport, setHeadingRevealed] = useState(false);
+  const headingRevealed = prefersReducedMotion || enteredViewport;
 
   // Subtle viewport entrance for the WHAT WE DO headline & supporting copy
   // without interfering with MarkerText's own IntersectionObserver stroke drawing.

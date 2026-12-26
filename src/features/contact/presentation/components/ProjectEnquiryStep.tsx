@@ -13,6 +13,8 @@ import {
   type TimeFormatMode,
 } from '@/features/contact/domain/booking';
 import { EmailAvatar } from './EmailAvatar';
+import { ContactChallenge } from './ContactChallenge';
+import { env } from '@/shared/config/env';
 
 export interface ProjectEnquiryStepProps {
   host: HostMeetingProfile;
@@ -27,7 +29,10 @@ export interface ProjectEnquiryStepProps {
   ) => void;
   onBackToCalendar: () => void;
   onChangeEmail: () => void;
-  onSubmit: (validated: ProjectEnquiryFields) => Promise<void>;
+  onSubmit: (
+    validated: ProjectEnquiryFields,
+    security: { challengeToken: string; website: string },
+  ) => Promise<void>;
 }
 
 function formatSummaryDate(startUtc: string, timeZone: string): string {
@@ -62,6 +67,9 @@ export function ProjectEnquiryStep({
   onSubmit,
 }: ProjectEnquiryStepProps) {
   const [validationError, setValidationError] = useState('');
+  const [challengeToken, setChallengeToken] = useState('');
+  const [challengeVersion, setChallengeVersion] = useState(0);
+  const [website, setWebsite] = useState('');
   const [customBudgetMode, setCustomBudgetMode] = useState(
     Boolean(
       fields.estimatedBudget &&
@@ -81,7 +89,13 @@ export function ProjectEnquiryStep({
       return;
     }
     setValidationError('');
-    await onSubmit(parsed.data);
+    if (env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !challengeToken) {
+      setValidationError('Please complete the security check.');
+      return;
+    }
+    await onSubmit(parsed.data, { challengeToken, website });
+    setChallengeToken('');
+    setChallengeVersion((version) => version + 1);
   };
 
   return (
@@ -348,6 +362,26 @@ export function ProjectEnquiryStep({
             </div>
           )}
 
+          <div className="contact-honeypot" aria-hidden="true">
+            <label htmlFor="enquiry-website-confirm">Leave this field empty</label>
+            <input
+              id="enquiry-website-confirm"
+              name="website"
+              autoComplete="off"
+              tabIndex={-1}
+              value={website}
+              onChange={(event) => setWebsite(event.target.value)}
+            />
+          </div>
+          <p className="form-privacy">
+            We use your details to respond to your enquiry and arrange your meeting through Cal.com.
+            Read our{' '}
+            <a href="/privacy" target="_blank" rel="noopener noreferrer">
+              privacy policy
+            </a>{' '}
+            before submitting.
+          </p>
+          <ContactChallenge key={challengeVersion} onToken={setChallengeToken} />
           <div className="cbf-submit-row">
             <BookACallLink
               as="button"

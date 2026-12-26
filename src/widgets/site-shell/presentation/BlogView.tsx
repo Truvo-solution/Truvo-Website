@@ -36,10 +36,10 @@ const SAMPLE_BLOG_POSTS: BlogPostPreview[] = [
   },
 ];
 
-export function BlogView() {
+export function BlogView({ projectsVisible = false }: { projectsVisible?: boolean }) {
   return (
     <>
-      <Header />
+      <Header projectsVisible={projectsVisible} />
       <main id="main" className={`section-dark ${styles.page}`}>
         <div className="container">
           <header className={styles.header}>

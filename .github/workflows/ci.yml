@@ -4,28 +4,75 @@ on:
   push:
     branches: [main, 'codex/**']
   pull_request:
+  merge_group:
+  workflow_call:
 
 permissions:
   contents: read
 
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
+    # Keep this check name stable: main branch protection requires `verify`.
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
+      NEXT_PUBLIC_MONITORING_DSN: ''
+      NEXT_PUBLIC_MONITORING_RELEASE: ''
+      NEXT_PUBLIC_MONITORING_ENVIRONMENT: ''
       NEXT_TELEMETRY_DISABLED: '1'
       NEXT_PUBLIC_CONTACT_ENDPOINT: ''
       NEXT_PUBLIC_SITE_URL: ''
+      NEXT_PUBLIC_BOOKING_URL: ''
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: ''
+      TURNSTILE_SECRET_KEY: ''
+      CONTACT_REDIS_REST_URL: ''
+      CONTACT_REDIS_REST_TOKEN: ''
+      CONTACT_SECURITY_SECRET: ''
+      CONTACT_CLIENT_IP_HEADER: ''
+      CONTACT_DELIVERY_URL: ''
+      CONTACT_DELIVERY_TOKEN: ''
+      CONTACT_RECIPIENT: ''
+      NEXT_PUBLIC_FIREBASE_ENVIRONMENT: ''
+      NEXT_PUBLIC_FIREBASE_DEVELOPMENT_PROJECT_ID: ''
+      NEXT_PUBLIC_FIREBASE_PRODUCTION_PROJECT_ID: ''
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: ''
+      NEXT_PUBLIC_FIREBASE_API_KEY: ''
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ''
+      NEXT_PUBLIC_FIREBASE_APP_ID: ''
+      FIREBASE_ENVIRONMENT: ''
+      FIREBASE_PROJECT_ID: ''
+      CALCOM_API_KEY: ''
+      CALCOM_EVENT_TYPE_ID: ''
+      CALCOM_USERNAME: ''
+      CALCOM_EVENT_SLUG: '15min'
+      CALCOM_TIME_ZONE: 'Asia/Colombo'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run verify
-      - uses: actions/upload-artifact@v4
+      - name: Set up Java for isolated Firestore tests
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Install browser and system dependencies
+        run: npx playwright install --with-deps chromium
+      - name: Verify architecture, lint, formatting, types, tests and production build
+        run: npm run verify
+      - name: Upload browser failure diagnostics
+        uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: browser-test-results

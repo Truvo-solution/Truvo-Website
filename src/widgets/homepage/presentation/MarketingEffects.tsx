@@ -4,7 +4,11 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { scrollToSectionHash } from '@/shared/lib/browser/navigation';
 gsap.registerPlugin(ScrollTrigger);
-export function MarketingEffects() {
+export function MarketingEffects({ projectsVisible }: { projectsVisible: boolean }) {
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => window.cancelAnimationFrame(frame);
+  }, [projectsVisible]);
   // Global cinematic scroll choreography for Hero, Capability Strip, Final CTA, and Contact
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

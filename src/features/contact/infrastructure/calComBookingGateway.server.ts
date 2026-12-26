@@ -163,6 +163,7 @@ export function createCalComBookingGateway(
       ...init,
       headers,
       cache: 'no-store',
+      redirect: 'error',
       signal: AbortSignal.timeout(CALCOM_TIMEOUT_MS),
     });
   };
@@ -444,6 +445,14 @@ export function createCalComBookingGateway(
       const startUtc = typeof data.start === 'string' ? data.start : payload.slot.startUtc;
       const endUtc = typeof data.end === 'string' ? data.end : payload.slot.endUtc;
       const meetingUrl = extractMeetingUrl(data);
+
+      if (data.status !== 'accepted') {
+        throw new BookingDomainError(
+          'UPSTREAM_ERROR',
+          'Cal.com has not confirmed this booking. Please check your email or contact the team before trying again.',
+          502,
+        );
+      }
 
       if (!uid) {
         throw new BookingDomainError(

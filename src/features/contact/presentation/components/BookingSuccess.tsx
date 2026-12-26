@@ -33,13 +33,19 @@ export function BookingSuccess({
   onReset,
 }: BookingSuccessProps) {
   const [retrying, setRetrying] = useState(false);
+  const [retryError, setRetryError] = useState('');
   const { booking, notification } = result;
 
   const handleRetry = async () => {
     if (retrying) return;
     setRetrying(true);
+    setRetryError('');
     try {
       await onRetryNotification();
+    } catch {
+      setRetryError(
+        'We could not retry the notification. Please try again or contact us with your booking reference.',
+      );
     } finally {
       setRetrying(false);
     }
@@ -54,8 +60,9 @@ export function BookingSuccess({
       <span className="cbf-eyebrow">BOOKING CONFIRMED</span>
       <h3 className="cbf-success-title">We&apos;re on the calendar.</h3>
       <p className="cbf-success-sub">
-        Your {booking.eventTitle.toLowerCase()} with {booking.hostName} is confirmed. Cal.com has
-        dispatched your meeting confirmation to <strong>{enquiry.email}</strong>.
+        Your {booking.eventTitle.toLowerCase()} with {booking.hostName} is confirmed in Cal.com.
+        Your enquiry is saved with the booking for
+        <strong>{enquiry.email}</strong>.
       </p>
 
       <div className="cbf-success-grid">
@@ -106,10 +113,17 @@ export function BookingSuccess({
         </a>
       </div>
 
+      {notification.status === 'recorded' && (
+        <p className="cbf-notif-banner cbf-notif-banner--ok" role="status">
+          Your project enquiry is saved in Cal.com for the team. Email notifications depend on the
+          event settings.
+        </p>
+      )}
+      {retryError && <p role="alert">{retryError}</p>}
       {notification.status === 'sent' && (
         <p className="cbf-notif-banner cbf-notif-banner--ok" role="status">
           <CheckCircle2 size={15} aria-hidden="true" />
-          <span>Your project enquiry was also delivered to the TRUVO team.</span>
+          <span>The notification service accepted your project enquiry for delivery.</span>
         </p>
       )}
 

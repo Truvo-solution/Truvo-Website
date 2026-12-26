@@ -6,6 +6,10 @@
   "ignorePatterns": [
     "node_modules/**",
     ".next/**",
+    ".monitoring/**",
+    ".monitoring-test/**",
+    ".playwright-mcp/**",
+    ".firebase-emulators/**",
     "dist/**",
     "playwright-report/**",
     "test-results/**",

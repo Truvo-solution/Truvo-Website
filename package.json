@@ -15,33 +15,60 @@
     "check": "npm run check:architecture && npm run lint && npm run format:check && npm run check:types",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test",
-    "verify": "npm run check && npm test && npm run build && npm run test:e2e",
-    "check:architecture": "node scripts/check-architecture.mjs"
+    "test:e2e": "node scripts/test-e2e.mjs",
+    "verify": "npm run check && npm test && npm run test:monitoring && npm run test:firestore && npm run build && npm run test:e2e && npm run build:cloudflare && npm run check:cloudflare && npm run test:cloudflare",
+    "check:architecture": "node scripts/check-architecture.mjs",
+    "build:cloudflare": "opennextjs-cloudflare build && node scripts/prepare-monitoring.mjs",
+    "preview:cloudflare": "opennextjs-cloudflare preview",
+    "deploy:cloudflare": "node scripts/deploy-cloudflare.mjs",
+    "check:cloudflare": "wrangler deploy --dry-run --outdir .open-next/dry-run",
+    "test:cloudflare": "node scripts/check-cloudflare-runtime.mjs",
+    "test:firestore": "node scripts/test-firestore.mjs",
+    "test:monitoring": "node scripts/test-monitoring.mjs"
   },
   "dependencies": {
+    "@opennextjs/cloudflare": "1.20.20",
+    "@sentry/browser": "11.23.0",
+    "@sentry/core": "11.23.0",
+    "firebase": "13.4.0",
+    "firebase-admin": "14.5.1",
     "gsap": "^3.15.1",
+    "jose": "6.3.0",
     "lucide-react": "^0.468.0",
     "motion": "^14.14.0",
     "next": "^16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "server-only": "0.0.1",
     "three": "^0.187.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
     "@playwright/test": "1.65.1",
+    "@sentry/cli": "4.6.0",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
     "@types/node": "^22.0.0",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@types/three": "^0.187.0",
+    "esbuild": "0.28.2",
     "jsdom": "29.1.1",
     "oxfmt": "0.80.0",
     "oxlint": "1.95.0",
     "typescript": "~5.6.2",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "wrangler": "4.171.0",
+    "yaml": "2.9.1"
+  },
+  "overrides": {
+    "@firebase/firestore": {
+      "@grpc/grpc-js": "1.14.7"
+    },
+    "@node-minify/terser": {
+      "terser": "5.51.4"
+    }
   },
   "engines": {
     "node": ">=24"

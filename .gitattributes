@@ -1,0 +1,3 @@
+# Keep formatter output consistent on Windows, macOS, Linux and CI.
+# Binary files are detected automatically and are not converted.
+* text=auto eol=lf
