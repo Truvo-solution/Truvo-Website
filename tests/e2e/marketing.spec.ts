@@ -241,6 +241,20 @@ test('integrated LET’S TALK booking and project enquiry flow works end-to-end 
   expect(errors).toEqual([]);
 });
 
+test('navbar START A PROJECT button opens the BOOK A CALL flow in #contact directly', async ({
+  page,
+}, info) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  if (info.project.name.startsWith('mobile')) {
+    await page.getByRole('button', { name: 'Open navigation menu' }).click();
+    await page.locator('.nav-mobile-cta').click();
+  } else {
+    await page.locator('.header-cta').click();
+  }
+  await expect(page).toHaveURL(/#contact$/);
+  await expect(page.getByText("Let's start with your email.")).toBeVisible();
+});
+
 test('FAQ section renders immediately after #contact and before footer with working accordion', async ({
   page,
 }, info) => {
