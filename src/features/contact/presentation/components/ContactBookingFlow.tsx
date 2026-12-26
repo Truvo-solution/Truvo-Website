@@ -5,6 +5,10 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, Calendar, Mail, RotateCcw } from 'lucide-react';
 import { cn } from '@/shared/lib/cn';
 import {
+  consumePendingBookingFlow,
+  OPEN_BOOKING_EVENT,
+} from '@/shared/lib/browser/navigation';
+import {
   BOOKING_DURATION_MINUTES,
   BOOKING_PLATFORM,
   BOOKING_TIME_ZONE,
@@ -147,6 +151,28 @@ export function ContactBookingFlow({ email }: ContactBookingFlowProps) {
     setSubmitError('');
     setStep('email');
   }, []);
+
+  useEffect(() => {
+    const openFromExternalTrigger = () => {
+      clearRevealTimer();
+      setIsHovered(false);
+      setIsClicked(true);
+      setIsButtonHovered(false);
+      setSubmitError('');
+      setStep((current) => (current === 'intro' || current === 'talk' ? 'email' : current));
+    };
+
+    let rafId: number | null = null;
+    if (consumePendingBookingFlow()) {
+      rafId = window.requestAnimationFrame(openFromExternalTrigger);
+    }
+
+    window.addEventListener(OPEN_BOOKING_EVENT, openFromExternalTrigger);
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener(OPEN_BOOKING_EVENT, openFromExternalTrigger);
+    };
+  }, [clearRevealTimer]);
 
   const handleEmailContinue = useCallback((validatedEmail: string) => {
     setEnquiry((current) => ({ ...current, email: validatedEmail }));

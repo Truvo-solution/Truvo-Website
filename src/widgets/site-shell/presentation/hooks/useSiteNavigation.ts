@@ -2,7 +2,7 @@
 import { AppConfig } from '@/shared/config/AppConfig';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
-import { scrollToSectionHash } from '@/shared/lib/browser/navigation';
+import { scrollToSectionHash, triggerOpenBookingFlow } from '@/shared/lib/browser/navigation';
 
 const baseNavItems = AppConfig.navigation.filter(({ href }) => href !== '#approach');
 const aboutIndex = baseNavItems.findIndex(({ href }) => href === '#about');
@@ -83,6 +83,16 @@ export function useSiteNavigation() {
     [pathname, router],
   );
 
+  const openBookingFlow = useCallback(() => {
+    closeMenu();
+    if (pathname === '/') {
+      triggerOpenBookingFlow(false);
+      return;
+    }
+    triggerOpenBookingFlow(true);
+    router.push('/#contact');
+  }, [closeMenu, pathname, router]);
+
   const handleAnchorClick = (href: string) => (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
     closeMenu();
@@ -98,6 +108,7 @@ export function useSiteNavigation() {
     activeHref,
     closeMenu,
     navigateToHash,
+    openBookingFlow,
     handleAnchorClick,
   };
 }

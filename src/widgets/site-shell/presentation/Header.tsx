@@ -13,7 +13,7 @@ export function Header() {
     scrollProgress,
     activeHref,
     closeMenu,
-    navigateToHash,
+    openBookingFlow,
     handleAnchorClick,
   } = useSiteNavigation();
 
@@ -60,7 +60,7 @@ export function Header() {
             href="#contact"
             className="nav-mobile-cta"
             onClick={closeMenu}
-            onNavigateHash={navigateToHash}
+            onNavigateHash={openBookingFlow}
           />
         </nav>
 
@@ -69,7 +69,7 @@ export function Header() {
           size="sm"
           href="#contact"
           className="header-cta"
-          onNavigateHash={navigateToHash}
+          onNavigateHash={openBookingFlow}
         />
 
         <button
