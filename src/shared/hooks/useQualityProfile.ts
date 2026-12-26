@@ -55,7 +55,8 @@ export function getQualityProfile(): QualityProfile {
   }
 
   const rawDpr = window.devicePixelRatio || 1;
-  const maxDpr = tier === 'high' ? 2 : tier === 'balanced' ? 1.5 : 1;
+  // Cap WebGL DPR at 1.5 on high-tier displays to cut fragment fill-rate & VRAM ~44% with no visible loss
+  const maxDpr = tier === 'high' ? 1.5 : tier === 'balanced' ? 1.25 : 1;
 
   return {
     tier,

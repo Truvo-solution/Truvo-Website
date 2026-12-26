@@ -40,9 +40,9 @@ export function WorkConceptCanvas({ category, hovered }: WorkConceptCanvasProps)
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
-      powerPreference: 'high-performance',
+      powerPreference: 'default',
     });
-    renderer.setPixelRatio(Math.min(profile.dpr, 1.75));
+    renderer.setPixelRatio(Math.min(profile.dpr, 1.5));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = category === 'Digital' ? 1.15 : 1.08;
@@ -74,7 +74,7 @@ export function WorkConceptCanvas({ category, hovered }: WorkConceptCanvasProps)
     rim.position.set(-5, -2, 3);
     scene.add(rim);
 
-    const brushedMap = createBrushedMetalRoughnessMap(128);
+    const brushedMap = category === 'Digital' ? null : createBrushedMetalRoughnessMap(128);
     const root = new THREE.Group();
     scene.add(root);
 
@@ -276,18 +276,23 @@ export function WorkConceptCanvas({ category, hovered }: WorkConceptCanvasProps)
       renderer.render(scene, camera);
     };
 
+    const syncLoop = () => {
+      if (visible && !document.hidden) {
+        renderer.setAnimationLoop(animate);
+      } else {
+        renderer.setAnimationLoop(null);
+      }
+    };
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         visible = Boolean(entry?.isIntersecting);
-        if (visible) {
-          renderer.setAnimationLoop(animate);
-        } else {
-          renderer.setAnimationLoop(null);
-        }
+        syncLoop();
       },
       { threshold: 0.02 },
     );
     observer.observe(container);
+    document.addEventListener('visibilitychange', syncLoop);
 
     // Initial static frame so card is never blank on paint
     renderer.render(scene, camera);
@@ -295,11 +300,12 @@ export function WorkConceptCanvas({ category, hovered }: WorkConceptCanvasProps)
     return () => {
       renderer.setAnimationLoop(null);
       observer.disconnect();
+      document.removeEventListener('visibilitychange', syncLoop);
       resizeObserver.disconnect();
       container.removeEventListener('pointermove', onPointerMove);
       container.removeEventListener('pointerleave', onPointerLeave);
       envMap.dispose();
-      brushedMap.dispose();
+      brushedMap?.dispose();
       disposeObject3D(scene);
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
