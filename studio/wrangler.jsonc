@@ -1,0 +1,21 @@
+{
+  // Cloudflare Worker settings for the TRUVO Sanity Studio (studio.truvosolution.com).
+  "$schema": "./node_modules/wrangler/config-schema.json",
+
+  // Must match the Worker name in the Cloudflare dashboard.
+  "name": "truvo-studio",
+  "compatibility_date": "2026-12-01",
+
+  // The Studio is a static app built by `sanity build` into ./dist.
+  // "single-page-application" sends every unknown path (for example /structure/post)
+  // to index.html, so links inside the Studio keep working after a page refresh.
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+  },
+
+  // Needed by `npx wrangler preview` for preview builds.
+  "previews": {},
+
+  "observability": { "enabled": true },
+}
