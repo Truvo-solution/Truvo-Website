@@ -11,7 +11,7 @@ import {
   createBrushedMetalRoughnessMap,
   createStudioEnvironment,
   disposeObject3D,
-} from '@/shared/lib/three/nexusGeometry';
+} from '@/shared/lib/three/truvoGeometry';
 import { useQualityProfile } from '@/shared/hooks/useQualityProfile';
 import { APPROACH_STAGES } from '@/features/approach/presentation/stages';
 
@@ -428,7 +428,7 @@ export default function ApproachGrowthExperience3D({
 
     const brushedMap = createBrushedMetalRoughnessMap(256);
 
-    // Architectural Materials (unchanged Nexus Lab material language)
+    // Architectural Materials (unchanged Truvo material language)
     const deckMat = new THREE.MeshPhysicalMaterial({
       color: 0x09090d,
       metalness: 0.86,
@@ -1251,7 +1251,7 @@ export default function ApproachGrowthExperience3D({
     <div
       ref={stageRef}
       className={`approach-growth-module approach-growth-module--expanded ${sceneReady ? 'approach-growth-module--ready' : ''}`}
-      aria-label="Scroll-driven 3D Organic Growth Trajectory visualising Nexus Lab's four process stages: Discover, Define, Create, and Improve"
+      aria-label="Scroll-driven 3D Organic Growth Trajectory visualising Truvo's four process stages: Discover, Define, Create, and Improve"
     >
       {profile.webglSupported ? (
         <div ref={canvasHostRef} className="approach-growth-module__canvas" aria-hidden="true" />

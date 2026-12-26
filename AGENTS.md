@@ -2,9 +2,9 @@
 
 ## Scope and context
 
-The working repository is `https://github.com/Truvo-solution/Truvo-Website`; target pull requests at its `main` branch. Do not use the original Nexus Lab source repository as the PR destination.
+The working repository is `https://github.com/Truvo-solution/Truvo-Website`; target pull requests at its `main` branch.
 
-These instructions apply to this repository. Nexus Lab is a Next.js App Router marketing site using React 19, strict TypeScript and feature-first modules. Read `README.md`, `docs/ARCHITECTURE.md` and `CONTRIBUTING.md` before changing architecture or development workflows.
+These instructions apply to this repository. Truvo is a Next.js App Router marketing site using React 19, strict TypeScript and feature-first modules. Read `README.md`, `docs/ARCHITECTURE.md` and `CONTRIBUTING.md` before changing architecture or development workflows.
 
 Prefer maintainable, secure changes with clear ownership and meaningful tests. Identify requirements, edge cases, dependencies and risks before implementing a change. Preserve the existing branding and user-facing behavior unless the task asks to change them.
 

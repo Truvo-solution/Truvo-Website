@@ -12,6 +12,6 @@ Applied principles:
 4. **Responsive, mobile-first layouts** — layouts adapt at tablet and mobile breakpoints, including the navigation, card grids, process flow and form.
 5. **Accessibility** — semantic landmarks, skip link, meaningful headings, keyboard-operable buttons, labelled form controls, visible focus treatment, ARIA state for the mobile menu and work filters, and reduced-motion support.
 6. **Honest UI states** — the contact form distinguishes preview mode, successful endpoint delivery and errors. It does not claim to send enquiries if no endpoint is configured.
-7. **Avoiding generic AI styling** — the site uses Nexus Lab's palette, bespoke CSS artwork, restrained borders, content-led layouts and realistic agency copy rather than generic gradients, fake client logos or fabricated performance metrics.
+7. **Avoiding generic AI styling** — the site uses Truvo's palette, bespoke CSS artwork, restrained borders, content-led layouts and realistic agency copy rather than generic gradients, fake client logos or fabricated performance metrics.
 
 The `awesome-frontend-skills` repository is a curated directory of skills, not a single framework or executable package. The implementation uses the specific general frontend skill listed above as its engineering guide.

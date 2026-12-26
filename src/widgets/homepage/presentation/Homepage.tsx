@@ -23,7 +23,7 @@ export function Homepage() {
         <HeroSection />
 
         {/* SECTION 02 — CAPABILITY PARALLAX RIBBON */}
-        <section className="capability-strip" aria-label="Nexus Lab capabilities">
+        <section className="capability-strip" aria-label="Truvo capabilities">
           <div className="container capability-strip__inner">
             <p>
               ONE PARTNER.
@@ -54,7 +54,7 @@ export function Homepage() {
         {/* SECTION 06 — CLIENT REVIEWS / THE EXPERIENCE */}
         <ReviewsSection />
 
-        {/* SECTION 07 — ABOUT / WHY NEXUS LAB (Sticky Storytelling + Orange Phrase Highlights) */}
+        {/* SECTION 07 — ABOUT / WHY TRUVO (Sticky Storytelling + Orange Phrase Highlights) */}
         <AboutSection />
 
         {/* SECTION 07 — FINAL CTA */}

@@ -7,7 +7,7 @@ import {
   createEnergyFilamentMaterial,
   createStudioEnvironment,
   disposeObject3D,
-} from '@/shared/lib/three/nexusGeometry';
+} from '@/shared/lib/three/truvoGeometry';
 import { useQualityProfile } from '@/shared/hooks/useQualityProfile';
 
 interface MethodFlowSceneProps {

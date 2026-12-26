@@ -11,15 +11,15 @@ import {
   BRAND_COLORS,
   createBrushedMetalRoughnessMap,
   createEnergyFilamentMaterial,
-  createNexusExtrudeGeometry,
+  createTruvoExtrudeGeometry,
   createStudioEnvironment,
   createStudioFloorMaterial,
   disposeObject3D,
-} from '@/shared/lib/three/nexusGeometry';
+} from '@/shared/lib/three/truvoGeometry';
 import { useQualityProfile } from '@/shared/hooks/useQualityProfile';
 
 import { type CapabilityId, type DisciplineId } from '@/features/hero/domain/capabilities';
-interface HeroNexusSceneProps {
+interface HeroTruvoSceneProps {
   activeDiscipline: DisciplineId;
   onSelectDiscipline: (id: DisciplineId) => void;
 }
@@ -34,7 +34,7 @@ interface CapabilityNodeSpec {
   floatPhase: number;
 }
 
-// Balanced pentagonal 3D spatial ecosystem surrounding the central Nexus infinity core.
+// Balanced pentagonal 3D spatial ecosystem surrounding the central Truvo infinity core.
 // Coordinates are tuned with depth staggering so all five objects and 3D labels
 // stay well-separated, non-overlapping, and legible from the hero camera perspective.
 const CAPABILITY_SPECS: CapabilityNodeSpec[] = [
@@ -122,7 +122,7 @@ interface BuiltCapabilityRig {
 /**
  * Draws crisp, high-DPI camera-facing 3D typography textures directly onto an offscreen canvas.
  * Pure typographic treatment (no UI card containers or borders) using Manrope 800,
- * off-white #E3E3E3 primary lettering and selective Nexus Orange #FA3002 emphasis.
+ * off-white #E3E3E3 primary lettering and selective Truvo Orange #FA3002 emphasis.
  */
 function drawCapabilityLabelCanvas(
   canvas: HTMLCanvasElement,
@@ -166,7 +166,7 @@ function drawCapabilityLabelCanvas(
     cursorX += cw + tracking;
   }
 
-  // Selective Nexus Orange precision architectural micro-bar beneath the typography
+  // Selective Truvo Orange precision architectural micro-bar beneath the typography
   ctx.shadowBlur = highlighted ? 16 : 6;
   ctx.shadowColor = highlighted ? 'rgba(250, 48, 2, 0.85)' : 'rgba(250, 48, 2, 0.45)';
   const ruleW = highlighted ? Math.min(totalWidth * 0.72, 260) : 34;
@@ -486,7 +486,7 @@ function buildCapabilitySculpture(
   return rig;
 }
 
-export function HeroNexusScene({ activeDiscipline, onSelectDiscipline }: HeroNexusSceneProps) {
+export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTruvoSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const profile = useQualityProfile();
   const [sceneReady, setSceneReady] = useState(false);
@@ -725,11 +725,11 @@ export function HeroNexusScene({ activeDiscipline, onSelectDiscipline }: HeroNex
       floorMesh.position.set(0, -3.1, 0);
       engineRoot.add(floorMesh);
 
-      // Central Nexus Core Monolith (refined proportions so the 5 orbiting capabilities breathe)
+      // Central Truvo Core Monolith (refined proportions so the 5 orbiting capabilities breathe)
       const coreGroup = new THREE.Group();
       engineRoot.add(coreGroup);
 
-      const shellGeo = createNexusExtrudeGeometry({
+      const shellGeo = createTruvoExtrudeGeometry({
         scale: 0.007,
         depth: 0.11,
         bevelThickness: 0.036,
@@ -745,7 +745,7 @@ export function HeroNexusScene({ activeDiscipline, onSelectDiscipline }: HeroNex
       backShell.position.z = -0.095;
       coreGroup.add(backShell);
 
-      const innerCoreGeo = createNexusExtrudeGeometry({
+      const innerCoreGeo = createTruvoExtrudeGeometry({
         scale: 0.0067,
         depth: 0.085,
         bevelThickness: 0.015,
@@ -857,7 +857,7 @@ export function HeroNexusScene({ activeDiscipline, onSelectDiscipline }: HeroNex
           if (child.userData?.capabilityId) hitTargets.push(child);
         });
 
-        // Curved radial energy conduit linking central Nexus core to this capability
+        // Curved radial energy conduit linking central Truvo core to this capability
         const start = spec.basePos.clone().normalize().multiplyScalar(0.86);
         const mid = spec.basePos.clone().multiplyScalar(0.54);
         mid.z += idx % 2 === 0 ? 0.36 : -0.36;
@@ -1195,7 +1195,7 @@ export function HeroNexusScene({ activeDiscipline, onSelectDiscipline }: HeroNex
           delta,
         );
 
-        // Restrained central Nexus core rotation & energy pulse
+        // Restrained central Truvo core rotation & energy pulse
         if (!profile.reducedMotion) {
           coreGroup.rotation.y = Math.sin(elapsed * 0.45) * 0.16;
           coreGroup.rotation.x = Math.cos(elapsed * 0.35) * 0.05;
@@ -1292,7 +1292,7 @@ export function HeroNexusScene({ activeDiscipline, onSelectDiscipline }: HeroNex
             }
           }
 
-          // Emissive illumination in Nexus Orange on hover / selection
+          // Emissive illumination in Truvo Orange on hover / selection
           cap.rig.emissiveMat.emissiveIntensity = THREE.MathUtils.damp(
             cap.rig.emissiveMat.emissiveIntensity,
             1.95 + boost * 2.1,
@@ -1309,7 +1309,7 @@ export function HeroNexusScene({ activeDiscipline, onSelectDiscipline }: HeroNex
             delta,
           );
 
-          // Swap 3D sprite label texture cleanly between off-white (#E3E3E3) & Nexus Orange (#FA3002)
+          // Swap 3D sprite label texture cleanly between off-white (#E3E3E3) & Truvo Orange (#FA3002)
           if (cap.isHighlightedTexture !== isHighlighted) {
             cap.isHighlightedTexture = isHighlighted;
             cap.labelMat.map = isHighlighted ? cap.activeTex : cap.idleTex;
@@ -1481,10 +1481,10 @@ export function HeroNexusScene({ activeDiscipline, onSelectDiscipline }: HeroNex
       <div
         className="hero-3d-fallback"
         role="img"
-        aria-label="Nexus Lab connected ecosystem: System, Strategy, Creative, Performance, and Digital"
+        aria-label="Truvo connected ecosystem: System, Strategy, Creative, Performance, and Digital"
       >
         <div className="hero-visual__core">
-          <img src="/assets/nexus-lab-icon-offwhite.svg" alt="" />
+          <img src="/assets/truvo-icon-offwhite.svg" alt="" />
           <span>
             SYSTEM · STRATEGY · CREATIVE
             <br />
@@ -1502,7 +1502,7 @@ export function HeroNexusScene({ activeDiscipline, onSelectDiscipline }: HeroNex
       data-active-capability={activeDiscipline}
       data-hovered-capability={hoveredCapability ?? ''}
       role="img"
-      aria-label="Interactive 3D Nexus Lab capability ecosystem featuring System, Strategy, Creative, Performance, and Digital orbiting the central Nexus core"
+      aria-label="Interactive 3D Truvo capability ecosystem featuring System, Strategy, Creative, Performance, and Digital orbiting the central Truvo core"
     />
   );
 }

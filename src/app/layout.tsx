@@ -9,9 +9,9 @@ export const metadata: Metadata = {
     : {}),
   title: AppConfig.title,
   description:
-    'Nexus Lab is a modern marketing agency connecting brand strategy, creative, performance marketing and digital experiences to move ambitious brands forward.',
+    'Truvo is a modern marketing agency connecting brand strategy, creative, performance marketing and digital experiences to move ambitious brands forward.',
   openGraph: {
-    title: 'Nexus Lab — Strategy. Creativity. Growth.',
+    title: 'Truvo — Strategy. Creativity. Growth.',
     description: 'A connected marketing partner for ambitious brands.',
     type: 'website',
   },

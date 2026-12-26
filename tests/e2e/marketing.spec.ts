@@ -60,7 +60,7 @@ test('homepage hydrates, navigation works, and layout fits the viewport', async 
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Make your next');
-  await expect(page).toHaveTitle(/Nexus Lab/);
+  await expect(page).toHaveTitle(/Truvo/);
   expect(
     await page.locator('body').evaluate((element) => getComputedStyle(element).fontFamily),
   ).toContain('sans-serif');

@@ -34,7 +34,7 @@ export function useAboutAnimation() {
         );
       }
 
-      // Progressive Nexus Orange highlights across key phrases in the sticky left statement
+      // Progressive Truvo Orange highlights across key phrases in the sticky left statement
       const highlights = gsap.utils.toArray<HTMLElement>('.about-highlight', section);
       highlights.forEach((el, idx) => {
         gsap.fromTo(

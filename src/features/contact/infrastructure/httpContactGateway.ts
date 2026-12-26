@@ -7,7 +7,7 @@ export function createHttpContactGateway(endpoint?: string): ContactGateway {
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...fields, source: 'Nexus Lab website' }),
+        body: JSON.stringify({ ...fields, source: 'Truvo website' }),
         signal: AbortSignal.timeout(CONTACT_TIMEOUT_MS),
       });
       if (!response.ok) throw new Error('Enquiry delivery failed.');

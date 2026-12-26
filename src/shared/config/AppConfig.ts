@@ -1,10 +1,10 @@
 import { env } from '@/shared/config/env';
 
 export const AppConfig = {
-  name: 'Nexus Lab',
+  name: 'Truvo',
   copyrightYear: new Date().getFullYear(),
-  title: 'Nexus Lab — Strategy. Creativity. Growth.',
-  email: 'hello@nexuslab.agency',
+  title: 'Truvo — Strategy. Creativity. Growth.',
+  email: 'truvosolution@gmail.com',
   siteUrl: env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, ''),
   bookingUrl: env.NEXT_PUBLIC_BOOKING_URL,
   navigation: [
