@@ -22,5 +22,9 @@
   // Keep the *.workers.dev address on for now. Set to false after truvosolution.com is connected.
   "workers_dev": true,
 
+  // Settings for PR preview builds (`npx wrangler preview`). Service bindings are not
+  // supported in previews, so WORKER_SELF_REFERENCE is left out there on purpose.
+  "previews": {},
+
   "observability": { "enabled": true },
 }
