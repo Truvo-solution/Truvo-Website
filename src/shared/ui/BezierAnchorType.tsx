@@ -1272,7 +1272,7 @@ function __OriginkitBase_BezierAnchorType(rawProps: BezierAnchorTypeProps) {
       stage.H = root.offsetHeight;
       zoom = readZoom();
       const budget = Math.sqrt(MAX_BUFFER_PX / Math.max(1, stage.W * stage.H));
-      const screen = Math.min(window.devicePixelRatio || 1, 2);
+      const screen = Math.min(window.devicePixelRatio || 1, 1.5);
       stage.dpr = Math.max(0.5, Math.min(screen * zoom, budget));
       stage.ink = Math.max(stage.dpr, screen);
       canvas.style.width = `${stage.W * zoom}px`;
@@ -1281,9 +1281,10 @@ function __OriginkitBase_BezierAnchorType(rawProps: BezierAnchorTypeProps) {
       canvas.width = Math.max(1, Math.round(stage.W * stage.dpr));
       canvas.height = Math.max(1, Math.round(stage.H * stage.dpr));
     };
-    const ro = new ResizeObserver(resize);
+    const ro = new ResizeObserver(() => {
+      if (visible) resize();
+    });
     ro.observe(root);
-    resize();
 
     let pointerInside = false;
     const onPointerMove = (e: PointerEvent) => {
@@ -1371,19 +1372,22 @@ function __OriginkitBase_BezierAnchorType(rawProps: BezierAnchorTypeProps) {
 
     let raf = 0;
     let last = -1;
-    let zoomTick = 0;
-    let visible = true;
+    let visible = false;
+    let initialized = false;
     const frame = (now: number) => {
-      if (!visible) {
+      if (!visible || document.hidden) {
         raf = 0;
         return;
+      }
+      if (!initialized) {
+        initialized = true;
+        resize();
       }
       raf = requestAnimationFrame(frame);
       const dt = last < 0 ? 0 : Math.min((now - last) / 1000, 1 / 20);
       stage.pointer.over +=
         ((pointerInside ? 1 : 0) - stage.pointer.over) * (1 - Math.exp(-8 * dt));
       last = now;
-      if (++zoomTick % 30 === 0 && Math.abs(readZoom() - zoom) > zoom * 0.01) resize();
       sync();
       const p = propsRef.current;
       const r = stepTrigger(state, {
@@ -1410,21 +1414,36 @@ function __OriginkitBase_BezierAnchorType(rawProps: BezierAnchorTypeProps) {
       ctx.clearRect(0, 0, stage.W, stage.H);
       if (mask && fx) drawEffect(stage, mask, fx, t, state.phase);
     };
+    const syncVisibility = () => {
+      if (visible && !document.hidden && !raf) {
+        last = -1;
+        raf = requestAnimationFrame(frame);
+      } else if ((!visible || document.hidden) && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
     const io =
       typeof IntersectionObserver !== 'undefined'
-        ? new IntersectionObserver(([e]) => {
-            visible = e.isIntersecting;
-            if (visible && !raf) {
-              last = -1;
-              raf = requestAnimationFrame(frame);
-            }
-          })
+        ? new IntersectionObserver(
+            ([e]) => {
+              visible = Boolean(e?.isIntersecting);
+              syncVisibility();
+            },
+            { rootMargin: '300px 0px' },
+          )
         : null;
-    io?.observe(root);
-    raf = requestAnimationFrame(frame);
+    if (io) {
+      io.observe(root);
+    } else {
+      visible = true;
+      syncVisibility();
+    }
+    document.addEventListener('visibilitychange', syncVisibility);
     return () => {
       cancelAnimationFrame(raf);
       io?.disconnect();
+      document.removeEventListener('visibilitychange', syncVisibility);
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerenter', onPointerMove);
       canvas.removeEventListener('pointerleave', onPointerLeave);
