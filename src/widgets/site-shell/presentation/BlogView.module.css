@@ -19,7 +19,7 @@
 
 .heading em {
   font-style: normal;
-  color: var(--nexus-orange);
+  color: var(--truvo-orange);
 }
 
 .description {
@@ -51,7 +51,7 @@
 }
 
 .card:hover {
-  border-color: var(--nexus-orange);
+  border-color: var(--truvo-orange);
   transform: translateY(-2px);
 }
 
@@ -67,7 +67,7 @@
 }
 
 .cardCategory {
-  color: var(--nexus-orange);
+  color: var(--truvo-orange);
 }
 
 .cardDate {
@@ -105,7 +105,7 @@
 }
 
 .cardNumber {
-  color: var(--nexus-orange);
+  color: var(--truvo-orange);
   font-weight: 700;
 }
 
@@ -130,7 +130,7 @@
 }
 
 .card:hover .cardReadMore {
-  color: var(--nexus-orange);
+  color: var(--truvo-orange);
 }
 
 .emptyState {

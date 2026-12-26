@@ -5,14 +5,14 @@ export function HeroVisual() {
     <div
       className="hero-visual"
       role="img"
-      aria-label="Illustration of four connected marketing disciplines around the Nexus Lab mark"
+      aria-label="Illustration of four connected marketing disciplines around the Truvo mark"
     >
       <div className="hero-visual__grid" />
       <div className="hero-orbit hero-orbit--outer" />
       <div className="hero-orbit hero-orbit--middle" />
       <div className="hero-orbit hero-orbit--inner" />
       <div className="hero-visual__core">
-        <img src="/assets/nexus-lab-icon-offwhite.svg" alt="" />
+        <img src="/assets/truvo-icon-offwhite.svg" alt="" />
         <span>
           ONE CONNECTED
           <br />

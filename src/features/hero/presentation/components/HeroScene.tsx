@@ -4,10 +4,10 @@ import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import type { DisciplineId } from '@/features/hero/domain/capabilities';
 
-const HeroNexusScene = dynamic(
+const HeroTruvoScene = dynamic(
   () =>
-    import('@/features/hero/presentation/scenes/HeroNexusScene').then(
-      (module) => module.HeroNexusScene,
+    import('@/features/hero/presentation/scenes/HeroTruvoScene').then(
+      (module) => module.HeroTruvoScene,
     ),
   {
     ssr: false,
@@ -18,6 +18,6 @@ const HeroNexusScene = dynamic(
 export function HeroScene() {
   const [activeDiscipline, setActiveDiscipline] = useState<DisciplineId>('overview');
   return (
-    <HeroNexusScene activeDiscipline={activeDiscipline} onSelectDiscipline={setActiveDiscipline} />
+    <HeroTruvoScene activeDiscipline={activeDiscipline} onSelectDiscipline={setActiveDiscipline} />
   );
 }

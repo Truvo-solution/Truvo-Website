@@ -42,7 +42,7 @@ describe('contact delivery adapter', () => {
     expect(timeout).toHaveBeenCalledWith(CONTACT_TIMEOUT_MS);
     const options = request.mock.calls[0][1];
     expect(options.method).toBe('POST');
-    expect(JSON.parse(options.body)).toEqual({ ...fields, source: 'Nexus Lab website' });
+    expect(JSON.parse(options.body)).toEqual({ ...fields, source: 'Truvo website' });
     expect(options.signal).toBeInstanceOf(AbortSignal);
   });
   it('rejects provider failures', async () => {

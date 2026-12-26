@@ -13,7 +13,7 @@ import {
   createStudioEnvironment,
   createStudioFloorMaterial,
   disposeObject3D,
-} from '@/shared/lib/three/nexusGeometry';
+} from '@/shared/lib/three/truvoGeometry';
 import { useQualityProfile } from '@/shared/hooks/useQualityProfile';
 
 interface ApproachGrowthGraph3DProps {

@@ -150,33 +150,33 @@ export function BookACallLink({
     : !loading && phase === 'end';
 
   const rootClassName = cn(
-    'nexus-cta',
-    tone === 'black' ? 'nexus-cta--black' : 'nexus-cta--orange',
-    size === 'sm' && 'nexus-cta--sm',
-    isEngaged && 'nexus-cta--engaged',
+    'truvo-cta',
+    tone === 'black' ? 'truvo-cta--black' : 'truvo-cta--orange',
+    size === 'sm' && 'truvo-cta--sm',
+    isEngaged && 'truvo-cta--engaged',
     className,
   );
 
   const innerContent = (
     <>
       {/* Subtle glossy hover sheen */}
-      <span className="nexus-cta__sheen" aria-hidden="true" />
+      <span className="truvo-cta__sheen" aria-hidden="true" />
 
       {/* Invisible grid sizer reserves max(idle, engaged) width so button never jitters or clips */}
-      <span className="nexus-cta__sizer-grid" aria-hidden="true">
-        <span className="nexus-cta__sizer">
+      <span className="truvo-cta__sizer-grid" aria-hidden="true">
+        <span className="truvo-cta__sizer">
           <span>{idleText}</span>
           <ArrowUpRight size={size === 'sm' ? 14 : 16} />
         </span>
-        <span className="nexus-cta__sizer nexus-cta__sizer--engaged">
-          <span className="nexus-cta__sizer-avatars" />
+        <span className="truvo-cta__sizer truvo-cta__sizer--engaged">
+          <span className="truvo-cta__sizer-avatars" />
           <span>{activeText}</span>
         </span>
       </span>
 
       {/* Phase: Loading (for form submit buttons unless engageOnLoading animates avatars) */}
       {loading && !engageOnLoading ? (
-        <span className="nexus-cta__layer nexus-cta__layer--idle">
+        <span className="truvo-cta__layer truvo-cta__layer--idle">
           <span>{loadingLabel}</span>
           <LoaderCircle className="spin" size={size === 'sm' ? 14 : 16} aria-hidden="true" />
         </span>
@@ -185,7 +185,7 @@ export function BookACallLink({
           {!isEngaged ? (
             <motion.span
               key="idle"
-              className="nexus-cta__layer nexus-cta__layer--idle"
+              className="truvo-cta__layer truvo-cta__layer--idle"
               initial={prefersReducedMotion ? { opacity: 0 } : { y: 14, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={
@@ -201,7 +201,7 @@ export function BookACallLink({
           ) : (
             <motion.span
               key="engaged"
-              className="nexus-cta__layer nexus-cta__layer--engaged"
+              className="truvo-cta__layer truvo-cta__layer--engaged"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={
@@ -211,10 +211,10 @@ export function BookACallLink({
               }
               transition={{ duration: prefersReducedMotion ? 0.08 : 0.14 }}
             >
-              {/* Merging Avatars: Nexus Lab Infinity Logo + YOU */}
-              <span className="nexus-cta__avatars" aria-hidden="true">
+              {/* Merging Avatars: Truvo Infinity Logo + YOU */}
+              <span className="truvo-cta__avatars" aria-hidden="true">
                 <motion.span
-                  className="nexus-cta__avatar nexus-cta__avatar--brand"
+                  className="truvo-cta__avatar truvo-cta__avatar--brand"
                   initial={
                     prefersReducedMotion
                       ? { scale: 1, x: 0, opacity: 1 }
@@ -225,11 +225,11 @@ export function BookACallLink({
                     prefersReducedMotion ? { duration: 0.08 } : { ...AVATAR_SPRING, delay: 0.04 }
                   }
                 >
-                  <img src="/assets/nexus-lab-icon-offwhite.svg" alt="" />
+                  <img src="/assets/truvo-icon-offwhite.svg" alt="" />
                 </motion.span>
 
                 <motion.span
-                  className="nexus-cta__avatar nexus-cta__avatar--you"
+                  className="truvo-cta__avatar truvo-cta__avatar--you"
                   initial={
                     prefersReducedMotion
                       ? { scale: 1, marginLeft: -8, opacity: 1 }
@@ -248,7 +248,7 @@ export function BookACallLink({
 
               {/* LET'S TALK! or active confirming label reveal */}
               <motion.span
-                className="nexus-cta__hover-label"
+                className="truvo-cta__hover-label"
                 initial={prefersReducedMotion ? { opacity: 1, x: 0 } : { opacity: 0, x: 10 }}
                 animate={{
                   opacity: isMerged || loading ? 1 : 0.45,

@@ -50,7 +50,7 @@ export function WorkCard({ item }: WorkCardProps) {
         <div className="work-card__art-shape work-card__art-shape--two" aria-hidden="true" />
         <div className="work-card__art-shape work-card__art-shape--three" aria-hidden="true" />
         {shouldLoadCanvas && <WorkConceptCanvas category={item.category} hovered={hovered} />}
-        <div className="work-card__art-label">N / LAB · 3D</div>
+        <div className="work-card__art-label">TRUVO · 3D</div>
         <div className="work-card__art-stamp" aria-hidden="true">
           <Icon size={24} strokeWidth={1.4} />
         </div>

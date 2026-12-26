@@ -1,4 +1,4 @@
-# Nexus Lab
+# Truvo
 
 Working repository: [Truvo-solution/Truvo-Website](https://github.com/Truvo-solution/Truvo-Website). Pull requests target this repository's `main` branch.
 
@@ -39,7 +39,7 @@ Public variables are included in browser code. Never place credentials in them. 
 
 ## Contact delivery
 
-Without an endpoint, the form explicitly reports preview mode and sends no data. With an endpoint, it submits `name`, `email`, `company`, `service`, `message` and `source` as JSON. The source is `Nexus Lab website`.
+Without an endpoint, the form explicitly reports preview mode and sends no data. With an endpoint, it submits `name`, `email`, `company`, `service`, `message` and `source` as JSON. The source is `Truvo website`.
 
 The client trims and validates required text, validates email/service values, limits field lengths, prevents duplicate requests, and times out after 15 seconds. A successful HTTP response clears fields; failures preserve input for retry. The provider must allow the deployed origin through CORS and return a successful HTTP status only when it has accepted the enquiry.
 
