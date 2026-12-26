@@ -16,3 +16,8 @@ playwright-report/
 test-results/
 .env.*
 !.env.example
+
+# Cloudflare / OpenNext build output and local secrets
+.open-next/
+.wrangler/
+.dev.vars*
