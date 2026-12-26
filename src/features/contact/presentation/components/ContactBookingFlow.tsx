@@ -4,10 +4,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'rea
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, Calendar, Mail, RotateCcw } from 'lucide-react';
 import { cn } from '@/shared/lib/cn';
-import {
-  consumePendingBookingFlow,
-  OPEN_BOOKING_EVENT,
-} from '@/shared/lib/browser/navigation';
+import { consumePendingBookingFlow, OPEN_BOOKING_EVENT } from '@/shared/lib/browser/navigation';
 import {
   BOOKING_DURATION_MINUTES,
   BOOKING_PLATFORM,
