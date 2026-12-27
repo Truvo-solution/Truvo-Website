@@ -1,11 +1,8 @@
-import { servicePages } from '@/features/services';
+import { getServicePages, sanityServiceSource } from '@/features/services';
 import { FooterContent } from '@/widgets/site-shell/presentation/FooterContent';
 
-const serviceLinks = servicePages.map(({ path, service }) => ({
-  label: service.title,
-  href: path,
-}));
-
-export function Footer({ year }: { year: number }) {
+export async function Footer({ year }: { year: number }) {
+  const pages = await getServicePages(sanityServiceSource);
+  const serviceLinks = pages.map(({ path, service }) => ({ label: service.title, href: path }));
   return <FooterContent year={year} serviceLinks={serviceLinks} />;
 }

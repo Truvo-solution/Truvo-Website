@@ -403,7 +403,3 @@ export const servicePages: readonly ServicePage[] = services.map((service) => ({
   service,
   path: `/services/${service.slug}`,
 }));
-
-export function getServicePage(slug: string): ServicePage | undefined {
-  return servicePages.find((page) => page.service.slug === slug);
-}

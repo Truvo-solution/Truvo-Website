@@ -1,16 +1,22 @@
 import { Header } from '@/widgets/site-shell';
 
-import { ServicesSection } from '@/features/services';
+import { ServicesSection, type Service } from '@/features/services';
 import { ApproachSection } from '@/features/approach';
 import { AboutSection } from '@/features/about';
 import { ContactSection } from '@/features/contact';
-import { FAQSection } from '@/features/faq';
+import { FAQSection, type FaqItem } from '@/features/faq';
 import { AppConfig } from '@/shared/config/AppConfig';
 import { Footer } from '@/widgets/site-shell';
 
 import { HeroSection } from '@/features/hero';
 import { MarketingEffects } from '@/widgets/homepage/presentation/MarketingEffects';
-export function Homepage() {
+
+interface HomepageProps {
+  services: readonly Service[];
+  faqs: readonly FaqItem[];
+}
+
+export function Homepage({ services, faqs }: HomepageProps) {
   return (
     <>
       <Header />
@@ -20,7 +26,7 @@ export function Homepage() {
         <HeroSection />
 
         {/* SECTION 03 — SERVICES (Sticky Left Heading + 3D Layered Depth Stack) */}
-        <ServicesSection />
+        <ServicesSection services={services} />
 
         {/* SECTION 05 — OUR APPROACH (Scroll-Driven 3D: Scattered Parts Become One System) */}
         <ApproachSection />
@@ -31,7 +37,7 @@ export function Homepage() {
         <ContactSection />
 
         {/* SECTION 09 — FREQUENTLY ASKED QUESTIONS */}
-        <FAQSection />
+        <FAQSection items={faqs} />
       </main>
       <Footer year={AppConfig.copyrightYear} />
     </>

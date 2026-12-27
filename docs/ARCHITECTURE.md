@@ -61,7 +61,9 @@ The reviews feature is kept but not currently composed into the homepage; it ret
 
 Approach process copy lives in the domain, while animation timing and stage placement live in presentation. Shared WebGL capability detection uses a conservative server snapshot and enables rendering only after browser support is confirmed. `src/shared/lib/three/renderBudget.ts` compiles shaders before the first frame and lowers a scene's resolution, then its frame rate, when a device cannot keep up; the hero finally stops on a still image.
 
-Search metadata is built by `src/shared/lib/seo`: `createPageMetadata` gives every route its own canonical address and sharing details, and `structuredData.ts` describes the business, services and articles. Location and company facts come from `AppConfig`; nothing is emitted without a configured site URL. The service pages at `/services/[slug]` get their content from `features/services/domain/servicePages.ts` and are listed in the sitemap.
+Search metadata is built by `src/shared/lib/seo`: `createPageMetadata` gives every route its own canonical address and sharing details, and `structuredData.ts` describes the business, services and articles. Location and company facts come from `AppConfig`; nothing is emitted without a configured site URL. The service pages at `/services/[slug]` are listed in the sitemap.
+
+Service and FAQ text can be edited in Sanity Studio. The five service pages and their addresses are fixed in `features/services/domain`; a published `service` document replaces the built-in text field by field. Published `faq` documents replace the whole built-in list. When Sanity is not configured, unreachable or empty, visitors see the built-in text.
 
 Fonts are declared in `src/app/fonts.ts` (blog-only fonts in `src/app/blog/layout.tsx`) with `next/font/google`: they are downloaded during the build (which therefore needs network access) and served from the site's own domain. Blog entrances run in CSS, and the hero scene starts loading after the page's `load` event, so text never waits for JavaScript or 3D.
 

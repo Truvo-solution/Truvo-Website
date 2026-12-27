@@ -1,12 +1,15 @@
 import Link from 'next/link';
 import { ArrowUpRight, Check } from 'lucide-react';
 import { BookACallLink } from '@/shared/ui/BookACallLink';
-import { servicePages, type ServicePage } from '@/features/services/domain/servicePages';
+import type { ServicePage } from '@/features/services/domain/servicePages';
 import styles from './ServicePageView.module.css';
 
-export function ServicePageView({ page }: { page: ServicePage }) {
-  const otherPages = servicePages.filter(({ path }) => path !== page.path);
+interface ServicePageViewProps {
+  page: ServicePage;
+  otherPages: readonly ServicePage[];
+}
 
+export function ServicePageView({ page, otherPages }: ServicePageViewProps) {
   return (
     <article className={`section-dark ${styles.page}`}>
       <div className="container">

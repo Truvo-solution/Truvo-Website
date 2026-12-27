@@ -1,6 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getServicePage, servicePages, ServicePageView } from '@/features/services';
+import {
+  getServicePages,
+  sanityServiceSource,
+  servicePages,
+  ServicePageView,
+} from '@/features/services';
 import { AppConfig } from '@/shared/config/AppConfig';
 import { JsonLd } from '@/shared/lib/seo/JsonLd';
 import { createPageMetadata } from '@/shared/lib/seo/metadata';
@@ -8,6 +13,9 @@ import { createBreadcrumbData, createServiceData } from '@/shared/lib/seo/struct
 import { Footer, Header } from '@/widgets/site-shell';
 
 export const dynamicParams = false;
+
+// Text edited in Sanity appears without a redeploy.
+export const revalidate = 60;
 
 interface ServiceRouteProps {
   params: Promise<{ slug: string }>;
@@ -18,7 +26,9 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: ServiceRouteProps): Promise<Metadata> {
-  const page = getServicePage((await params).slug);
+  const { slug } = await params;
+  const pages = await getServicePages(sanityServiceSource);
+  const page = pages.find(({ service }) => service.slug === slug);
   if (!page) return {};
   return createPageMetadata({
     title: page.metaTitle,
@@ -28,7 +38,9 @@ export async function generateMetadata({ params }: ServiceRouteProps): Promise<M
 }
 
 export default async function ServiceRoute({ params }: ServiceRouteProps) {
-  const page = getServicePage((await params).slug);
+  const { slug } = await params;
+  const pages = await getServicePages(sanityServiceSource);
+  const page = pages.find(({ service }) => service.slug === slug);
   if (!page) notFound();
 
   return (
@@ -48,7 +60,7 @@ export default async function ServiceRoute({ params }: ServiceRouteProps) {
       />
       <Header />
       <main id="main">
-        <ServicePageView page={page} />
+        <ServicePageView page={page} otherPages={pages.filter((other) => other !== page)} />
       </main>
       <Footer year={AppConfig.copyrightYear} />
     </>

@@ -6,15 +6,15 @@ import { ArrowDown, ArrowUp, ArrowUpRight, HelpCircle } from 'lucide-react';
 import { AppConfig } from '@/shared/config/AppConfig';
 import { scrollToSectionHash } from '@/shared/lib/browser/navigation';
 import { cn } from '@/shared/lib/cn';
-import { faqItems, faqSectionCopy } from '@/features/faq/domain/faqs';
+import { faqItems, faqSectionCopy, type FaqItem } from '@/features/faq/domain/faqs';
 import { useFaqAnimation } from '@/features/faq/presentation/hooks/useFaqAnimation';
 
 const ACCORDION_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
-export function FAQSection() {
+export function FAQSection({ items = faqItems }: { items?: readonly FaqItem[] }) {
   const { sectionRef } = useFaqAnimation();
   const prefersReducedMotion = useReducedMotion();
-  const [openId, setOpenId] = useState<string | null>(faqItems[0]?.id ?? null);
+  const [openId, setOpenId] = useState<string | null>(items[0]?.id ?? null);
 
   const handleToggle = (id: string) => {
     setOpenId((current) => (current === id ? null : id));
@@ -56,7 +56,7 @@ export function FAQSection() {
 
           {/* RIGHT COLUMN — Editorial Accordion List */}
           <div className="faq-list" role="list">
-            {faqItems.map((item) => {
+            {items.map((item) => {
               const isOpen = openId === item.id;
               const triggerId = `${item.id}-trigger`;
               const panelId = `${item.id}-panel`;

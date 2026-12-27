@@ -5,10 +5,10 @@ import { Mark, MarkerText } from '@/shared/ui/marker-text/marker-text';
 import { BookACallLink } from '@/shared/ui/BookACallLink';
 import { triggerOpenBookingFlow } from '@/shared/lib/browser/navigation';
 import { TiltSurface } from '@/shared/ui/TiltSurface';
-import { services } from '@/features/services/domain/services';
+import type { Service } from '@/features/services/domain/services';
 import { serviceIcons } from '@/features/services/presentation/icons';
 import { useServicesAnimation } from '@/features/services/presentation/hooks/useServicesAnimation';
-export function ServicesSection() {
+export function ServicesSection({ services }: { services: readonly Service[] }) {
   const { sectionRef, headingRef, progressBarRef, activeIndex, headingRevealed } =
     useServicesAnimation();
 
