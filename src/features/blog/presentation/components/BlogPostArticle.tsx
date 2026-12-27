@@ -48,12 +48,12 @@ export function BlogPostArticle({ post, relatedPosts = [] }: BlogPostArticleProp
   const heroImage = post.coverImage ?? post.profileImage;
 
   return (
-    <article ref={articleRef} className={styles.article}>
+    <article ref={articleRef} className={`section-dark ${styles.article}`}>
       <div className={styles.progressTrack} aria-hidden="true">
         <motion.div className={styles.progressBar} style={{ scaleX: readingScaleX }} />
       </div>
 
-      <div className={styles.inner}>
+      <div className="container">
         <div className={styles.topBar}>
           <Link href="/blog" className={styles.backLink}>
             <ArrowLeft size={14} aria-hidden="true" />

@@ -11,7 +11,7 @@ import {
   useSpring,
   useTransform,
 } from 'motion/react';
-import type { BlogPostSummary } from '../../domain/blog';
+import { formatPublishedDate, type BlogPostSummary } from '../../domain/blog';
 import styles from './ThoughtLeadershipBlogSection.module.css';
 
 export interface ThoughtLeadershipBlogSectionProps {
@@ -40,6 +40,11 @@ function EditorialCard({ post, index, prefersReducedMotion }: EditorialCardProps
   });
   const parallaxY = useTransform(smoothProgress, [0, 1], ['-3.5%', '3.5%']);
 
+  const featured = index === 0;
+  const image = featured
+    ? (post.coverImage ?? post.profileImage)
+    : (post.profileImage ?? post.coverImage);
+  const publishedLabel = formatPublishedDate(post.publishedAt);
   const plateClass = FALLBACK_PLATES[index % FALLBACK_PLATES.length];
   const entranceDelay = { '--enter-delay': `${(index % 3) * 0.09}s` } as CSSProperties;
 
@@ -47,7 +52,7 @@ function EditorialCard({ post, index, prefersReducedMotion }: EditorialCardProps
     <motion.article
       ref={cardRef}
       layout={!prefersReducedMotion}
-      className={styles.cardWrap}
+      className={`${styles.cardWrap} ${featured ? styles.featured : ''}`}
       style={entranceDelay}
       transition={{ layout: { duration: 0.45, ease: EDITORIAL_EASE } }}
     >
@@ -60,10 +65,10 @@ function EditorialCard({ post, index, prefersReducedMotion }: EditorialCardProps
             style={prefersReducedMotion ? undefined : { y: parallaxY }}
           >
             <div className={styles.mediaInner}>
-              {post.profileImage || post.coverImage ? (
+              {image ? (
                 <img
-                  src={(post.profileImage ?? post.coverImage)!.url}
-                  alt={(post.profileImage ?? post.coverImage)!.alt}
+                  src={image.url}
+                  alt={image.alt}
                   className={styles.mediaImage}
                   fetchPriority={index === 0 ? 'high' : 'auto'}
                 />
@@ -81,15 +86,16 @@ function EditorialCard({ post, index, prefersReducedMotion }: EditorialCardProps
               )}
             </div>
           </motion.div>
-
-          <span className={styles.readBadge} aria-hidden="true">
-            Read <ArrowUpRight size={12} />
-          </span>
         </div>
 
         <div className={styles.cardBody}>
           <span className={styles.category}>{post.category}</span>
           <h2 className={styles.cardTitle}>{post.title}</h2>
+          {featured && post.summary && <p className={styles.cardSummary}>{post.summary}</p>}
+          <p className={styles.cardMeta}>
+            <span>{[publishedLabel, post.readTime].filter(Boolean).join(' · ')}</span>
+            <ArrowUpRight size={18} aria-hidden="true" />
+          </p>
         </div>
       </Link>
     </motion.article>
@@ -120,8 +126,8 @@ export function ThoughtLeadershipBlogSection({ posts }: ThoughtLeadershipBlogSec
   };
 
   return (
-    <main id="main" className={styles.section}>
-      <div className={styles.inner}>
+    <main id="main" className={`section-dark ${styles.section}`}>
+      <div className="container">
         <header className={styles.headlineBlock}>
           <h1 className={styles.heading}>
             <span className={styles.headingLineMask}>
@@ -136,14 +142,16 @@ export function ThoughtLeadershipBlogSection({ posts }: ThoughtLeadershipBlogSec
         <div className={styles.subbar}>
           <p className={styles.subbarLeft}>Thinking About</p>
           <p className={styles.subbarCenter}>Short thoughts and longer pieces.</p>
-          <button
-            type="button"
-            className={styles.viewAllButton}
-            onClick={handleViewAllClick}
-            aria-expanded={showFilters}
-          >
-            {activeCategory !== 'ALL' ? 'View all' : showFilters ? 'Hide topics' : 'View all'}
-          </button>
+          {categories.length > 2 && (
+            <button
+              type="button"
+              className={styles.viewAllButton}
+              onClick={handleViewAllClick}
+              aria-expanded={showFilters}
+            >
+              {activeCategory !== 'ALL' ? 'View all' : showFilters ? 'Hide topics' : 'View all'}
+            </button>
+          )}
         </div>
 
         <AnimatePresence initial={false}>
@@ -177,10 +185,7 @@ export function ThoughtLeadershipBlogSection({ posts }: ThoughtLeadershipBlogSec
 
         {visiblePosts.length === 0 ? (
           <section className={styles.emptyState} aria-label="Blog status">
-            <p>
-              No articles are published yet. Publish your first post in Sanity Studio to see it
-              here.
-            </p>
+            <p>No articles are published yet. New ones are on the way.</p>
           </section>
         ) : (
           <section className={styles.grid} aria-label="Featured articles">

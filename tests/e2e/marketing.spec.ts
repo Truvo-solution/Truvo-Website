@@ -541,7 +541,6 @@ test('blog page renders Sanity-backed journal posts or empty state without error
   ).toBeVisible();
   await expect(page.getByText('Thinking About', { exact: true })).toBeVisible();
   await expect(page.getByText('Short thoughts and longer pieces.', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: /View all/i })).toBeVisible();
 
   const articleLinks = page.locator('section[aria-label="Featured articles"] a[href^="/blog/"]');
   const articleCount = await articleLinks.count();
@@ -562,6 +561,8 @@ test('blog page renders Sanity-backed journal posts or empty state without error
     await expect(page).toHaveURL(/\/blog$/);
   } else {
     await expect(page.getByText(/No articles are published yet/i)).toBeVisible();
+    // The topic filter appears only when there are topics to choose from
+    await expect(page.getByRole('button', { name: /View all/i })).toHaveCount(0);
   }
 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(

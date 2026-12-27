@@ -65,7 +65,7 @@ Search metadata is built by `src/shared/lib/seo`: `createPageMetadata` gives eve
 
 Service and FAQ text can be edited in Sanity Studio. The five service pages and their addresses are fixed in `features/services/domain`; a published `service` document replaces the built-in text field by field. Published `faq` documents replace the whole built-in list. When Sanity is not configured, unreachable or empty, visitors see the built-in text.
 
-Fonts are declared in `src/app/fonts.ts` (blog-only fonts in `src/app/blog/layout.tsx`) with `next/font/google`: they are downloaded during the build (which therefore needs network access) and served from the site's own domain. Blog entrances run in CSS, and the hero scene starts loading after the page's `load` event, so text never waits for JavaScript or 3D.
+Fonts are declared in `src/app/fonts.ts` with `next/font/google`: they are downloaded during the build (which therefore needs network access) and served from the site's own domain. Blog entrances run in CSS, and the hero scene starts loading after the page's `load` event, so text never waits for JavaScript or 3D.
 
 The homepage template contains server-rendered composition and cross-section visual coordination. It does not implement enquiry delivery, work filtering or testimonial approval rules.
 
