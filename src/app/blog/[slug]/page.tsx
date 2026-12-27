@@ -67,10 +67,6 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           ]),
         ]}
       />
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600&family=Funnel+Sans:wght@400;500;600&display=swap"
-      />
       <Header />
       <main id="main">
         <BlogPostArticle post={post} relatedPosts={relatedPosts} />

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import {
@@ -41,58 +41,31 @@ function EditorialCard({ post, index, prefersReducedMotion }: EditorialCardProps
   const parallaxY = useTransform(smoothProgress, [0, 1], ['-3.5%', '3.5%']);
 
   const plateClass = FALLBACK_PLATES[index % FALLBACK_PLATES.length];
-  const staggerDelay = (index % 3) * 0.09;
+  const entranceDelay = { '--enter-delay': `${(index % 3) * 0.09}s` } as CSSProperties;
 
   return (
     <motion.article
       ref={cardRef}
       layout={!prefersReducedMotion}
       className={styles.cardWrap}
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 'some' }}
-      transition={{
-        duration: 0.68,
-        delay: 0.08 + staggerDelay,
-        ease: EDITORIAL_EASE,
-        layout: { duration: 0.45, ease: EDITORIAL_EASE },
-      }}
+      style={entranceDelay}
+      transition={{ layout: { duration: 0.45, ease: EDITORIAL_EASE } }}
     >
       <Link href={`/blog/${encodeURIComponent(post.slug)}`} className={styles.card}>
         <div className={styles.mediaFrame}>
-          <motion.div
-            className={styles.curtain}
-            initial={prefersReducedMotion ? false : { scaleY: 1 }}
-            whileInView={{ scaleY: 0 }}
-            viewport={{ once: true, amount: 'some' }}
-            transition={{
-              duration: 0.82,
-              delay: 0.06 + staggerDelay,
-              ease: EDITORIAL_EASE,
-            }}
-            aria-hidden="true"
-          />
+          <div className={styles.curtain} aria-hidden="true" />
 
           <motion.div
             className={styles.mediaParallax}
             style={prefersReducedMotion ? undefined : { y: parallaxY }}
           >
-            <motion.div
-              className={styles.mediaInner}
-              initial={prefersReducedMotion ? false : { scale: 1.08 }}
-              whileInView={{ scale: 1 }}
-              viewport={{ once: true, amount: 'some' }}
-              transition={{
-                duration: 0.96,
-                delay: 0.06 + staggerDelay,
-                ease: EDITORIAL_EASE,
-              }}
-            >
+            <div className={styles.mediaInner}>
               {post.profileImage || post.coverImage ? (
                 <img
                   src={(post.profileImage ?? post.coverImage)!.url}
                   alt={(post.profileImage ?? post.coverImage)!.alt}
                   className={styles.mediaImage}
+                  fetchPriority={index === 0 ? 'high' : 'auto'}
                 />
               ) : (
                 <div
@@ -106,7 +79,7 @@ function EditorialCard({ post, index, prefersReducedMotion }: EditorialCardProps
                   </span>
                 </div>
               )}
-            </motion.div>
+            </div>
           </motion.div>
 
           <span className={styles.readBadge} aria-hidden="true">
@@ -114,20 +87,10 @@ function EditorialCard({ post, index, prefersReducedMotion }: EditorialCardProps
           </span>
         </div>
 
-        <motion.div
-          className={styles.cardBody}
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 'some' }}
-          transition={{
-            duration: 0.56,
-            delay: 0.2 + staggerDelay,
-            ease: EDITORIAL_EASE,
-          }}
-        >
+        <div className={styles.cardBody}>
           <span className={styles.category}>{post.category}</span>
           <h2 className={styles.cardTitle}>{post.title}</h2>
-        </motion.div>
+        </div>
       </Link>
     </motion.article>
   );
@@ -162,34 +125,15 @@ export function ThoughtLeadershipBlogSection({ posts }: ThoughtLeadershipBlogSec
         <header className={styles.headlineBlock}>
           <h1 className={styles.heading}>
             <span className={styles.headingLineMask}>
-              <motion.span
-                className={styles.headingLine}
-                initial={prefersReducedMotion ? false : { y: '108%', opacity: 0 }}
-                animate={{ y: '0%', opacity: 1 }}
-                transition={{ duration: 0.72, ease: EDITORIAL_EASE }}
-              >
-                Lately We&apos;ve Been
-              </motion.span>
+              <span className={styles.headingLine}>Lately We&apos;ve Been</span>
             </span>
             <span className={styles.headingLineMask}>
-              <motion.span
-                className={styles.headingLine}
-                initial={prefersReducedMotion ? false : { y: '108%', opacity: 0 }}
-                animate={{ y: '0%', opacity: 1 }}
-                transition={{ duration: 0.72, delay: 0.09, ease: EDITORIAL_EASE }}
-              >
-                Turning These Over
-              </motion.span>
+              <span className={styles.headingLine}>Turning These Over</span>
             </span>
           </h1>
         </header>
 
-        <motion.div
-          className={styles.subbar}
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.58, delay: 0.18, ease: EDITORIAL_EASE }}
-        >
+        <div className={styles.subbar}>
           <p className={styles.subbarLeft}>Thinking About</p>
           <p className={styles.subbarCenter}>Short thoughts and longer pieces.</p>
           <button
@@ -200,7 +144,7 @@ export function ThoughtLeadershipBlogSection({ posts }: ThoughtLeadershipBlogSec
           >
             {activeCategory !== 'ALL' ? 'View all' : showFilters ? 'Hide topics' : 'View all'}
           </button>
-        </motion.div>
+        </div>
 
         <AnimatePresence initial={false}>
           {showFilters && categories.length > 2 && (

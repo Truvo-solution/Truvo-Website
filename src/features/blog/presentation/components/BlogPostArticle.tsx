@@ -54,48 +54,22 @@ export function BlogPostArticle({ post, relatedPosts = [] }: BlogPostArticleProp
       </div>
 
       <div className={styles.inner}>
-        <motion.div
-          className={styles.topBar}
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: EDITORIAL_EASE }}
-        >
+        <div className={styles.topBar}>
           <Link href="/blog" className={styles.backLink}>
             <ArrowLeft size={14} aria-hidden="true" />
             <span>Back to TRUVO Journal</span>
           </Link>
-        </motion.div>
+        </div>
 
         <header className={styles.header}>
           <span className={styles.titleMask}>
-            <motion.h1
-              className={styles.title}
-              initial={prefersReducedMotion ? false : { y: '108%', opacity: 0 }}
-              animate={{ y: '0%', opacity: 1 }}
-              transition={{ duration: 0.74, delay: 0.05, ease: EDITORIAL_EASE }}
-            >
-              {post.title}
-            </motion.h1>
+            <h1 className={styles.title}>{post.title}</h1>
           </span>
 
-          {post.summary && (
-            <motion.p
-              className={styles.excerpt}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.62, delay: 0.16, ease: EDITORIAL_EASE }}
-            >
-              {post.summary}
-            </motion.p>
-          )}
+          {post.summary && <p className={styles.excerpt}>{post.summary}</p>}
         </header>
 
-        <motion.div
-          className={styles.metaSubbar}
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.58, delay: 0.22, ease: EDITORIAL_EASE }}
-        >
+        <div className={styles.metaSubbar}>
           <span className={styles.metaLeft}>{post.category}</span>
           <div className={styles.metaCenter}>
             {publishedLabel && <time dateTime={post.publishedAt}>{publishedLabel}</time>}
@@ -103,25 +77,19 @@ export function BlogPostArticle({ post, relatedPosts = [] }: BlogPostArticleProp
             <span>{post.readTime}</span>
           </div>
           <span className={styles.metaRight}>TRUVO Journal</span>
-        </motion.div>
+        </div>
 
         <div className={`${styles.coverFrame} ${heroImage ? '' : styles.coverFramePlate}`}>
-          <motion.div
-            className={styles.curtain}
-            initial={prefersReducedMotion ? false : { scaleY: 1 }}
-            animate={{ scaleY: 0 }}
-            transition={{ duration: 0.86, delay: 0.22, ease: EDITORIAL_EASE }}
-            aria-hidden="true"
-          />
+          <div className={styles.curtain} aria-hidden="true" />
 
-          <motion.div
-            className={styles.coverInner}
-            initial={prefersReducedMotion ? false : { opacity: 0.92, scale: 1.02 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.92, delay: 0.22, ease: EDITORIAL_EASE }}
-          >
+          <div className={styles.coverInner}>
             {heroImage ? (
-              <img src={heroImage.url} alt={heroImage.alt} className={styles.coverImage} />
+              <img
+                src={heroImage.url}
+                alt={heroImage.alt}
+                className={styles.coverImage}
+                fetchPriority="high"
+              />
             ) : (
               <div
                 className={`${styles.editorialPlate} ${heroPlateClass}`}
@@ -134,21 +102,16 @@ export function BlogPostArticle({ post, relatedPosts = [] }: BlogPostArticleProp
                 </span>
               </div>
             )}
-          </motion.div>
+          </div>
         </div>
 
-        <motion.div
-          className={styles.bodyColumn}
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 0.28, ease: EDITORIAL_EASE }}
-        >
+        <div className={styles.bodyColumn}>
           {post.body.length > 0 ? (
             <PortableText value={post.body} components={bodyComponents} />
           ) : (
             <p>Full article content will appear here once published in Sanity Studio.</p>
           )}
-        </motion.div>
+        </div>
 
         {relatedPosts.length > 0 && (
           <section className={styles.relatedSection} aria-label="More articles">

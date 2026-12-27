@@ -63,6 +63,8 @@ Approach process copy lives in the domain, while animation timing and stage plac
 
 Search metadata is built by `src/shared/lib/seo`: `createPageMetadata` gives every route its own canonical address and sharing details, and `structuredData.ts` describes the business, services and articles. Location and company facts come from `AppConfig`; nothing is emitted without a configured site URL. The service pages at `/services/[slug]` get their content from `features/services/domain/servicePages.ts` and are listed in the sitemap.
 
+Fonts are declared in `src/app/fonts.ts` (blog-only fonts in `src/app/blog/layout.tsx`) with `next/font/google`: they are downloaded during the build (which therefore needs network access) and served from the site's own domain. Blog entrances run in CSS, and the hero scene starts loading after the page's `load` event, so text never waits for JavaScript or 3D.
+
 The homepage template contains server-rendered composition and cross-section visual coordination. It does not implement enquiry delivery, work filtering or testimonial approval rules.
 
 ## Automated enforcement

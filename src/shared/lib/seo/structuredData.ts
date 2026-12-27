@@ -14,7 +14,8 @@ export function createBusinessData(serviceNames: readonly string[]): JsonLdNode[
     {
       '@type': 'ProfessionalService',
       '@id': businessId(siteUrl),
-      name: AppConfig.name,
+      name: AppConfig.businessName,
+      alternateName: AppConfig.name,
       url: absolute(siteUrl, '/'),
       description: AppConfig.description,
       email: AppConfig.email,
@@ -37,6 +38,7 @@ export function createBusinessData(serviceNames: readonly string[]): JsonLdNode[
       '@type': 'WebSite',
       '@id': `${siteUrl}/#website`,
       name: AppConfig.name,
+      alternateName: AppConfig.businessName,
       url: absolute(siteUrl, '/'),
       publisher: { '@id': businessId(siteUrl) },
     },
@@ -77,7 +79,7 @@ export function createServiceData(service: {
       provider: {
         '@type': 'ProfessionalService',
         '@id': businessId(siteUrl),
-        name: AppConfig.name,
+        name: AppConfig.businessName,
         url: absolute(siteUrl, '/'),
       },
       areaServed: { '@type': 'Country', name: AppConfig.location.country },
@@ -97,7 +99,7 @@ export function createArticleData(article: {
   const organization = {
     '@type': 'Organization',
     '@id': businessId(siteUrl),
-    name: AppConfig.name,
+    name: AppConfig.businessName,
     url: absolute(siteUrl, '/'),
   };
   return [

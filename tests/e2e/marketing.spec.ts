@@ -381,6 +381,27 @@ test('each service has its own page, linked from the homepage and back', async (
   expect((await page.request.get('/services/unknown')).status()).toBe(404);
 });
 
+test('blog text is readable before any JavaScript runs', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const page = await context.newPage();
+  await page.goto('/blog');
+  const heading = page.getByRole('heading', { level: 1 });
+  await expect(heading).toBeVisible();
+  for (const element of [heading.locator('span span').first(), page.getByText('Thinking About')]) {
+    await expect(element).toHaveCSS('opacity', '1');
+  }
+  await context.close();
+});
+
+test('footer links to every service page from any page', async ({ page }) => {
+  await page.goto('/blog', { waitUntil: 'domcontentloaded' });
+  const links = page.getByRole('navigation', { name: 'Services', exact: true }).getByRole('link');
+  await expect(links).toHaveCount(5);
+  await links.filter({ hasText: 'Website development' }).click();
+  await expect(page).toHaveURL(/\/services\/website-development$/);
+  await expect(page.getByRole('heading', { name: 'How we work' })).toBeVisible();
+});
+
 test('FAQ section renders immediately after #contact and before footer with working accordion', async ({
   page,
 }, info) => {
