@@ -65,7 +65,7 @@ export function FestiveDecorations({ theme }: { theme: FestiveTheme }) {
             `snow-${index}`,
           ),
         )}
-      <Greeting theme={theme} />
+      <Greeting key={pathname} theme={theme} />
     </>
   );
 }
@@ -101,7 +101,18 @@ function SnowSurface({ scene, hint, onPlay }: SnowSurfaceProps) {
 
 function Greeting({ theme }: { theme: FestiveTheme }) {
   const [open, setOpen] = useState(() => readDismissed() !== theme.id);
-  if (!open || !theme.greeting) return null;
+  const [covering, setCovering] = useState(false);
+
+  useEffect(() => {
+    // Step aside at the end of the page, where the message would cover the footer links.
+    const links = document.querySelector('[data-festive-clear]');
+    if (!links) return;
+    const seen = new IntersectionObserver(([entry]) => setCovering(Boolean(entry?.isIntersecting)));
+    seen.observe(links);
+    return () => seen.disconnect();
+  }, []);
+
+  if (!open || covering || !theme.greeting) return null;
 
   return (
     <aside className={styles.greeting} aria-label="Greeting">

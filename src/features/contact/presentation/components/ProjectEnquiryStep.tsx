@@ -348,6 +348,14 @@ export function ProjectEnquiryStep({
             </div>
           )}
 
+          <p className="cbf-privacy">
+            We use your details to answer you and arrange the meeting. See our{' '}
+            <a href="/privacy-policy" target="_blank">
+              Privacy Policy
+            </a>
+            .
+          </p>
+
           <div className="cbf-submit-row">
             <BookACallLink
               as="button"

@@ -65,6 +65,8 @@ Search metadata is built by `src/shared/lib/seo`: `createPageMetadata` gives eve
 
 Service and FAQ text can be edited in Sanity Studio. The five service pages and their addresses are fixed in `features/services/domain`; a published `service` document replaces the built-in text field by field. Published `faq` documents replace the whole built-in list. When Sanity is not configured, unreachable or empty, visitors see the built-in text.
 
+The privacy policy and the terms live in `features/legal`. Published `legalPage` documents from Sanity Studio replace the built-in text of a page as a whole; the built-in text shows only when Sanity cannot be read or a document is incomplete. Update the privacy policy whenever the website starts to send personal data to a new service.
+
 Festive themes are `festiveTheme` documents in Sanity Studio with an on/off switch, dates and a style; `features/festive/domain` picks the one for today in Sri Lanka time. The root layout renders `FestiveLayer`, which downloads the decorations after the page's `load` event and never starts falling snow on a device that is already below about 40 frames per second. It finds its places through two attributes, `data-festive-logo` on the logo and `data-snow-surface` on the service cards, so other features do not depend on it.
 
 Fonts are declared in `src/app/fonts.ts` with `next/font/google`: they are downloaded during the build (which therefore needs network access) and served from the site's own domain. Blog entrances run in CSS, and the hero scene starts loading after the page's `load` event, so text never waits for JavaScript or 3D.

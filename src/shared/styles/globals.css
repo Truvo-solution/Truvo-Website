@@ -4919,6 +4919,25 @@ img {
 .footer-bottom a:hover {
   color: var(--truvo-orange);
 }
+.footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+.footer-legal a {
+  padding-block: 6px;
+}
+.cbf-privacy {
+  margin: 0;
+  color: rgba(227, 227, 227, 0.68);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.cbf-privacy a {
+  color: var(--truvo-offwhite);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
 @media (max-width: 1100px) {
   .hero-layout {

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { createSanityBlogGateway, getBlogPosts } from '@/features/blog';
+import { legalPages } from '@/features/legal';
 import { servicePages } from '@/features/services';
 import { AppConfig } from '@/shared/config/AppConfig';
 
@@ -38,6 +39,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...toLastModified(post.publishedAt),
       changeFrequency: 'monthly' as const,
       priority: 0.6,
+    })),
+    ...legalPages.map(({ path }) => ({
+      url: `${siteUrl}${path}`,
+      changeFrequency: 'yearly' as const,
+      priority: 0.2,
     })),
   ];
 }
