@@ -86,6 +86,7 @@ export function ServicesSection({ services }: { services: readonly Service[] }) 
                 <div
                   key={service.number}
                   className={`service-stack-item ${isActive ? 'service-stack-item--active' : ''}`}
+                  data-snow-surface=""
                   style={{ '--stack-index': index } as React.CSSProperties}
                 >
                   <TiltSurface className="service-stack-tilt" maxTilt={4.5}>

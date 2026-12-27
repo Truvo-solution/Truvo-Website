@@ -23,6 +23,7 @@ export function Header() {
         <a
           className="brand-lockup"
           href="#top"
+          data-festive-logo=""
           aria-label="TRUVO home"
           onClick={handleAnchorClick('#top')}
         >

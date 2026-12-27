@@ -126,6 +126,7 @@ img {
   gap: 32px;
 }
 .brand-lockup {
+  position: relative;
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
