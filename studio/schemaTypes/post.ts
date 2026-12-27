@@ -20,13 +20,13 @@ export const postType = defineType({
     defineField({
       name: 'category',
       type: 'string',
-      initialValue: 'Brand Strategy',
       options: {
         list: [
-          { title: 'Brand Strategy', value: 'Brand Strategy' },
-          { title: 'Creative Systems', value: 'Creative Systems' },
-          { title: 'Digital Growth', value: 'Digital Growth' },
-          { title: 'Performance Marketing', value: 'Performance Marketing' },
+          { title: 'Websites', value: 'Websites' },
+          { title: 'Business Systems', value: 'Business Systems' },
+          { title: 'Automation', value: 'Automation' },
+          { title: 'Software', value: 'Software' },
+          { title: 'IT Advice', value: 'IT Advice' },
         ],
         layout: 'radio',
       },
