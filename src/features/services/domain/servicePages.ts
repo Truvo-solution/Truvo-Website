@@ -40,8 +40,7 @@ const content: Record<Service['slug'], ServicePageContent> = {
       },
       {
         title: 'Reminders and messages',
-        text:
-          'Payment, appointment and follow-up reminders go out on time without anyone remembering.',
+        text: 'Payment, appointment and follow-up reminders go out on time without anyone remembering.',
       },
       {
         title: 'Reports',
@@ -91,8 +90,7 @@ const content: Record<Service['slug'], ServicePageContent> = {
       },
       {
         title: 'Staff',
-        text:
-          'Keep staff details, attendance and tasks together, with the right access for each role.',
+        text: 'Keep staff details, attendance and tasks together, with the right access for each role.',
       },
       {
         title: 'Customers',
@@ -130,8 +128,7 @@ const content: Record<Service['slug'], ServicePageContent> = {
     builds: [
       {
         title: 'Web applications',
-        text:
-          'Software that opens in the browser, so your team can use it on a computer, tablet or phone.',
+        text: 'Software that opens in the browser, so your team can use it on a computer, tablet or phone.',
       },
       {
         title: 'Internal tools',
@@ -189,8 +186,7 @@ const content: Record<Service['slug'], ServicePageContent> = {
       },
       {
         title: 'Search basics',
-        text:
-          'Page titles, descriptions, speed and structure prepared so Google can understand the site.',
+        text: 'Page titles, descriptions, speed and structure prepared so Google can understand the site.',
       },
     ],
     questions: [

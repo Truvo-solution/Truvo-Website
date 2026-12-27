@@ -263,16 +263,14 @@ function createBrowserIcon({ light, accent }: CapabilityIconMaterials): Capabili
   };
 }
 
-const ICON_BUILDERS: Record<
-  CapabilityId,
-  (materials: CapabilityIconMaterials) => CapabilityIcon
-> = {
-  systems: createDashboardIcon,
-  software: createCodeIcon,
-  automation: createGearsIcon,
-  solutions: createBulbIcon,
-  websites: createBrowserIcon,
-};
+const ICON_BUILDERS: Record<CapabilityId, (materials: CapabilityIconMaterials) => CapabilityIcon> =
+  {
+    systems: createDashboardIcon,
+    software: createCodeIcon,
+    automation: createGearsIcon,
+    solutions: createBulbIcon,
+    websites: createBrowserIcon,
+  };
 
 export function createCapabilityIcon(
   id: CapabilityId,
