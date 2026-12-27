@@ -116,6 +116,14 @@ export function FooterContent({ year, serviceLinks }: FooterContentProps) {
           <span>
             Trust in Every Build <i aria-hidden="true">✳</i>
           </span>
+          <nav className="footer-legal" aria-label="Legal" data-festive-clear="">
+            <Link href="/privacy-policy" prefetch={false}>
+              Privacy Policy
+            </Link>
+            <Link href="/terms-and-conditions" prefetch={false}>
+              Terms and Conditions
+            </Link>
+          </nav>
           <a
             href={sectionHref('#top')}
             onClick={(e) => {

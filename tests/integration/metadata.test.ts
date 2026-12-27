@@ -36,6 +36,8 @@ describe('metadata configuration', () => {
       'https://example.com/services/website-development',
       'https://example.com/services/it-solutions',
       'https://example.com/blog',
+      'https://example.com/privacy-policy',
+      'https://example.com/terms-and-conditions',
     ]);
     expect(robots().sitemap).toBe('https://example.com/sitemap.xml');
   });

@@ -69,6 +69,14 @@ export function EmailEntryStep({ initialEmail, onContinue, onBack }: EmailEntryS
           )}
         </div>
 
+        <p className="cbf-privacy">
+          We use your details to answer you and arrange the meeting. See our{' '}
+          <a href="/privacy-policy" target="_blank">
+            Privacy Policy
+          </a>
+          .
+        </p>
+
         <button type="submit" className="cbf-primary-btn">
           <span>CONTINUE</span>
           <ArrowRight size={16} aria-hidden="true" />

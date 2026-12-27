@@ -594,3 +594,20 @@ test('hero 3D never covers the copy on phones and lets a swipe scroll the page',
   expect(scene!.y).toBeGreaterThanOrEqual(copy!.y + copy!.height);
   await expect(canvas).toHaveCSS('touch-action', 'pan-y');
 });
+
+test('legal pages open from the footer', async ({ page }) => {
+  await page.goto('/');
+  for (const [name, path] of [
+    ['Privacy Policy', '/privacy-policy'],
+    ['Terms and Conditions', '/terms-and-conditions'],
+  ] as const) {
+    await page.locator('footer').getByRole('link', { name, exact: true }).click();
+    await expect(page).toHaveURL(path);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page).toHaveTitle(/Truvo/);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  }
+});
