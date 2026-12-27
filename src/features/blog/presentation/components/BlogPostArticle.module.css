@@ -4,12 +4,7 @@
   color: #0b030b;
   min-height: calc(100vh - 82px);
   padding-block: clamp(44px, 5.5vw, 80px) clamp(80px, 9vw, 128px);
-  font-family:
-    var(--font-funnel-sans),
-    var(--font-body),
-    -apple-system,
-    BlinkMacSystemFont,
-    sans-serif;
+  font-family: var(--font-funnel-sans), var(--font-body), -apple-system, sans-serif;
   overflow-x: clip;
 }
 
