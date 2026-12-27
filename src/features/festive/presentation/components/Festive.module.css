@@ -1,0 +1,116 @@
+.sky {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+
+/* Sits in the gap above a card, so it never covers the card's text or buttons. */
+.surface {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.pile {
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 100%;
+  height: 92px;
+}
+
+.handle {
+  position: absolute;
+  right: 0;
+  bottom: -2px;
+  left: 0;
+  height: 34px;
+  cursor: grab;
+  pointer-events: auto;
+  /* A sideways drag rolls the snow; an up or down swipe still scrolls the page. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.handle:active {
+  cursor: grabbing;
+}
+
+.hint {
+  position: absolute;
+  right: 0;
+  bottom: 22px;
+  color: rgba(227, 227, 227, 0.72);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+/* Phones have less room between the button and the first card. */
+@media (max-width: 1023px) {
+  .handle {
+    height: 26px;
+  }
+}
+
+@media (max-width: 359px) {
+  .hint {
+    display: none;
+  }
+}
+
+.ornament {
+  position: absolute;
+  top: -15px;
+  left: -9px;
+  width: 30px;
+  height: 24px;
+  pointer-events: none;
+}
+
+.hat {
+  transform: rotate(-16deg);
+}
+
+.greeting {
+  position: fixed;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 16px;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: min(360px, calc(100vw - 32px));
+  padding: 4px 4px 4px 18px;
+  border: 1px solid rgba(250, 48, 2, 0.5);
+  background: #111114;
+  color: var(--truvo-offwhite);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.greeting p {
+  margin: 0;
+  padding-block: 8px;
+}
+
+.greeting button {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: rgba(227, 227, 227, 0.72);
+  cursor: pointer;
+}
+
+.greeting button:hover {
+  color: var(--truvo-orange);
+}
