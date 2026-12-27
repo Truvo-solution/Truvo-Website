@@ -21,6 +21,12 @@
 
   // Keep the *.workers.dev address on for now. Set to false after truvosolution.com is connected.
   "workers_dev": true,
+  "vars": {
+    "CALCOM_EVENT_SLUG": "15min",
+    "CALCOM_EVENT_TYPE_ID": "8127158",
+    "CALCOM_TIME_ZONE": "Asia/Colombo",
+    "CALCOM_USERNAME": "truvo-wvw3fg"
+  },
 
   // Settings for PR preview builds (`npx wrangler preview`). Service bindings are not
   // supported in previews, so WORKER_SELF_REFERENCE is left out there on purpose.
