@@ -83,6 +83,8 @@ describe('metadata configuration', () => {
     const configured = await import('@/shared/lib/seo/structuredData');
     expect(configured.createBusinessData(['Website development'])[0]).toMatchObject({
       '@type': 'ProfessionalService',
+      name: 'Truvo Solutions',
+      alternateName: 'Truvo',
       url: 'https://example.com/',
       address: { addressLocality: 'Jaffna', addressCountry: 'LK' },
     });

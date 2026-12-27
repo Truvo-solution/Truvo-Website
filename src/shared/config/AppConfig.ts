@@ -2,6 +2,8 @@ import { env } from '@/shared/config/env';
 
 export const AppConfig = {
   name: 'Truvo',
+  // The name on the Google Business Profile; keep both the same.
+  businessName: 'Truvo Solutions',
   copyrightYear: new Date().getFullYear(),
   title: 'Website & Software Company in Jaffna, Sri Lanka | Truvo',
   description:

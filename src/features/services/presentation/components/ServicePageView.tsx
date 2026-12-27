@@ -49,6 +49,18 @@ export function ServicePageView({ page }: { page: ServicePage }) {
         </section>
 
         <section className={styles.split}>
+          <h2>How we work</h2>
+          <ol className={styles.builds}>
+            {page.steps.map((step) => (
+              <li key={step.title}>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className={styles.split}>
           <h2>Common questions</h2>
           <div className={styles.questions}>
             {page.questions.map((item) => (

@@ -14,13 +14,5 @@ export const revalidate = 60;
 
 export default async function BlogPage() {
   const posts = await getBlogPosts(createSanityBlogGateway());
-  return (
-    <>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600&family=Funnel+Sans:wght@400;500;600&display=swap"
-      />
-      <BlogView posts={posts} />
-    </>
-  );
+  return <BlogView posts={posts} />;
 }

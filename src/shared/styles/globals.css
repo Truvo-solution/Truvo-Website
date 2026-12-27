@@ -1,6 +1,4 @@
 :root {
-  --font-dm-sans: 'DM Sans';
-  --font-manrope: 'Manrope';
   font-family: var(--font-dm-sans), 'DM Sans', sans-serif;
   color: #111111;
   background: #000000;
@@ -4802,8 +4800,8 @@ img {
 }
 .footer-main {
   display: grid;
-  grid-template-columns: 1.2fr 0.6fr 1fr;
-  gap: 45px;
+  grid-template-columns: 1.1fr auto auto 1fr;
+  gap: 45px clamp(32px, 5vw, 76px);
   padding-block: 55px 48px;
 }
 .footer-brand img {
@@ -4826,6 +4824,9 @@ img {
   display: grid;
   grid-template-columns: repeat(2, max-content);
   gap: 14px 40px;
+}
+.footer-nav--services {
+  grid-template-columns: max-content;
 }
 .footer-nav a {
   color: rgba(227, 227, 227, 0.82);
