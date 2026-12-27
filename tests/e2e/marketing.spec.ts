@@ -59,7 +59,7 @@ test('homepage hydrates, navigation works, and layout fits the viewport', async 
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Make your next');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Software that');
   await expect(page).toHaveTitle(/Truvo/);
   expect(
     await page.locator('body').evaluate((element) => getComputedStyle(element).fontFamily),
@@ -220,7 +220,17 @@ test('integrated LET’S TALK booking and project enquiry flow works end-to-end 
   await expect(page.getByText('founder@truvo.lk').first()).toBeVisible();
   await page.getByLabel(/Full Name/i).fill('Kavindu Silva');
   await page.getByLabel(/Company \/ Brand Name/i).fill('TRUVO Partner');
-  await page.getByLabel(/Project Details/i).fill('Full brand strategy and website rebuild.');
+  const service = page.getByLabel(/Service Interested In/i);
+  await expect(service.locator('option')).toHaveText([
+    'Business Automation',
+    'Management Systems',
+    'Software Development',
+    'Website Development',
+    'IT Solutions',
+    'Other',
+  ]);
+  await service.selectOption('Management Systems');
+  await page.getByLabel(/Project Details/i).fill('Stock and staff management system.');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
     true,
   );
@@ -241,18 +251,134 @@ test('integrated LET’S TALK booking and project enquiry flow works end-to-end 
   expect(errors).toEqual([]);
 });
 
-test('navbar START A PROJECT button opens the BOOK A CALL flow in #contact directly', async ({
+test('hero actions open the booking flow and lead to services', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const hero = page.locator('#top');
+  await expect(
+    hero.getByRole('heading', { name: 'Software that makes your business run smoother.' }),
+  ).toBeVisible();
+  await hero.getByRole('link', { name: 'View services' }).click();
+  await expect(page).toHaveURL(/#services$/);
+  await expect(page.locator('#services')).toBeInViewport();
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await hero.getByRole('link', { name: 'BOOK A CALL' }).click();
+  await expect(page).toHaveURL(/#contact$/);
+  await expect(page.getByText("Let's start with your email.")).toBeVisible();
+});
+
+test('services section presents the five IT services', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const services = page.locator('#services');
+  await expect(services.getByRole('heading', { level: 3 })).toHaveText([
+    'Business automation',
+    'Management systems',
+    'Software development',
+    'Website development',
+    'IT solutions',
+  ]);
+  await expect(page.getByText('CONNECTED CAPABILITIES')).toHaveCount(0);
+  await expect(services.getByText('05 / 05')).toHaveCount(1);
+  await services.getByRole('link', { name: 'BOOK A CALL' }).click();
+  await expect(page).toHaveURL(/#contact$/);
+  await expect(page.getByText("Let's start with your email.")).toBeVisible();
+});
+
+test('reduced-motion visitors can read the services heading', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.locator('#services .services-marker-heading').scrollIntoViewIfNeeded();
+  for (const line of await page.locator('#services .services-marker-line').all())
+    await expect(line).toHaveCSS('opacity', '1');
+});
+
+test('about section introduces Truvo as an IT company', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const about = page.locator('#about');
+  await expect(
+    about.getByRole('heading', { name: 'Technology that fits your business.' }),
+  ).toBeVisible();
+  await expect(about.getByRole('heading', { level: 3 })).toHaveText([
+    'Problem first',
+    'Simple to use',
+    'Connected systems',
+    'Clear progress',
+  ]);
+  await expect(about.getByText(/marketing/i)).toHaveCount(0);
+});
+
+test('navbar BOOK A CALL button opens the booking flow in #contact directly', async ({
   page,
 }, info) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   if (info.project.name.startsWith('mobile')) {
     await page.getByRole('button', { name: 'Open navigation menu' }).click();
+    await expect(page.locator('.nav-mobile-cta')).toHaveAccessibleName('BOOK A CALL');
     await page.locator('.nav-mobile-cta').click();
   } else {
+    await expect(page.locator('.header-cta')).toHaveAccessibleName('BOOK A CALL');
     await page.locator('.header-cta').click();
   }
   await expect(page).toHaveURL(/#contact$/);
   await expect(page.getByText("Let's start with your email.")).toBeVisible();
+});
+
+test('footer and page metadata describe an IT company with real social links', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page).toHaveTitle('Website & Software Company in Jaffna, Sri Lanka | Truvo');
+  for (const selector of ['meta[name="description"]', 'meta[property="og:description"]']) {
+    await expect(page.locator(selector)).toHaveAttribute(
+      'content',
+      /IT company in Jaffna, Sri Lanka/,
+    );
+  }
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    'content',
+    /truvo-share\.png$/,
+  );
+  const footer = page.locator('footer');
+  await expect(footer.getByText(/Software, automation and websites/)).toBeVisible();
+  await expect(footer.getByText(/marketing/i)).toHaveCount(0);
+  await expect(footer.locator('a[href*="/login"]')).toHaveCount(0);
+  await expect(footer.getByRole('link', { name: 'Facebook' })).toHaveAttribute(
+    'href',
+    'https://www.facebook.com/people/Truvo/61597254118767/',
+  );
+  await expect(footer.getByRole('link', { name: 'Instagram' })).toHaveAttribute(
+    'href',
+    'https://www.instagram.com/truvohq/',
+  );
+  await expect(footer.getByRole('link', { name: 'hello@truvosolutions.com' })).toHaveAttribute(
+    'href',
+    'mailto:hello@truvosolutions.com',
+  );
+  await expect(page.getByText(/truvosolution@gmail/i)).toHaveCount(0);
+  await expect(page.locator('a[href*="truvosolution@gmail"]')).toHaveCount(0);
+});
+
+test('each service has its own page, linked from the homepage and back', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const links = page.locator('#services h3 a');
+  await expect(links).toHaveCount(5);
+  const paths = await links.evaluateAll((items) => items.map((item) => item.getAttribute('href')!));
+
+  const titles = new Set<string>();
+  for (const path of paths) {
+    expect((await page.goto(path, { waitUntil: 'domcontentloaded' }))?.status()).toBe(200);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    titles.add(await page.title());
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+      true,
+    );
+  }
+  expect(titles.size).toBe(5);
+
+  await page.goto('/services/website-development');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Website development company in Jaffna, Sri Lanka',
+  );
+  await page.locator('footer').getByRole('link', { name: 'About' }).click();
+  await expect(page).toHaveURL(/\/#about$/);
+  expect((await page.request.get('/services/unknown')).status()).toBe(404);
 });
 
 test('FAQ section renders immediately after #contact and before footer with working accordion', async ({
@@ -290,7 +416,8 @@ test('FAQ section renders immediately after #contact and before footer with work
   await thirdQuestion.click();
   await expect(thirdQuestion).toHaveAttribute('aria-expanded', 'true');
   await expect(firstQuestion).toHaveAttribute('aria-expanded', 'false');
-  await expect(faq.getByText(/We begin by understanding your business/i)).toBeVisible();
+  await expect(faq.getByText(/We understand how your business works today/i)).toBeVisible();
+  await expect(faq.getByText(/marketing|social media|SEO/i)).toHaveCount(0);
 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
     true,
@@ -298,18 +425,13 @@ test('FAQ section renders immediately after #contact and before footer with work
   await page.screenshot({ path: info.outputPath('faq-section.png') });
 });
 
-test('work filtering changes the visible concepts', async ({ page }) => {
-  await page.goto('/#work', { waitUntil: 'domcontentloaded' });
-  const group = page.getByRole('group', { name: 'Filter creative directions' });
-  await group.getByRole('button', { name: 'Brand', exact: true }).click();
-  await expect(group.getByRole('button', { name: 'Brand', exact: true })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
-  const filtered = await page.locator('.work-slide').count();
-  expect(filtered).toBeGreaterThan(0);
-  await group.getByRole('button', { name: 'All', exact: true }).click();
-  expect(await page.locator('.work-slide').count()).toBeGreaterThan(filtered);
+test('work and reviews stay off the homepage until real content exists', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#services')).toBeVisible();
+  await expect(page.locator('#work')).toHaveCount(0);
+  await expect(page.locator('#reviews')).toHaveCount(0);
+  await expect(page.getByText('YOUR NEXT CHAPTER STARTS HERE')).toHaveCount(0);
+  await expect(page.locator('a[href$="#work"]')).toHaveCount(0);
 });
 
 test('animated page mounts and scrolls without runtime errors', async ({ page }) => {
@@ -327,13 +449,13 @@ test('animated page mounts and scrolls without runtime errors', async ({ page })
   await expect(page.locator('#approach')).toBeVisible();
   const approach = page.locator('#approach');
   await expect(
-    approach.getByRole('heading', { name: 'A clear path from ambition to action.' }),
+    approach.getByRole('heading', { name: 'A clear path from problem to solution.' }),
   ).toBeVisible();
   await expect(page.locator('#primary-navigation a[href="#approach"]')).toHaveCount(0);
   await expect(page.locator('footer a[href="#approach"]')).toHaveCount(1);
   await expect(
     approach.getByRole('group', { name: 'Process stages' }).getByRole('button'),
-  ).toHaveCount(4);
+  ).toHaveText([/Understand/i, /Plan/i, /Build/i, /Support/i]);
   await expect(
     approach.getByText(/Good work comes from a good process|Shared Direction/i),
   ).toHaveCount(0);
@@ -347,7 +469,7 @@ test('static content remains readable without JavaScript', async ({ browser, bas
   const page = await context.newPage();
   try {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Make your next');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Software that');
     await expect(page.locator('#services')).toBeVisible();
     await expect(page.locator('#contact')).toBeVisible();
   } finally {
@@ -369,10 +491,10 @@ test('WebGL-unavailable devices receive a readable hero fallback', async ({ page
     } as typeof original;
   });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.hero-3d-fallback .hero-visual__core')).toContainText('STRATEGY');
+  await expect(page.locator('.hero-3d-fallback .hero-visual__core')).toContainText('SOFTWARE');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await page.locator('#work').scrollIntoViewIfNeeded();
-  await expect(page.locator('#work')).toBeInViewport();
+  await page.locator('#approach').scrollIntoViewIfNeeded();
+  await expect(page.locator('#approach')).toBeInViewport();
   expect(errors).toEqual([]);
 });
 
@@ -427,4 +549,19 @@ test('metadata routes and missing pages return correct responses', async ({ requ
   expect(sitemap.status()).toBe(200);
   expect(await sitemap.text()).not.toContain('<loc>/</loc>');
   expect((await request.get('/missing-page')).status()).toBe(404);
+});
+
+test('hero 3D never covers the copy on phones and lets a swipe scroll the page', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const canvas = page.locator('.hero-3d-canvas canvas');
+  await expect(canvas).toBeAttached({ timeout: 15_000 });
+  const copy = await page.locator('.hero-copy').boundingBox();
+  const scene = await page.locator('.hero-3d-backdrop').boundingBox();
+  expect(copy).not.toBeNull();
+  expect(scene).not.toBeNull();
+  expect(scene!.y).toBeGreaterThanOrEqual(copy!.y + copy!.height);
+  await expect(canvas).toHaveCSS('touch-action', 'pan-y');
 });

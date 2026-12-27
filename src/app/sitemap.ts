@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { createSanityBlogGateway, getBlogPosts } from '@/features/blog';
+import { servicePages } from '@/features/services';
 import { AppConfig } from '@/shared/config/AppConfig';
 
 // Matches the blog routes, so newly published posts appear without a redeploy.
@@ -22,6 +23,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly',
       priority: 1,
     },
+    ...servicePages.map(({ path }) => ({
+      url: `${siteUrl}${path}`,
+      changeFrequency: 'monthly' as const,
+      priority: 0.9,
+    })),
     {
       url: `${siteUrl}/blog`,
       changeFrequency: 'weekly',

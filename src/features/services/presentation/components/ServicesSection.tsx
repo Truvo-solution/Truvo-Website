@@ -1,8 +1,9 @@
 'use client';
+import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { Mark, MarkerText } from '@/shared/ui/marker-text/marker-text';
 import { BookACallLink } from '@/shared/ui/BookACallLink';
-import { scrollToSectionHash } from '@/shared/lib/browser/navigation';
+import { triggerOpenBookingFlow } from '@/shared/lib/browser/navigation';
 import { TiltSurface } from '@/shared/ui/TiltSurface';
 import { services } from '@/features/services/domain/services';
 import { serviceIcons } from '@/features/services/presentation/icons';
@@ -33,34 +34,28 @@ export function ServicesSection() {
               <MarkerText as="h2" gap={220} className="services-marker-heading">
                 <span className="services-marker-line services-marker-line--one">
                   <Mark type="underline" color="#FA3002" strokeWidth={3.4}>
-                    Full-funnel thinking.
+                    Real problems.
                   </Mark>
                 </span>
                 <span className="services-marker-line services-marker-line--two">
                   <Mark type="underline" color="#FA3002" strokeWidth={3.4}>
-                    Focused execution.
+                    Practical solutions.
                   </Mark>
                 </span>
               </MarkerText>
 
               <p className="section-heading__description services-supporting-copy">
-                The right strategy sets the direction. The right creative makes people care. The
-                right channels help turn that attention into action.
+                Tell us what slows your business down. We choose the right technology, build it and
+                set it up to fit the way you work.
               </p>
             </div>
 
-            <p
-              className={`services-intro__aside services-supporting-aside ${headingRevealed ? 'services-supporting-aside--visible' : ''}`}
-            >
-              A connected set of capabilities, shaped around what your business needs next.
-            </p>
-
             <div className="services-cta-wrap">
               <BookACallLink
-                variant="sendEnquiry"
+                defaultLabel="BOOK A CALL"
                 size="sm"
                 href="#contact"
-                onNavigateHash={scrollToSectionHash}
+                onNavigateHash={() => triggerOpenBookingFlow()}
               />
             </div>
 
@@ -80,13 +75,6 @@ export function ServicesSection() {
                 ))}
               </div>
             </div>
-
-            <div className="services-footnote services-footnote--sticky">
-              <span>
-                0{activeIndex + 1} — 0{services.length}
-              </span>
-              <span>BUILT TO WORK TOGETHER, NOT IN SILOS.</span>
-            </div>
           </div>
 
           {/* Right 3D Layered Sticky Card Stack */}
@@ -103,12 +91,16 @@ export function ServicesSection() {
                   <TiltSurface className="service-stack-tilt" maxTilt={4.5}>
                     <article className="service-card service-card--layered">
                       <div className="service-card__top">
-                        <span className="service-card__number">{service.number} / 04</span>
+                        <span className="service-card__number">
+                          {service.number} / 0{services.length}
+                        </span>
                         <span className="service-card__icon">
                           <Icon size={22} strokeWidth={1.7} />
                         </span>
                       </div>
-                      <h3>{service.title}</h3>
+                      <h3>
+                        <Link href={`/services/${service.slug}`}>{service.title}</Link>
+                      </h3>
                       <p className="service-card__lead">{service.description}</p>
                       <p className="service-card__detail">{service.detail}</p>
                       <div className="service-card__bottom">

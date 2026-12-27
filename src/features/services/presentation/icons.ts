@@ -1,7 +1,15 @@
-import { BarChart3, Clapperboard, Compass, PanelsTopLeft, type LucideIcon } from 'lucide-react';
+import {
+  CodeXml,
+  LayoutDashboard,
+  Lightbulb,
+  PanelsTopLeft,
+  Workflow,
+  type LucideIcon,
+} from 'lucide-react';
 export const serviceIcons: Record<string, LucideIcon> = {
-  '01': Compass,
-  '02': Clapperboard,
-  '03': BarChart3,
+  '01': Workflow,
+  '02': LayoutDashboard,
+  '03': CodeXml,
   '04': PanelsTopLeft,
+  '05': Lightbulb,
 };

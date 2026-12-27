@@ -6,8 +6,8 @@ import { SectionHeading } from '@/shared/ui/SectionHeading';
 import { APPROACH_STAGES } from '@/features/approach/presentation/stages';
 import { useApproachExperience } from '@/features/approach/presentation/hooks/useApproachExperience';
 
-const ApproachGrowthExperience3D = lazy(
-  () => import('@/features/approach/presentation/scenes/ApproachGrowthExperience3D'),
+const ApproachSystemScene3D = lazy(
+  () => import('@/features/approach/presentation/scenes/ApproachSystemScene3D'),
 );
 
 export function ApproachSection() {
@@ -37,7 +37,7 @@ export function ApproachSection() {
         <div className="approach-mobile-bg-sticky" aria-hidden="true">
           {shouldLoad3D ? (
             <Suspense fallback={<div className="approach-growth-module__fallback" />}>
-              <ApproachGrowthExperience3D
+              <ApproachSystemScene3D
                 progressRef={progressRef}
                 hoveredStepRef={hoveredStepRef}
                 simplified={false}
@@ -52,12 +52,12 @@ export function ApproachSection() {
           <div className="approach-mobile-bg-overlay" />
         </div>
 
-        {/* Z-INDEX 3 & 4: Foreground OUR APPROACH copy + interactive 4 stages above the live 3D graph */}
+        {/* Z-INDEX 3 & 4: Foreground OUR APPROACH copy + interactive 4 stages above the live 3D scene */}
         <div className="container approach-mobile-foreground">
           <div className="approach-mobile-header">
             <SectionHeading
               eyebrow="OUR APPROACH"
-              title="A clear path from ambition to action."
+              title="A clear path from problem to solution."
               light
             />
           </div>
@@ -117,11 +117,11 @@ export function ApproachSection() {
     >
       <div className="approach-pin-stage">
         <div className="container approach-pin-inner approach-pin-inner--expanded">
-          {/* Integrated Section Header + 4-Stage Trajectory Navigation Rail */}
+          {/* Integrated Section Header + 4-Stage Navigation Rail */}
           <div className="approach-header-bar">
             <SectionHeading
               eyebrow="OUR APPROACH"
-              title="A clear path from ambition to action."
+              title="A clear path from problem to solution."
               light
             />
             <div className="approach-header-bar__right">
@@ -154,17 +154,17 @@ export function ApproachSection() {
             </div>
           </div>
 
-          {/* Expanded Full-Section 3D Organic Growth Trajectory Visual Engine */}
+          {/* Expanded Full-Section 3D scene: scattered parts become one working system */}
           <div className="approach-stage-full">
             {shouldLoad3D ? (
               <Suspense
                 fallback={
                   <div className="approach-growth-skeleton" aria-live="polite">
-                    <span>Loading 3D process trajectory…</span>
+                    <span>Loading 3D process…</span>
                   </div>
                 }
               >
-                <ApproachGrowthExperience3D
+                <ApproachSystemScene3D
                   progressRef={progressRef}
                   hoveredStepRef={hoveredStepRef}
                   simplified={simplified}
@@ -175,7 +175,7 @@ export function ApproachSection() {
               </Suspense>
             ) : (
               <div className="approach-growth-skeleton" aria-hidden="true">
-                <span>Preparing 3D process trajectory…</span>
+                <span>Preparing 3D process…</span>
               </div>
             )}
           </div>

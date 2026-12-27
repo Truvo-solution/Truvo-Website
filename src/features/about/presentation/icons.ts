@@ -1,2 +1,2 @@
-import { ArrowUpRight, Layers3, ScanSearch, Target } from 'lucide-react';
-export const principleIcons = [Target, Layers3, ScanSearch, ArrowUpRight];
+import { Layers3, ListChecks, MousePointerClick, Target } from 'lucide-react';
+export const principleIcons = [Target, MousePointerClick, Layers3, ListChecks];

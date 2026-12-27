@@ -2,7 +2,7 @@
 
 Working repository: [Truvo-solution/Truvo-Website](https://github.com/Truvo-solution/Truvo-Website). Pull requests target this repository's `main` branch.
 
-Marketing agency website built with Next.js App Router, React 19 and strict TypeScript. The architecture follows the separation used by [ixartz/Next-js-Boilerplate](https://github.com/ixartz/Next-js-Boilerplate), adapted to this site's requirements.
+Website of Truvo, an IT company, built with Next.js App Router, React 19 and strict TypeScript. The architecture follows the separation used by [ixartz/Next-js-Boilerplate](https://github.com/ixartz/Next-js-Boilerplate), adapted to this site's requirements.
 
 ## Local setup
 

@@ -22,13 +22,12 @@ export function AboutSection() {
             <p className="eyebrow">
               <span className="eyebrow__mark" aria-hidden="true" />A LITTLE ABOUT US
             </p>
-            <h2>Built around the bigger picture.</h2>
+            <h2>Technology that fits your business.</h2>
             <p className="about-manifesto">
-              Truvo brings <span className="about-highlight">the thinking and the making</span>{' '}
-              closer together. We look{' '}
-              <span className="about-highlight">beyond isolated tactics</span> to understand how
-              each part of your marketing can create{' '}
-              <span className="about-highlight">more value for the whole</span>.
+              Truvo is an IT company in Jaffna, Sri Lanka. We build{' '}
+              <span className="about-highlight">software, systems and automation</span> around{' '}
+              <span className="about-highlight">the way you work</span>. We start with{' '}
+              <span className="about-highlight">the problem, not the technology</span>.
             </p>
           </div>
         </div>

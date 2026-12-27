@@ -56,7 +56,7 @@ export function Header() {
             ),
           )}
           <BookACallLink
-            variant="startProject"
+            defaultLabel="BOOK A CALL"
             href="#contact"
             className="nav-mobile-cta"
             onClick={closeMenu}
@@ -65,7 +65,7 @@ export function Header() {
         </nav>
 
         <BookACallLink
-          variant="startProject"
+          defaultLabel="BOOK A CALL"
           size="sm"
           href="#contact"
           className="header-cta"

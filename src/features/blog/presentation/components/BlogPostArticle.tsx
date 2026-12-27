@@ -2,7 +2,7 @@
 
 import { useRef } from 'react';
 import Link from 'next/link';
-import { PortableText } from '@portabletext/react';
+import { PortableText, type PortableTextComponents } from '@portabletext/react';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { motion, useReducedMotion, useScroll, useSpring } from 'motion/react';
 import { formatPublishedDate, type BlogPostDetail, type BlogPostSummary } from '../../domain/blog';
@@ -12,6 +12,11 @@ export interface BlogPostArticleProps {
   post: BlogPostDetail;
   relatedPosts?: BlogPostSummary[];
 }
+
+// The article title is the page's only h1, whatever heading level the CMS text uses
+const bodyComponents: PortableTextComponents = {
+  block: { h1: ({ children }) => <h2>{children}</h2> },
+};
 
 const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const FALLBACK_PLATES = [styles.plateWarm, styles.plateMonochrome, styles.plateMagenta];
@@ -139,7 +144,7 @@ export function BlogPostArticle({ post, relatedPosts = [] }: BlogPostArticleProp
           transition={{ duration: 0.65, delay: 0.28, ease: EDITORIAL_EASE }}
         >
           {post.body.length > 0 ? (
-            <PortableText value={post.body} />
+            <PortableText value={post.body} components={bodyComponents} />
           ) : (
             <p>Full article content will appear here once published in Sanity Studio.</p>
           )}

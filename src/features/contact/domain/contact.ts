@@ -1,11 +1,11 @@
 import { z } from 'zod';
 
 export const contactServices = [
-  'Brand strategy',
-  'Creative & content',
-  'Performance marketing',
-  'Website & funnel design',
-  'Full-funnel partnership',
+  'Business automation',
+  'Management systems',
+  'Software development',
+  'Website development',
+  'IT solutions',
   'Not sure yet',
 ] as const;
 

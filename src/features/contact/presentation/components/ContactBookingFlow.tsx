@@ -41,7 +41,7 @@ const INITIAL_ENQUIRY: ProjectEnquiryFields = {
   email: '',
   companyName: '',
   websiteUrl: '',
-  serviceInterestedIn: 'Digital Marketing',
+  serviceInterestedIn: 'Business Automation',
   estimatedBudget: '',
   projectDetails: '',
   contactNumber: '',

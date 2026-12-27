@@ -31,21 +31,6 @@ export function useFaqAnimation() {
           },
         });
 
-        gsap.from('.faq-deck-card', {
-          y: 28,
-          opacity: 0,
-          scale: 0.94,
-          duration: 0.75,
-          stagger: 0.08,
-          ease: 'power3.out',
-          clearProps: 'opacity,scale',
-          scrollTrigger: {
-            trigger: '.faq-visual-deck',
-            start: 'top 86%',
-            once: true,
-          },
-        });
-
         gsap.from('.faq-item', {
           y: 22,
           opacity: 0,

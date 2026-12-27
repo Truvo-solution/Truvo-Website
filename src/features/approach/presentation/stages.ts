@@ -1,10 +1,9 @@
 import { processSteps } from '@/features/approach/domain/process';
 export interface ApproachStageSpec {
-  id: 'discover' | 'define' | 'create' | 'improve';
+  id: 'understand' | 'plan' | 'build' | 'support';
   number: string;
   title: string;
   subtitle: string;
-  barIndex: number;
   slotClass: string;
   enterStart: number;
   enterEnd: number;
@@ -15,9 +14,8 @@ export interface ApproachStageSpec {
 
 const choreography: Omit<ApproachStageSpec, 'number' | 'title' | 'subtitle'>[] = [
   {
-    id: 'discover',
-    barIndex: 1,
-    slotClass: 'scroll-stage--discover',
+    id: 'understand',
+    slotClass: 'scroll-stage--understand',
     enterStart: 0.02,
     enterEnd: 0.14,
     focusStart: 0.0,
@@ -25,9 +23,8 @@ const choreography: Omit<ApproachStageSpec, 'number' | 'title' | 'subtitle'>[] =
     targetProgress: 0.15,
   },
   {
-    id: 'define',
-    barIndex: 3,
-    slotClass: 'scroll-stage--define',
+    id: 'plan',
+    slotClass: 'scroll-stage--plan',
     enterStart: 0.22,
     enterEnd: 0.34,
     focusStart: 0.27,
@@ -35,9 +32,8 @@ const choreography: Omit<ApproachStageSpec, 'number' | 'title' | 'subtitle'>[] =
     targetProgress: 0.4,
   },
   {
-    id: 'create',
-    barIndex: 6,
-    slotClass: 'scroll-stage--create',
+    id: 'build',
+    slotClass: 'scroll-stage--build',
     enterStart: 0.46,
     enterEnd: 0.58,
     focusStart: 0.52,
@@ -45,9 +41,8 @@ const choreography: Omit<ApproachStageSpec, 'number' | 'title' | 'subtitle'>[] =
     targetProgress: 0.65,
   },
   {
-    id: 'improve',
-    barIndex: 8,
-    slotClass: 'scroll-stage--improve',
+    id: 'support',
+    slotClass: 'scroll-stage--support',
     enterStart: 0.68,
     enterEnd: 0.8,
     focusStart: 0.76,

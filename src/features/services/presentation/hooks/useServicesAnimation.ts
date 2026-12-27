@@ -8,11 +8,9 @@ export function useServicesAnimation() {
   const headingRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLSpanElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [headingRevealed, setHeadingRevealed] = useState(
-    () =>
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  );
+  // Starts false on server and client alike; a media-query initial value would break hydration.
+  // Visitors who prefer reduced motion always see the heading through CSS.
+  const [headingRevealed, setHeadingRevealed] = useState(false);
 
   // Subtle viewport entrance for the WHAT WE DO headline & supporting copy
   // without interfering with MarkerText's own IntersectionObserver stroke drawing.
@@ -43,7 +41,7 @@ export function useServicesAnimation() {
       const cards = gsap.utils.toArray<HTMLElement>('.service-stack-item', section);
       if (!cards.length) return;
 
-      // Track overall progress through the 4 stacked services
+      // Track overall progress through the stacked services
       ScrollTrigger.create({
         trigger: '.services-stack-column',
         start: 'top 60%',
@@ -78,17 +76,23 @@ export function useServicesAnimation() {
 
         const nextCard = cards[i + 1];
         if (nextCard) {
-          gsap.to(card, {
-            scale: 0.93 - (cards.length - 2 - i) * 0.015,
-            filter: 'brightness(0.58)',
-            ease: 'none',
-            scrollTrigger: {
-              trigger: nextCard,
-              start: 'top 78%',
-              end: 'top 22%',
-              scrub: 0.5,
+          // Start from an explicit brightness: tweening from `none` begins at 0 and blacks out the card.
+          gsap.fromTo(
+            card,
+            { scale: 1, filter: 'brightness(1)' },
+            {
+              scale: 0.93 - (cards.length - 2 - i) * 0.015,
+              filter: 'brightness(0.58)',
+              ease: 'none',
+              immediateRender: false,
+              scrollTrigger: {
+                trigger: nextCard,
+                start: 'top 78%',
+                end: 'top 22%',
+                scrub: 0.5,
+              },
             },
-          });
+          );
         }
       });
     });
