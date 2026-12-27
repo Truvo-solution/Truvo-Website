@@ -5,14 +5,11 @@ export const BOOKING_DURATION_MINUTES = 15;
 export const BOOKING_PLATFORM = 'Google Meet';
 
 export const bookingServices = [
-  'Digital Marketing',
-  'Social Media Management',
-  'Branding & Creative',
-  'SEO',
+  'Business Automation',
+  'Management Systems',
+  'Software Development',
   'Website Development',
-  'Paid Advertising',
-  'Content Production',
-  'Marketing Strategy',
+  'IT Solutions',
   'Other',
 ] as const;
 

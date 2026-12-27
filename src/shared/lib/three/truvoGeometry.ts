@@ -162,7 +162,6 @@ export function createStudioEnvironment(
   mode: 'dark' | 'vermilion' | 'paper' = 'dark',
 ): THREE.Texture {
   const pmrem = new THREE.PMREMGenerator(renderer);
-  pmrem.compileEquirectangularShader();
 
   const envScene = new THREE.Scene();
   envScene.background = new THREE.Color(

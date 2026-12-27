@@ -14,9 +14,28 @@
     align-self: center;
   }
 
-  .bottom.bottom {
-    margin-top: 20px;
+  /* Fully dark behind the copy, so nothing in the 3D scene moves between the letters. */
+  .vignette.vignette {
+    background:
+      linear-gradient(90deg, #000 0%, #000 34%, rgba(0, 0, 0, 0.04) 50%, rgba(0, 0, 0, 0.14) 100%),
+      linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.25) 0%,
+        transparent 15%,
+        transparent 86%,
+        rgba(0, 0, 0, 0.78) 100%
+      );
   }
+}
+
+@media (min-width: 960px) and (max-width: 1439px) {
+  .lead.lead {
+    max-width: 34ch;
+  }
+}
+
+.headline.headline {
+  font-size: clamp(54px, 5.9vw, 88px);
 }
 
 .lead.lead {
@@ -42,11 +61,78 @@
     padding-block: 0;
   }
 
+  /* On phones the 3D scene gets its own space below the copy instead of moving behind it. */
+  .backdrop.backdrop {
+    position: relative;
+    inset: auto;
+    order: 2;
+    flex: 1 1 auto;
+    height: auto;
+    min-height: clamp(320px, 92vw, 520px);
+    margin-top: 12px;
+  }
+
+  .layout.layout {
+    order: 1;
+    flex: 0 0 auto;
+  }
+
+  .vignette.vignette {
+    background: none;
+  }
+
+  .headline.headline {
+    font-size: clamp(44px, 13vw, 72px);
+  }
+
   .lead.lead {
     margin-top: 18px;
   }
 
   .actions.actions {
     margin-top: 24px;
+  }
+}
+
+/*
+ * CSS-only entrance: it runs on the compositor from first paint, so the copy never waits
+ * for hydration or for the WebGL scene to finish compiling on the main thread.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .headline :global(.hero-line-inner) {
+    animation: hero-line-in 0.75s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  .headline > :nth-child(2) :global(.hero-line-inner) {
+    animation-delay: 0.07s;
+  }
+
+  .headline > :nth-child(3) :global(.hero-line-inner) {
+    animation-delay: 0.14s;
+  }
+
+  .headline > :nth-child(4) :global(.hero-line-inner) {
+    animation-delay: 0.21s;
+  }
+
+  .lead {
+    animation: hero-rise-in 0.6s ease-out 0.3s backwards;
+  }
+
+  .actions {
+    animation: hero-rise-in 0.6s ease-out 0.4s backwards;
+  }
+}
+
+@keyframes hero-line-in {
+  from {
+    transform: translateY(112%);
+  }
+}
+
+@keyframes hero-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
   }
 }

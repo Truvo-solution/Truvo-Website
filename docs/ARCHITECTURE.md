@@ -55,11 +55,13 @@ flowchart TD
 
 The contact container composes the HTTP gateway with `useContactForm`. The controller manages validation feedback, pending state, duplicate prevention, success and failure. The submit use case validates and normalizes input before invoking the `ContactGateway` port. The adapter owns JSON serialization and the 15-second timeout. `ContactFormView` renders state and forwards user actions; it neither reads environment configuration nor calls `fetch`.
 
-Work filtering is a pure domain function. `useWorkFilter` owns the selected filter; `useWorkSection` coordinates scroll/animation state. Icons and CSS art names live in presentation instead of domain records.
+The work feature is kept but not currently composed into the homepage or navigation; it returns once real client projects can be shown. Work filtering is a pure domain function. `useWorkFilter` owns the selected filter; `useWorkSection` coordinates scroll/animation state. Icons and CSS art names live in presentation instead of domain records.
 
-Review publication rules require an explicit production/development policy. A server container reads the local source, invokes the application selector, and passes only eligible testimonials to the client view. Unapproved/demo content is not handed to the production client view.
+The reviews feature is kept but not currently composed into the homepage; it returns once real, approved client reviews exist. Review publication rules require an explicit production/development policy. A server container reads the local source, invokes the application selector, and passes only eligible testimonials to the client view. Unapproved/demo content is not handed to the production client view.
 
-Approach process copy lives in the domain, while animation timing and stage placement live in presentation. Shared WebGL capability detection uses a conservative server snapshot and enables rendering only after browser support is confirmed.
+Approach process copy lives in the domain, while animation timing and stage placement live in presentation. Shared WebGL capability detection uses a conservative server snapshot and enables rendering only after browser support is confirmed. `src/shared/lib/three/renderBudget.ts` compiles shaders before the first frame and lowers a scene's resolution, then its frame rate, when a device cannot keep up; the hero finally stops on a still image.
+
+Search metadata is built by `src/shared/lib/seo`: `createPageMetadata` gives every route its own canonical address and sharing details, and `structuredData.ts` describes the business, services and articles. Location and company facts come from `AppConfig`; nothing is emitted without a configured site URL. The service pages at `/services/[slug]` get their content from `features/services/domain/servicePages.ts` and are listed in the sitemap.
 
 The homepage template contains server-rendered composition and cross-section visual coordination. It does not implement enquiry delivery, work filtering or testimonial approval rules.
 

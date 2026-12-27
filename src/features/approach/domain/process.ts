@@ -1,22 +1,22 @@
 export const processSteps = [
   {
     number: '01',
-    title: 'Discover',
-    text: 'Get close to the business, audience, offer and opportunity.',
+    title: 'Understand',
+    text: 'We learn how your business works today and find what slows it down.',
   },
   {
     number: '02',
-    title: 'Define',
-    text: 'Set the direction, priorities, channels and measures of success.',
+    title: 'Plan',
+    text: 'You get a clear plan: what we will build, in what order and why.',
   },
   {
     number: '03',
-    title: 'Create',
-    text: 'Build the campaigns, content and experiences that bring the plan to life.',
+    title: 'Build',
+    text: 'We build it step by step, show you the progress and adjust with you.',
   },
   {
     number: '04',
-    title: 'Improve',
-    text: 'Learn from the work, sharpen what matters and keep moving forward.',
+    title: 'Support',
+    text: 'We help your team start using it and stay with you after launch.',
   },
 ];

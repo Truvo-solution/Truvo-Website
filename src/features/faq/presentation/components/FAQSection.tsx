@@ -1,13 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowDown, ArrowUp, ArrowUpRight, HelpCircle } from 'lucide-react';
 import { AppConfig } from '@/shared/config/AppConfig';
 import { scrollToSectionHash } from '@/shared/lib/browser/navigation';
 import { cn } from '@/shared/lib/cn';
-import { faqDeckCards, faqItems, faqSectionCopy } from '@/features/faq/domain/faqs';
+import { faqItems, faqSectionCopy } from '@/features/faq/domain/faqs';
 import { useFaqAnimation } from '@/features/faq/presentation/hooks/useFaqAnimation';
 
 const ACCORDION_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
@@ -34,7 +33,7 @@ export function FAQSection() {
     >
       <div className="container">
         <div className="faq-split">
-          {/* LEFT COLUMN — Sticky Editorial Heading + TRUVO Visual Deck & Floating Pill */}
+          {/* LEFT COLUMN — Sticky Editorial Heading + Ask a question button */}
           <div className="faq-left">
             <p className="eyebrow faq-eyebrow faq-intro-reveal">
               <span className="eyebrow__mark" aria-hidden="true" />
@@ -45,28 +44,14 @@ export function FAQSection() {
             </h2>
             <p className="faq-supporting faq-intro-reveal">{faqSectionCopy.supportingText}</p>
 
-            {/* Reference-matched fanned 4-card visual deck + floating Ask a question pill */}
-            <div className="faq-visual-deck faq-intro-reveal">
-              <div className="faq-deck-cards">
-                {faqDeckCards.map((card) => (
-                  <div key={card.id} className={cn('faq-deck-card', card.slotClass)}>
-                    <Image
-                      src={card.src}
-                      alt={card.alt}
-                      fill
-                      sizes="(max-width: 640px) 118px, 148px"
-                      className="faq-deck-card__img"
-                      style={{ objectPosition: card.objectPosition }}
-                    />
-                  </div>
-                ))}
-              </div>
-
-              <button type="button" className="faq-ask-pill" onClick={handleScrollToContact}>
-                <HelpCircle size={16} aria-hidden="true" />
-                <span>{faqSectionCopy.askButtonLabel}</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              className="faq-ask-pill faq-intro-reveal"
+              onClick={handleScrollToContact}
+            >
+              <HelpCircle size={16} aria-hidden="true" />
+              <span>{faqSectionCopy.askButtonLabel}</span>
+            </button>
           </div>
 
           {/* RIGHT COLUMN — Editorial Accordion List */}

@@ -4,17 +4,10 @@ import '@/shared/styles/globals.css';
 import { AppConfig } from '@/shared/config/AppConfig';
 
 export const metadata: Metadata = {
-  ...(AppConfig.siteUrl
-    ? { metadataBase: new URL(AppConfig.siteUrl), alternates: { canonical: '/' } }
-    : {}),
+  // Canonical and sharing details belong to each page; a shared one would point every page home.
+  ...(AppConfig.siteUrl ? { metadataBase: new URL(AppConfig.siteUrl) } : {}),
   title: AppConfig.title,
-  description:
-    'Truvo is a modern marketing agency connecting brand strategy, creative, performance marketing and digital experiences to move ambitious brands forward.',
-  openGraph: {
-    title: 'Truvo — Strategy. Creativity. Growth.',
-    description: 'A connected marketing partner for ambitious brands.',
-    type: 'website',
-  },
+  description: AppConfig.description,
   icons: {
     icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }],
   },

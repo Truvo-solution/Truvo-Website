@@ -1,15 +1,19 @@
 'use client';
+import { Facebook, Instagram } from 'lucide-react';
 import { AppConfig } from '@/shared/config/AppConfig';
 import BezierAnchorType from '@/shared/ui/BezierAnchorType';
 import { GetInTouch } from '@/shared/ui/BookACallLink';
-import { scrollToSectionHash } from '@/shared/lib/browser/navigation';
 import { useFooterAnimation } from '@/widgets/site-shell/presentation/hooks/useFooterAnimation';
+import { useSectionNavigation } from '@/widgets/site-shell/presentation/hooks/useSectionNavigation';
 import { truvoSignatureMark } from './truvoSignatureMark';
 
 const footerLinks = AppConfig.navigation;
+const socialIcons = { Facebook, Instagram };
 
 export function Footer({ year }: { year: number }) {
   const { footerRef } = useFooterAnimation();
+  const { sectionHref, navigateToHash } = useSectionNavigation();
+  const { city, country } = AppConfig.location;
 
   return (
     <footer ref={footerRef} className="site-footer">
@@ -17,18 +21,21 @@ export function Footer({ year }: { year: number }) {
         <div className="footer-main">
           <div className="footer-brand footer-reveal">
             <a
-              href="#top"
+              href={sectionHref('#top')}
               aria-label="Truvo home"
               onClick={(e) => {
                 e.preventDefault();
-                scrollToSectionHash('#top');
+                navigateToHash('#top');
               }}
             >
               <img src="/assets/truvo-logo.svg" alt="Truvo" />
             </a>
             <p>
-              Strategy. Creativity. Growth.
-              <br />A connected marketing partner for ambitious brands.
+              Software, automation and websites
+              <br />
+              that make your business run smoother.
+              <br />
+              {city}, {country}
             </p>
           </div>
           <div className="footer-nav-wrap footer-reveal">
@@ -37,10 +44,10 @@ export function Footer({ year }: { year: number }) {
               {footerLinks.map((link) => (
                 <a
                   key={link.href}
-                  href={link.href}
+                  href={sectionHref(link.href)}
                   onClick={(e) => {
                     e.preventDefault();
-                    scrollToSectionHash(link.href);
+                    navigateToHash(link.href);
                   }}
                 >
                   {link.label}
@@ -50,13 +57,21 @@ export function Footer({ year }: { year: number }) {
           </div>
           <div className="footer-contact-link footer-reveal">
             <p className="footer-contact-link__eyebrow">Have a good one in mind?</p>
-            <GetInTouch href="#contact" onNavigateHash={scrollToSectionHash} />
+            <GetInTouch href="#contact" onNavigateHash={navigateToHash} />
             <div className="footer-contact-links">
-              <nav className="footer-social-links" aria-label="Social media">
-                <a href="https://www.facebook.com/login/">Facebook</a>
-                <a href="https://www.instagram.com/accounts/login/">Instagram</a>
-              </nav>
-              <a href="mailto:truvosolution@gmail.com">truvosolution@gmail.com</a>
+              <a href={`mailto:${AppConfig.email}`}>{AppConfig.email}</a>
+              <ul className="footer-social-links" aria-label="Social media">
+                {AppConfig.socialProfiles.map(({ label, href }) => {
+                  const Icon = socialIcons[label];
+                  return (
+                    <li key={label}>
+                      <a href={href} aria-label={label} target="_blank" rel="noopener noreferrer">
+                        <Icon size={20} aria-hidden="true" />
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
           </div>
         </div>
@@ -81,13 +96,13 @@ export function Footer({ year }: { year: number }) {
         <div className="footer-bottom footer-reveal">
           <span>© {year} Truvo. All rights reserved.</span>
           <span>
-            Trust in Every Built <i aria-hidden="true">✳</i>
+            Trust in Every Build <i aria-hidden="true">✳</i>
           </span>
           <a
-            href="#top"
+            href={sectionHref('#top')}
             onClick={(e) => {
               e.preventDefault();
-              scrollToSectionHash('#top');
+              navigateToHash('#top');
             }}
           >
             Back to top ↑

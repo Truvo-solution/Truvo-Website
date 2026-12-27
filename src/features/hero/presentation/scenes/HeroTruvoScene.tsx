@@ -16,9 +16,12 @@ import {
   createStudioFloorMaterial,
   disposeObject3D,
 } from '@/shared/lib/three/truvoGeometry';
+import { createRenderBudget, warmUpShaders } from '@/shared/lib/three/renderBudget';
 import { useQualityProfile } from '@/shared/hooks/useQualityProfile';
 
 import { type CapabilityId, type DisciplineId } from '@/features/hero/domain/capabilities';
+import { createCapabilityIcon, type CapabilityIcon } from './heroCapabilityIcons';
+
 interface HeroTruvoSceneProps {
   activeDiscipline: DisciplineId;
   onSelectDiscipline: (id: DisciplineId) => void;
@@ -39,8 +42,8 @@ interface CapabilityNodeSpec {
 // stay well-separated, non-overlapping, and legible from the hero camera perspective.
 const CAPABILITY_SPECS: CapabilityNodeSpec[] = [
   {
-    id: 'system',
-    label: 'SYSTEM',
+    id: 'systems',
+    label: 'SYSTEMS',
     basePos: new THREE.Vector3(0.0, 2.34, 0.34),
     labelOffset: new THREE.Vector3(0.0, 0.64, 0.18),
     floatSpeed: 0.95,
@@ -48,8 +51,8 @@ const CAPABILITY_SPECS: CapabilityNodeSpec[] = [
     floatPhase: 0.0,
   },
   {
-    id: 'strategy',
-    label: 'STRATEGY',
+    id: 'software',
+    label: 'SOFTWARE',
     basePos: new THREE.Vector3(-2.18, 0.84, 0.54),
     labelOffset: new THREE.Vector3(0.0, -0.64, 0.18),
     floatSpeed: 1.08,
@@ -57,8 +60,8 @@ const CAPABILITY_SPECS: CapabilityNodeSpec[] = [
     floatPhase: 1.3,
   },
   {
-    id: 'creative',
-    label: 'CREATIVE',
+    id: 'automation',
+    label: 'AUTOMATION',
     basePos: new THREE.Vector3(2.26, 0.86, -0.44),
     labelOffset: new THREE.Vector3(0.0, -0.64, 0.18),
     floatSpeed: 1.22,
@@ -66,8 +69,8 @@ const CAPABILITY_SPECS: CapabilityNodeSpec[] = [
     floatPhase: 2.5,
   },
   {
-    id: 'performance',
-    label: 'PERFORMANCE',
+    id: 'solutions',
+    label: 'SOLUTIONS',
     basePos: new THREE.Vector3(-1.66, -1.86, -0.46),
     labelOffset: new THREE.Vector3(0.0, -0.6, 0.18),
     floatSpeed: 1.02,
@@ -75,8 +78,8 @@ const CAPABILITY_SPECS: CapabilityNodeSpec[] = [
     floatPhase: 3.8,
   },
   {
-    id: 'digital',
-    label: 'DIGITAL',
+    id: 'websites',
+    label: 'WEBSITES',
     basePos: new THREE.Vector3(1.78, -1.84, 0.52),
     labelOffset: new THREE.Vector3(0.0, -0.6, 0.18),
     floatSpeed: 1.15,
@@ -87,11 +90,11 @@ const CAPABILITY_SPECS: CapabilityNodeSpec[] = [
 
 // Perimeter ecosystem connections forming a continuous 5-node constellation
 const PERIMETER_LINKS: Array<[CapabilityId, CapabilityId]> = [
-  ['system', 'creative'],
-  ['creative', 'digital'],
-  ['digital', 'performance'],
-  ['performance', 'strategy'],
-  ['strategy', 'system'],
+  ['systems', 'automation'],
+  ['automation', 'websites'],
+  ['websites', 'solutions'],
+  ['solutions', 'software'],
+  ['software', 'systems'],
 ];
 
 // Camera vantages relative to the engine center
@@ -100,23 +103,18 @@ const VANTAGES: Record<
   { cam: [number, number, number]; target: [number, number, number] }
 > = {
   overview: { cam: [0.0, 0.32, 11.2], target: [0.0, 0.04, 0.0] },
-  system: { cam: [0.15, 2.85, 6.2], target: [0.0, 1.55, 0.2] },
-  strategy: { cam: [-3.55, 1.5, 6.1], target: [-1.45, 0.5, 0.3] },
-  creative: { cam: [3.65, 1.55, 5.95], target: [1.5, 0.5, -0.25] },
-  performance: { cam: [-2.85, -1.55, 6.2], target: [-1.05, -1.15, -0.25] },
-  digital: { cam: [2.95, -1.5, 6.15], target: [1.15, -1.15, 0.3] },
+  systems: { cam: [0.15, 2.85, 6.2], target: [0.0, 1.55, 0.2] },
+  software: { cam: [-3.55, 1.5, 6.1], target: [-1.45, 0.5, 0.3] },
+  automation: { cam: [3.65, 1.55, 5.95], target: [1.5, 0.5, -0.25] },
+  solutions: { cam: [-2.85, -1.55, 6.2], target: [-1.05, -1.15, -0.25] },
+  websites: { cam: [2.95, -1.5, 6.15], target: [1.15, -1.15, 0.3] },
 };
 
 interface BuiltCapabilityRig {
   group: THREE.Group;
   sculpture: THREE.Group;
   emissiveMat: THREE.MeshStandardMaterial;
-  performanceBars?: THREE.Mesh[];
-  performanceDots?: THREE.Mesh[];
-  creativeOrbiters?: THREE.Group;
-  digitalCluster?: THREE.Group;
-  strategyBeacon?: THREE.Group;
-  systemCore?: THREE.Mesh;
+  icon: CapabilityIcon;
 }
 
 /**
@@ -148,7 +146,7 @@ function drawCapabilityLabelCanvas(
 
   // Bold architectural display typography
   const fontSize = label.length > 9 ? 54 : 60;
-  ctx.font = `800 ${fontSize}px "Manrope", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif`;
+  ctx.font = `800 ${fontSize}px "Manrope", "DM Sans", -apple-systems, BlinkMacSystemFont, sans-serif`;
 
   const letters = label.split('');
   const tracking = label.length > 9 ? 7.5 : 10.5;
@@ -224,15 +222,13 @@ function createCapabilityLabelPair(
 }
 
 /**
- * Builds each of the five distinctive architectural 3D capability sculptures.
+ * Builds one capability: the signature halo ring and orange arc around a recognisable 3D icon.
  */
 function buildCapabilitySculpture(
   id: CapabilityId,
-  obsidianMat: THREE.MeshPhysicalMaterial,
   titaniumMat: THREE.MeshPhysicalMaterial,
-  chromeMat: THREE.MeshPhysicalMaterial,
+  iconMat: THREE.MeshStandardMaterial,
   orangeEmissiveMat: THREE.MeshStandardMaterial,
-  glassMat: THREE.MeshPhysicalMaterial,
 ): BuiltCapabilityRig {
   const group = new THREE.Group();
   group.name = `capability-${id}`;
@@ -252,228 +248,16 @@ function buildCapabilitySculpture(
   accentArc.rotation.set(0.35, Math.PI / 5, 0);
   sculpture.add(accentArc);
 
+  // Separate from the turning rings, so the icon can keep facing the camera
+  const icon = createCapabilityIcon(id, { light: iconMat, accent: orangeEmissiveMat });
+  group.add(icon.group);
+
   const rig: BuiltCapabilityRig = {
     group,
     sculpture,
     emissiveMat: orangeEmissiveMat,
+    icon,
   };
-
-  if (id === 'system') {
-    // SYSTEM: Structured modular architectural lattice cube, 8 corner nodes, internal struts & core
-    const frameGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(0.46, 0.46, 0.46));
-    const frameLines = new THREE.LineSegments(
-      frameGeo,
-      new THREE.LineBasicMaterial({
-        color: BRAND_COLORS.offwhite,
-        transparent: true,
-        opacity: 0.58,
-      }),
-    );
-    sculpture.add(frameLines);
-
-    // 3 orthogonal architectural struts
-    const strutGeo = new THREE.BoxGeometry(0.46, 0.022, 0.022);
-    const strutX = new THREE.Mesh(strutGeo, titaniumMat);
-    const strutY = new THREE.Mesh(strutGeo, titaniumMat);
-    strutY.rotation.z = Math.PI / 2;
-    const strutZ = new THREE.Mesh(strutGeo, titaniumMat);
-    strutZ.rotation.y = Math.PI / 2;
-    sculpture.add(strutX, strutY, strutZ);
-
-    // 8 modular corner nodes
-    const nodeGeo = new THREE.BoxGeometry(0.082, 0.082, 0.082);
-    const offsets = [-0.23, 0.23];
-    let idx = 0;
-    for (const x of offsets) {
-      for (const y of offsets) {
-        for (const z of offsets) {
-          const corner = new THREE.Mesh(nodeGeo, idx % 3 === 0 ? chromeMat : obsidianMat);
-          corner.position.set(x, y, z);
-          sculpture.add(corner);
-          idx++;
-        }
-      }
-    }
-
-    // Translucent inner structural shell + glowing central foundation cube
-    const innerGlass = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.28), glassMat);
-    const coreCube = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.13, 0.13), orangeEmissiveMat);
-    sculpture.add(innerGlass, coreCube);
-    rig.systemCore = coreCube;
-  } else if (id === 'strategy') {
-    // STRATEGY: Directional vector compass, faceted precision spearhead & connected trajectory paths
-    const beacon = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), obsidianMat);
-    body.scale.set(0.88, 1.25, 0.88);
-    beacon.add(body);
-
-    // Precision chrome directional wings
-    const finGeo = new THREE.BoxGeometry(0.46, 0.024, 0.09);
-    const finA = new THREE.Mesh(finGeo, chromeMat);
-    finA.rotation.z = 0.22;
-    const finB = new THREE.Mesh(finGeo, titaniumMat);
-    finB.rotation.y = Math.PI / 2;
-    beacon.add(finA, finB);
-
-    // Glowing directional arrow tip pointing upward/forward along growth vector
-    const arrowTip = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.24, 4), orangeEmissiveMat);
-    arrowTip.position.set(0, 0.34, 0);
-    beacon.add(arrowTip);
-
-    // Precision calibrated crosshair ring
-    const reticle = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.008, 10, 48), chromeMat);
-    reticle.rotation.y = Math.PI / 4;
-    beacon.add(reticle);
-
-    // Connected path line passing diagonally through the compass
-    const pathCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.34, -0.26, -0.12),
-      new THREE.Vector3(-0.08, 0.0, 0.04),
-      new THREE.Vector3(0.0, 0.36, 0.0),
-    ]);
-    const pathTube = new THREE.Mesh(
-      new THREE.TubeGeometry(pathCurve, 28, 0.011, 8, false),
-      orangeEmissiveMat,
-    );
-    beacon.add(pathTube);
-
-    beacon.rotation.z = -0.34;
-    sculpture.add(beacon);
-    rig.strategyBeacon = beacon;
-  } else if (id === 'creative') {
-    // CREATIVE: Expressive sculpted torus-knot, fluid glowing ribbon curve & orbiting pearls
-    const knot = new THREE.Mesh(
-      new THREE.TorusKnotGeometry(0.21, 0.056, 96, 16, 2, 3),
-      obsidianMat,
-    );
-    sculpture.add(knot);
-
-    // Fluid expressive glowing wave ribbon
-    const ribbonPoints: THREE.Vector3[] = [];
-    for (let i = 0; i <= 24; i++) {
-      const t = (i / 24) * Math.PI * 2;
-      ribbonPoints.push(
-        new THREE.Vector3(Math.cos(t) * 0.33, Math.sin(t * 2) * 0.14, Math.sin(t) * 0.33),
-      );
-    }
-    const ribbonCurve = new THREE.CatmullRomCurve3(ribbonPoints, true);
-    const ribbonMesh = new THREE.Mesh(
-      new THREE.TubeGeometry(ribbonCurve, 64, 0.012, 8, true),
-      orangeEmissiveMat,
-    );
-    sculpture.add(ribbonMesh);
-
-    const orbiters = new THREE.Group();
-    const pearlA = new THREE.Mesh(new THREE.SphereGeometry(0.052, 20, 20), chromeMat);
-    pearlA.position.set(0.32, 0.12, 0.06);
-    const pearlB = new THREE.Mesh(new THREE.SphereGeometry(0.04, 18, 18), orangeEmissiveMat);
-    pearlB.position.set(-0.28, -0.14, -0.1);
-    const centerSpark = new THREE.Mesh(new THREE.IcosahedronGeometry(0.085, 1), glassMat);
-    orbiters.add(pearlA, pearlB, centerSpark);
-    sculpture.add(orbiters);
-    rig.creativeOrbiters = orbiters;
-  } else if (id === 'performance') {
-    // PERFORMANCE: Architectural plinth, 5 rising geometric bars, floating data points & growth arc
-    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.36, 0.042, 32), titaniumMat);
-    plinth.position.y = -0.22;
-    sculpture.add(plinth);
-
-    const heights = [0.13, 0.21, 0.3, 0.4, 0.52];
-    const bars: THREE.Mesh[] = [];
-    const dots: THREE.Mesh[] = [];
-    const trendPts: THREE.Vector3[] = [];
-
-    heights.forEach((h, i) => {
-      const x = (i - 2) * 0.105;
-      const isPeak = i === heights.length - 1;
-      const bar = new THREE.Mesh(
-        new THREE.BoxGeometry(0.066, h, 0.066),
-        isPeak ? orangeEmissiveMat : i === 3 ? chromeMat : obsidianMat,
-      );
-      bar.position.set(x, -0.198 + h / 2, 0);
-      bar.userData = { baseHeight: h, baseY: -0.198 + h / 2 };
-      sculpture.add(bar);
-      bars.push(bar);
-
-      const dotY = -0.198 + h + 0.068;
-      const dot = new THREE.Mesh(
-        new THREE.SphereGeometry(isPeak ? 0.032 : 0.022, 16, 16),
-        isPeak || i === 2 ? orangeEmissiveMat : chromeMat,
-      );
-      dot.position.set(x, dotY, 0.02);
-      dot.userData = { baseY: dotY };
-      sculpture.add(dot);
-      dots.push(dot);
-      trendPts.push(new THREE.Vector3(x, dotY, 0.02));
-    });
-
-    const trendCurve = new THREE.CatmullRomCurve3(trendPts);
-    const trendLine = new THREE.Mesh(
-      new THREE.TubeGeometry(trendCurve, 32, 0.008, 8, false),
-      orangeEmissiveMat,
-    );
-    sculpture.add(trendLine);
-
-    rig.performanceBars = bars;
-    rig.performanceDots = dots;
-  } else {
-    // DIGITAL: Interconnected spatial pixel/voxel network lattice with fine 3D mesh edges
-    const cluster = new THREE.Group();
-
-    const coreIco = new THREE.Mesh(new THREE.IcosahedronGeometry(0.18, 0), glassMat);
-    const coreWire = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(0.22, 0)),
-      new THREE.LineBasicMaterial({
-        color: BRAND_COLORS.offwhite,
-        transparent: true,
-        opacity: 0.42,
-      }),
-    );
-    cluster.add(coreIco, coreWire);
-
-    const voxelCoords: Array<[number, number, number]> = [
-      [-0.28, 0.18, 0.14],
-      [0.26, 0.22, -0.1],
-      [-0.24, -0.2, -0.12],
-      [0.28, -0.16, 0.16],
-      [0.0, 0.3, 0.04],
-      [0.02, -0.29, -0.04],
-      [0.32, 0.02, 0.08],
-      [-0.31, -0.02, -0.06],
-      [0.08, 0.12, 0.28],
-      [-0.1, -0.1, -0.26],
-    ];
-
-    const voxelGeo = new THREE.BoxGeometry(0.064, 0.064, 0.064);
-    const linePositions: number[] = [];
-
-    voxelCoords.forEach(([x, y, z], i) => {
-      const mat = i % 3 === 0 ? orangeEmissiveMat : i % 2 === 0 ? chromeMat : obsidianMat;
-      const voxel = new THREE.Mesh(voxelGeo, mat);
-      voxel.position.set(x, y, z);
-      cluster.add(voxel);
-
-      // Connect each pixel node to center and nearest neighbor
-      linePositions.push(0, 0, 0, x, y, z);
-      const next = voxelCoords[(i + 1) % voxelCoords.length];
-      linePositions.push(x, y, z, next[0], next[1], next[2]);
-    });
-
-    const netGeo = new THREE.BufferGeometry();
-    netGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
-    const netLines = new THREE.LineSegments(
-      netGeo,
-      new THREE.LineBasicMaterial({
-        color: BRAND_COLORS.offwhite,
-        transparent: true,
-        opacity: 0.34,
-      }),
-    );
-    cluster.add(netLines);
-
-    sculpture.add(cluster);
-    rig.digitalCluster = cluster;
-  }
 
   // Generous invisible raycast hit sphere covering sculpture + nearby label zone
   const hitMesh = new THREE.Mesh(
@@ -512,7 +296,7 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
     let idleHandle: number | null = null;
     let timeoutHandle: number | null = null;
 
-    const initScene = () => {
+    const initScene = async () => {
       if (disposed) return;
       const width = Math.max(container.clientWidth, 320);
       const height = Math.max(container.clientHeight, 320);
@@ -536,6 +320,15 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
 
       const envMap = createStudioEnvironment(renderer, 'dark');
       scene.environment = envMap;
+
+      // Let the page answer scrolling and clicks before building the rest of the scene
+      cleanupScene = () => {
+        envMap.dispose();
+        renderer.dispose();
+        renderer.domElement.remove();
+      };
+      await new Promise((resolve) => window.setTimeout(resolve, 0));
+      if (disposed) return;
 
       // Camera with asymmetric desktop framing (unchanged on desktop >= 960px)
       // and portrait-aware full-bleed mobile background framing (<= 800px) so all 5 capabilities stay legible.
@@ -564,22 +357,23 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
           camera.clearViewOffset();
         } else if (isMobileViewport) {
           camera.fov = 42;
-          labelScaleMult = 1.05;
-          baseOverviewCamZ = 11.8;
-          baseOverviewTargetY = 0.0;
+          labelScaleMult = w < 640 ? 1.35 : 1.05;
+          baseOverviewCamZ = 9.6;
+          baseOverviewTargetY = 0.12;
           camera.clearViewOffset();
         } else if (w >= 1200) {
           camera.fov = 36;
           labelScaleMult = 1.0;
           baseOverviewCamZ = VANTAGES.overview.cam[2];
           baseOverviewTargetY = VANTAGES.overview.target[1];
-          camera.setViewOffset(w, h, -Math.round(w * 0.215), 0, w, h);
+          camera.setViewOffset(w, h, -Math.round(w * 0.25), 0, w, h);
         } else if (w >= 960) {
           camera.fov = 36;
           labelScaleMult = 1.0;
-          baseOverviewCamZ = VANTAGES.overview.cam[2];
+          // A little further away, so the ring stays clear of the copy on narrow desktops
+          baseOverviewCamZ = 13.2;
           baseOverviewTargetY = VANTAGES.overview.target[1];
-          camera.setViewOffset(w, h, -Math.round(w * 0.175), 0, w, h);
+          camera.setViewOffset(w, h, -Math.round(w * 0.21), 0, w, h);
         } else {
           camera.fov = 40;
           labelScaleMult = 1.0;
@@ -595,12 +389,14 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
       camera.position.set(
         initialVantage.cam[0],
         initialVantage.cam[1],
-        isMobileViewport ? baseOverviewCamZ : initialVantage.cam[2],
+        activeDisciplineRef.current === 'overview' ? baseOverviewCamZ : initialVantage.cam[2],
       );
 
       // OrbitControls enabled on desktop/tablet; disabled on mobile full-bleed background so touch scroll & CTAs stay unobstructed
       const controls = new OrbitControls(camera, renderer.domElement);
       controls.enabled = !isMobileViewport;
+      // OrbitControls blocks touch scrolling by default; a swipe over the 3D must scroll the page
+      renderer.domElement.style.touchAction = 'pan-y';
       controls.enableDamping = true;
       controls.dampingFactor = 0.065;
       controls.enableZoom = false;
@@ -693,9 +489,10 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
       });
 
       const orangeEmissive = new THREE.MeshStandardMaterial({
-        color: BRAND_COLORS.orange,
+        // Tone mapping turns an over-bright orange yellow: keep the base dark and the glow near 1
+        color: 0x3a0a00,
         emissive: new THREE.Color(BRAND_COLORS.orange),
-        emissiveIntensity: 2.15,
+        emissiveIntensity: 1.1,
         roughness: 0.22,
         metalness: 0.1,
       });
@@ -712,6 +509,16 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
         clearcoatRoughness: 0.05,
         depthWrite: false,
         side: THREE.DoubleSide,
+        // The rings are flat, so one pass looks the same; two would rebuild the material every frame
+        forceSinglePass: true,
+      });
+
+      // Satin surface for the capability icons: metal would mirror the dark room and vanish
+      const iconMaterial = new THREE.MeshStandardMaterial({
+        color: BRAND_COLORS.offwhite,
+        metalness: 0.1,
+        roughness: 0.45,
+        envMapIntensity: 0.4,
       });
 
       // Root Ecosystem Group
@@ -826,14 +633,7 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
 
       CAPABILITY_SPECS.forEach((spec, idx) => {
         const nodeEmissive = orangeEmissive.clone();
-        const rig = buildCapabilitySculpture(
-          spec.id,
-          obsidianMetal,
-          titaniumMetal,
-          chromeAccent,
-          nodeEmissive,
-          glassMaterial,
-        );
+        const rig = buildCapabilitySculpture(spec.id, titaniumMetal, iconMaterial, nodeEmissive);
         rig.group.position.copy(spec.basePos);
         engineRoot.add(rig.group);
 
@@ -1022,6 +822,7 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
       const triggerFlight = (id: DisciplineId) => {
         const v = VANTAGES[id];
         const endCam = new THREE.Vector3(...v.cam);
+        if (id === 'overview') endCam.z = baseOverviewCamZ;
         const endTarget = new THREE.Vector3(...v.target);
 
         if (profile.reducedMotion) {
@@ -1142,6 +943,8 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
           Math.max(1, Math.floor(nextH * 0.5)),
         );
         refreshRect();
+        // Resizing clears the canvas; a stopped scene has to be drawn again
+        if (frozen) drawFrame();
       });
       resizeObserver.observe(container);
 
@@ -1152,10 +955,25 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
       let isVisible = true;
       const pDummy = new THREE.Object3D();
       const packetPos = new THREE.Vector3();
+      const iconFacing = new THREE.Quaternion();
+      const iconSway = new THREE.Quaternion();
+      const iconSwayAngles = new THREE.Euler();
 
-      const animate = () => {
-        if (!isVisible) return;
+      let shadersReady = false;
+      let frozen = false;
+      const budget = createRenderBudget({
+        basePixelRatio: profile.dpr,
+        setPixelRatio: (pixelRatio) => {
+          renderer.setPixelRatio(pixelRatio);
+          composer?.setPixelRatio(pixelRatio);
+        },
+        onFreeze: () => {
+          frozen = true;
+          syncLoop();
+        },
+      });
 
+      const drawFrame = () => {
         timer.update();
         const delta = Math.min(timer.getDelta(), 0.05);
         const elapsed = profile.reducedMotion ? 0 : timer.getElapsed();
@@ -1199,7 +1017,7 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
         if (!profile.reducedMotion) {
           coreGroup.rotation.y = Math.sin(elapsed * 0.45) * 0.16;
           coreGroup.rotation.x = Math.cos(elapsed * 0.35) * 0.05;
-          orangeEmissive.emissiveIntensity = 2.0 + Math.sin(elapsed * 1.9) * 0.28;
+          orangeEmissive.emissiveIntensity = 1.1 + Math.sin(elapsed * 1.9) * 0.15;
           orangeCoreLight.intensity = 12 + Math.sin(elapsed * 1.9) * 2.0;
 
           outerRingGroup.rotation.z = 0.12 + elapsed * 0.045;
@@ -1211,6 +1029,8 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
         const activeFocusId =
           hoveredId ??
           (activeDisciplineRef.current !== 'overview' ? activeDisciplineRef.current : null);
+
+        iconFacing.copy(engineRoot.quaternion).invert().multiply(camera.quaternion);
 
         // Update each of the 5 capabilities (unique motion + hover/selection prominence + 3D label highlight)
         capabilities.forEach((cap, i) => {
@@ -1245,57 +1065,41 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
 
           // Distinct per-capability sculptural motion
           if (!profile.reducedMotion) {
-            if (cap.spec.id === 'system') {
+            if (cap.spec.id === 'systems') {
               cap.rig.sculpture.rotation.y = elapsed * (0.28 + boost * 0.22);
               cap.rig.sculpture.rotation.x = Math.sin(elapsed * 0.5) * 0.1;
-              if (cap.rig.systemCore) {
-                cap.rig.systemCore.rotation.y = -elapsed * 0.65;
-                cap.rig.systemCore.scale.setScalar(
-                  1 + Math.sin(elapsed * 2.0) * 0.08 + boost * 0.15,
-                );
-              }
-            } else if (cap.spec.id === 'strategy') {
+            } else if (cap.spec.id === 'software') {
               cap.rig.sculpture.rotation.y = Math.sin(elapsed * 0.62) * 0.42 + boost * 0.35;
               cap.rig.sculpture.rotation.x = Math.cos(elapsed * 0.52) * 0.14;
-              if (cap.rig.strategyBeacon) {
-                cap.rig.strategyBeacon.rotation.y = elapsed * (0.42 + boost * 0.3);
-              }
-            } else if (cap.spec.id === 'creative') {
+            } else if (cap.spec.id === 'automation') {
               cap.rig.sculpture.rotation.y = elapsed * (0.38 + boost * 0.25);
               cap.rig.sculpture.rotation.x = Math.sin(elapsed * 0.72) * 0.26;
               cap.rig.sculpture.rotation.z = Math.cos(elapsed * 0.54) * 0.16;
-              if (cap.rig.creativeOrbiters) {
-                cap.rig.creativeOrbiters.rotation.y = -elapsed * 0.85;
-                cap.rig.creativeOrbiters.rotation.z = elapsed * 0.48;
-              }
-            } else if (cap.spec.id === 'performance') {
+            } else if (cap.spec.id === 'solutions') {
               cap.rig.sculpture.rotation.y = Math.sin(elapsed * 0.48 + 0.5) * 0.34 + boost * 0.25;
-              if (cap.rig.performanceBars && cap.rig.performanceDots) {
-                cap.rig.performanceBars.forEach((bar, bi) => {
-                  const wave = 1 + Math.sin(elapsed * 1.9 - bi * 0.55) * (0.07 + boost * 0.06);
-                  bar.scale.y = wave;
-                  const bh = bar.userData.baseHeight as number;
-                  bar.position.y = -0.198 + (bh * wave) / 2;
-                  const dot = cap.rig.performanceDots![bi];
-                  if (dot) {
-                    dot.position.y =
-                      -0.198 + bh * wave + 0.068 + Math.sin(elapsed * 2.2 + bi) * 0.015;
-                  }
-                });
-              }
-            } else if (cap.spec.id === 'digital') {
+            } else if (cap.spec.id === 'websites') {
               cap.rig.sculpture.rotation.y = elapsed * (0.34 + boost * 0.24);
               cap.rig.sculpture.rotation.x = Math.sin(elapsed * 0.58 + i) * 0.18;
-              if (cap.rig.digitalCluster) {
-                cap.rig.digitalCluster.rotation.z = Math.sin(elapsed * 0.65) * 0.22;
-              }
             }
           }
+
+          // The icon faces the camera with a slight sway: depth shows, the meaning never turns away
+          iconSwayAngles.set(
+            Math.cos(elapsed * 0.6 + cap.spec.floatPhase) * 0.08,
+            Math.sin(elapsed * 0.7 + cap.spec.floatPhase) * 0.28,
+            0,
+          );
+          const iconGroup = cap.rig.icon.group;
+          iconGroup.quaternion.copy(iconFacing).multiply(iconSway.setFromEuler(iconSwayAngles));
+          // Slightly in front of the rings and connection lines
+          iconGroup.position.set(0, 0, 0.52).applyQuaternion(iconFacing);
+          iconGroup.scale.setScalar(nextScale);
+          cap.rig.icon.update(elapsed);
 
           // Emissive illumination in Truvo Orange on hover / selection
           cap.rig.emissiveMat.emissiveIntensity = THREE.MathUtils.damp(
             cap.rig.emissiveMat.emissiveIntensity,
-            1.95 + boost * 2.1,
+            1.1 + boost * 0.4,
             6.5,
             delta,
           );
@@ -1395,8 +1199,13 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
         }
       };
 
+      const animate = (now: number) => {
+        if (budget.shouldRender(now)) drawFrame();
+      };
+
       const syncLoop = () => {
-        if (isVisible && !document.hidden) {
+        budget.resume();
+        if (shadersReady && !frozen && isVisible && !document.hidden) {
           renderer.setAnimationLoop(animate);
         } else {
           renderer.setAnimationLoop(null);
@@ -1413,9 +1222,13 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
       observer.observe(container);
       document.addEventListener('visibilitychange', syncLoop);
 
-      animate();
-      syncLoop();
-      setSceneReady(true);
+      void warmUpShaders(renderer, scene, camera, composer, bloomPass).then(() => {
+        if (disposed) return;
+        shadersReady = true;
+        drawFrame();
+        syncLoop();
+        setSceneReady(true);
+      });
 
       cleanupScene = () => {
         renderer.setAnimationLoop(null);
@@ -1457,9 +1270,9 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
     ).cancelIdleCallback;
 
     if (typeof ric === 'function') {
-      idleHandle = ric(initScene, { timeout: 180 });
+      idleHandle = ric(() => void initScene(), { timeout: 1000 });
     } else {
-      timeoutHandle = window.setTimeout(initScene, 60);
+      timeoutHandle = window.setTimeout(() => void initScene(), 60);
     }
 
     return () => {
@@ -1481,14 +1294,14 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
       <div
         className="hero-3d-fallback"
         role="img"
-        aria-label="Truvo connected ecosystem: System, Strategy, Creative, Performance, and Digital"
+        aria-label="Truvo connected ecosystem: Systems, Software, Automation, Solutions, and Websites"
       >
         <div className="hero-visual__core">
           <img src="/assets/truvo-icon-offwhite.svg" alt="" />
           <span>
-            SYSTEM · STRATEGY · CREATIVE
+            SYSTEMS · SOFTWARE · AUTOMATION
             <br />
-            PERFORMANCE · DIGITAL
+            SOLUTIONS · WEBSITES
           </span>
         </div>
       </div>
@@ -1502,7 +1315,7 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
       data-active-capability={activeDiscipline}
       data-hovered-capability={hoveredCapability ?? ''}
       role="img"
-      aria-label="Interactive 3D Truvo capability ecosystem featuring System, Strategy, Creative, Performance, and Digital orbiting the central Truvo core"
+      aria-label="Interactive 3D Truvo capability ecosystem featuring Systems, Software, Automation, Solutions, and Websites orbiting the central Truvo core"
     />
   );
 }

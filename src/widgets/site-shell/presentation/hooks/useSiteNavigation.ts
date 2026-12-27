@@ -1,8 +1,9 @@
 'use client';
 import { AppConfig } from '@/shared/config/AppConfig';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
-import { scrollToSectionHash, triggerOpenBookingFlow } from '@/shared/lib/browser/navigation';
+import { triggerOpenBookingFlow } from '@/shared/lib/browser/navigation';
+import { useSectionNavigation } from './useSectionNavigation';
 
 const baseNavItems = AppConfig.navigation.filter(({ href }) => href !== '#approach');
 const aboutIndex = baseNavItems.findIndex(({ href }) => href === '#about');
@@ -13,7 +14,7 @@ const navItems = [
 ];
 
 export function useSiteNavigation() {
-  const pathname = usePathname();
+  const { pathname, navigateToHash } = useSectionNavigation();
   const router = useRouter();
   const menuToggleRef = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -43,7 +44,8 @@ export function useSiteNavigation() {
       );
 
       if (pathname !== '/') {
-        setActiveHref(pathname.startsWith('/blog') ? '/blog' : '');
+        if (pathname.startsWith('/blog')) setActiveHref('/blog');
+        else setActiveHref(pathname.startsWith('/services') ? '#services' : '');
         return;
       }
 
@@ -71,17 +73,6 @@ export function useSiteNavigation() {
   }, [pathname]);
 
   const closeMenu = useCallback(() => setMenuOpen(false), []);
-
-  const navigateToHash = useCallback(
-    (href: string) => {
-      if (pathname === '/') {
-        scrollToSectionHash(href);
-        return;
-      }
-      router.push(href === '#top' ? '/' : `/${href}`);
-    },
-    [pathname, router],
-  );
 
   const openBookingFlow = useCallback(() => {
     closeMenu();

@@ -1,4 +1,4 @@
-export type CapabilityId = 'system' | 'strategy' | 'creative' | 'performance' | 'digital';
+export type CapabilityId = 'systems' | 'software' | 'automation' | 'solutions' | 'websites';
 export type DisciplineId = 'overview' | CapabilityId;
 
 export interface CapabilityMeta {
@@ -7,9 +7,9 @@ export interface CapabilityMeta {
 }
 
 export const CAPABILITIES: CapabilityMeta[] = [
-  { id: 'system', label: 'SYSTEM' },
-  { id: 'strategy', label: 'STRATEGY' },
-  { id: 'creative', label: 'CREATIVE' },
-  { id: 'performance', label: 'PERFORMANCE' },
-  { id: 'digital', label: 'DIGITAL' },
+  { id: 'systems', label: 'SYSTEMS' },
+  { id: 'software', label: 'SOFTWARE' },
+  { id: 'automation', label: 'AUTOMATION' },
+  { id: 'solutions', label: 'SOLUTIONS' },
+  { id: 'websites', label: 'WEBSITES' },
 ];

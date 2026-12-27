@@ -15,9 +15,9 @@ const sampleEnquiry = {
   email: 'ada@truvo.agency',
   companyName: 'Analytical Studio',
   websiteUrl: 'https://analytical.example.com',
-  serviceInterestedIn: 'Digital Marketing' as const,
+  serviceInterestedIn: 'Business Automation' as const,
   estimatedBudget: 'LKR 350,000 – LKR 750,000',
-  projectDetails: 'Launching a full-funnel growth campaign for Q2.',
+  projectDetails: 'Automating our weekly stock and sales reports.',
   contactNumber: '+94 77 123 4567',
 };
 
