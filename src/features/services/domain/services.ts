@@ -19,8 +19,8 @@ export const services: Service[] = [
     title: 'Business automation',
     description: 'Let the repetitive work run itself.',
     detail:
-      'We find the tasks your team repeats by hand, such as data entry, reminders and reports, and build automations that handle them.',
-    tags: ['Workflows', 'Reports', 'Integrations'],
+      'We find the tasks your team repeats by hand, such as data entry, reminders and reports. Then we build automations that handle them and connect your tools where possible.',
+    tags: ['Reminders', 'Reports', 'Connected tools'],
   },
   {
     number: '02',
@@ -29,7 +29,7 @@ export const services: Service[] = [
     description: 'See and run your business from one place.',
     detail:
       'We build systems that bring stock, sales, staff and customer records together, so you can stop chasing spreadsheets and paper.',
-    tags: ['Inventory', 'Staff', 'Customers'],
+    tags: ['Inventory', 'Sales', 'Staff', 'Customers'],
   },
   {
     number: '03',
@@ -37,8 +37,8 @@ export const services: Service[] = [
     title: 'Software development',
     description: 'Software made for the way you work.',
     detail:
-      'When ready-made tools do not fit, we design and build custom software around your process, your team and your customers.',
-    tags: ['Custom software', 'Web apps', 'Dashboards'],
+      'When ready-made tools do not fit, we design and build custom software, web apps and mobile apps around your process, your team and your customers.',
+    tags: ['Custom software', 'Web apps', 'Mobile apps'],
   },
   {
     number: '04',
@@ -46,7 +46,7 @@ export const services: Service[] = [
     title: 'Website development',
     description: 'A website that explains what you do and brings enquiries.',
     detail:
-      'We design and build clear websites that work well on every screen and make it easy for customers to contact you.',
+      'We design and build fast, clear websites that work well on every screen, with booking or enquiry forms so customers can reach you easily.',
     tags: ['Business websites', 'Landing pages', 'Booking'],
   },
   {

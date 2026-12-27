@@ -361,6 +361,13 @@ test('each service has its own page, linked from the homepage and back', async (
   await expect(links).toHaveCount(5);
   const paths = await links.evaluateAll((items) => items.map((item) => item.getAttribute('href')!));
 
+  const buttons = page.locator('#services .service-card .icon-link');
+  expect(
+    await buttons.evaluateAll((items) => items.map((item) => item.getAttribute('href')!)),
+  ).toEqual(paths);
+  await buttons.nth(3).click();
+  await expect(page).toHaveURL(/\/services\/website-development$/);
+
   const titles = new Set<string>();
   for (const path of paths) {
     expect((await page.goto(path, { waitUntil: 'domcontentloaded' }))?.status()).toBe(200);

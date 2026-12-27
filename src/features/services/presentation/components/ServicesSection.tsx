@@ -109,13 +109,13 @@ export function ServicesSection() {
                             <span key={tag}>{tag}</span>
                           ))}
                         </div>
-                        <a
+                        <Link
                           className="icon-link"
-                          href="#contact"
-                          aria-label={`Enquire about ${service.title}`}
+                          href={`/services/${service.slug}`}
+                          aria-label={`More about ${service.title}`}
                         >
-                          <ArrowUpRight size={19} />
-                        </a>
+                          <ArrowUpRight size={19} aria-hidden="true" />
+                        </Link>
                       </div>
                     </article>
                   </TiltSurface>
