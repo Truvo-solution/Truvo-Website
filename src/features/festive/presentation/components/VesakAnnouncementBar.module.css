@@ -1,0 +1,281 @@
+.bar {
+  --vesak-blue-1: #090d4c;
+  --vesak-blue-2: #0c1258;
+  --vesak-blue-3: #050938;
+  --vesak-blue-4: #03062d;
+  --vesak-gold: #f8e4a0;
+  --vesak-gold-light: #ffeab0;
+  --vesak-gold-highlight: #fff3c7;
+
+  position: relative;
+  z-index: 101;
+  width: 100%;
+  height: 48px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--vesak-blue-1);
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--vesak-blue-1) 0px,
+    var(--vesak-blue-1) 128px,
+    var(--vesak-blue-3) 128px,
+    var(--vesak-blue-3) 256px
+  );
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.lanternGroup {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-start;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.lanternGroupLeft {
+  left: clamp(6px, 2.8vw, 62px);
+  gap: clamp(2px, 0.85vw, 14px);
+}
+
+.lanternGroupRight {
+  right: clamp(6px, 2.8vw, 62px);
+  gap: clamp(2px, 0.85vw, 14px);
+}
+
+.lanternSlot {
+  position: relative;
+  width: clamp(26px, 2.2vw, 38px);
+  height: 48px;
+  flex: 0 0 auto;
+}
+
+.lanternSlotLower {
+  margin-top: 4px;
+}
+
+.lanternSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.particleField {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.goldDot {
+  position: absolute;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    var(--vesak-gold-highlight) 0%,
+    var(--vesak-gold) 55%,
+    transparent 100%
+  );
+  box-shadow: 0 0 6px rgba(255, 243, 199, 0.65);
+  animation: vesakTwinkle 4.4s ease-in-out infinite;
+}
+
+.goldDotAlt {
+  animation-duration: 5.8s;
+  animation-delay: 1.6s;
+}
+
+.goldDotSlow {
+  animation-duration: 6.6s;
+  animation-delay: 2.9s;
+}
+
+.messageWrap {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.4vw, 22px);
+  max-width: calc(100% - 260px);
+  padding-inline: 12px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.lotusIcon {
+  flex: 0 0 auto;
+  width: clamp(22px, 1.9vw, 30px);
+  height: clamp(16px, 1.4vw, 22px);
+  filter: drop-shadow(0 0 5px rgba(255, 234, 176, 0.42));
+  animation: lotusGlow 5.4s ease-in-out infinite;
+}
+
+.lotusIconRight {
+  animation-delay: 2.2s;
+}
+
+.message {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(13px, 1.45vw, 18px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: 0.4em;
+  padding-left: 0.4em;
+  text-transform: uppercase;
+  color: var(--vesak-gold);
+  text-shadow: 0 0 12px rgba(255, 234, 176, 0.24);
+  white-space: nowrap;
+}
+
+@keyframes vesakTwinkle {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: translateY(0) scale(0.85);
+  }
+  50% {
+    opacity: 0.92;
+    transform: translateY(-2.5px) scale(1.18);
+  }
+}
+
+@keyframes lotusGlow {
+  0%,
+  100% {
+    opacity: 0.86;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .bar {
+    height: 44px;
+    background-image: repeating-linear-gradient(
+      90deg,
+      var(--vesak-blue-1) 0px,
+      var(--vesak-blue-1) 96px,
+      var(--vesak-blue-3) 96px,
+      var(--vesak-blue-3) 192px
+    );
+  }
+
+  .lanternSlot {
+    width: 28px;
+    height: 44px;
+  }
+
+  .messageWrap {
+    max-width: calc(100% - 210px);
+  }
+
+  .message {
+    font-size: 13px;
+    letter-spacing: 0.3em;
+    padding-left: 0.3em;
+  }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .bar {
+    height: 40px;
+    background-image: repeating-linear-gradient(
+      90deg,
+      var(--vesak-blue-1) 0px,
+      var(--vesak-blue-1) 72px,
+      var(--vesak-blue-3) 72px,
+      var(--vesak-blue-3) 144px
+    );
+  }
+
+  .lanternGroupLeft {
+    left: 6px;
+    gap: 2px;
+  }
+
+  .lanternGroupRight {
+    right: 6px;
+    gap: 2px;
+  }
+
+  .lanternSlot {
+    width: 22px;
+    height: 40px;
+  }
+
+  .lanternHideMobile {
+    display: none;
+  }
+
+  .particleField {
+    opacity: 0.55;
+  }
+
+  .messageWrap {
+    gap: 8px;
+    max-width: calc(100% - 112px);
+    padding-inline: 6px;
+  }
+
+  .lotusIcon {
+    width: 18px;
+    height: 13px;
+  }
+
+  .message {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    padding-left: 0.22em;
+  }
+}
+
+@media (max-width: 414px) {
+  .bar {
+    height: 38px;
+  }
+
+  .lanternSlot {
+    width: 20px;
+    height: 38px;
+  }
+
+  .lanternHideCompact {
+    display: none;
+  }
+
+  .messageWrap {
+    gap: 6px;
+    max-width: calc(100% - 62px);
+  }
+
+  .lotusIcon {
+    width: 15px;
+    height: 11px;
+  }
+
+  .message {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    padding-left: 0.16em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .goldDot,
+  .lotusIcon {
+    animation: none;
+    opacity: 0.85;
+  }
+}

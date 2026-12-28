@@ -46,4 +46,18 @@ describe('resolveFestiveTheme', () => {
     );
     expect(resolveFestiveTheme([snow], noon('2026-12-25'))?.bannerText).toBe('');
   });
+
+  it('resolves the vesak festive style when active', () => {
+    const vesak = {
+      _id: 'vesak-2027',
+      enabled: true,
+      style: 'vesak',
+      startDate: '2027-05-18',
+      endDate: '2027-05-24',
+      greeting: 'Happy Vesak',
+    };
+    const resolved = resolveFestiveTheme([vesak], noon('2027-05-20'));
+    expect(resolved?.style).toBe('vesak');
+    expect(resolved?.greeting).toBe('Happy Vesak');
+  });
 });

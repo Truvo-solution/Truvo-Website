@@ -7,7 +7,9 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { FestiveTheme } from '@/features/festive/domain/festiveTheme';
 import { createFestiveScene, type FestiveScene } from '../scenes/festiveScene';
+import { DiyaCardRow } from './DiyaCardRow';
 import { FestiveOrnament } from './FestiveOrnament';
+import { VesakTheme } from './VesakTheme';
 import styles from './Festive.module.css';
 
 const DISMISSED_KEY = 'truvo-festive-dismissed';
@@ -65,6 +67,15 @@ export function FestiveDecorations({ theme }: { theme: FestiveTheme }) {
             `snow-${index}`,
           ),
         )}
+      {style === 'deepavali' &&
+        targets.cards.map((card, index) =>
+          createPortal(
+            <DiyaCardRow hint={index === 0 && !played} onPlay={() => setPlayed(true)} />,
+            card,
+            `diya-${index}`,
+          ),
+        )}
+      {style === 'vesak' && <VesakTheme pathname={pathname} />}
       <Greeting key={pathname} theme={theme} />
     </>
   );
