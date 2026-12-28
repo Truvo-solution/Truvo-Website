@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { Facebook, Instagram } from 'lucide-react';
+import { Facebook, Instagram, Linkedin } from 'lucide-react';
 import { AppConfig } from '@/shared/config/AppConfig';
 import BezierAnchorType from '@/shared/ui/BezierAnchorType';
 import { GetInTouch } from '@/shared/ui/BookACallLink';
@@ -9,7 +9,7 @@ import { useSectionNavigation } from '@/widgets/site-shell/presentation/hooks/us
 import { truvoSignatureMark } from './truvoSignatureMark';
 
 const footerLinks = AppConfig.navigation;
-const socialIcons = { Facebook, Instagram };
+const socialIcons = { Facebook, Instagram, LinkedIn: Linkedin };
 
 export interface FooterContentProps {
   year: number;

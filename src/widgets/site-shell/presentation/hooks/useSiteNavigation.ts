@@ -29,9 +29,15 @@ export function useSiteNavigation() {
         menuToggleRef.current?.focus();
       }
     };
+    const desktopMedia = window.matchMedia('(min-width: 801px)');
+    const handleViewportChange = (event: MediaQueryListEvent) => {
+      if (event.matches) setMenuOpen(false);
+    };
+    desktopMedia.addEventListener('change', handleViewportChange);
     window.addEventListener('keydown', handleKey);
     return () => {
       document.body.classList.remove('menu-open');
+      desktopMedia.removeEventListener('change', handleViewportChange);
       window.removeEventListener('keydown', handleKey);
     };
   }, [menuOpen]);

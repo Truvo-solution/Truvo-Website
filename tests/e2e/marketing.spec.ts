@@ -347,6 +347,10 @@ test('footer and page metadata describe an IT company with real social links', a
     'href',
     'https://www.instagram.com/truvohq/',
   );
+  await expect(footer.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute(
+    'href',
+    'https://www.linkedin.com/company/truvosolution',
+  );
   await expect(footer.getByRole('link', { name: 'hello@truvosolutions.com' })).toHaveAttribute(
     'href',
     'mailto:hello@truvosolutions.com',
@@ -580,18 +584,22 @@ test('metadata routes and missing pages return correct responses', async ({ requ
   expect((await request.get('/missing-page')).status()).toBe(404);
 });
 
-test('hero 3D never covers the copy on phones and lets a swipe scroll the page', async ({
+test('hero 3D fills behind the copy cleanly without blur on phones and lets a swipe scroll the page', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   const canvas = page.locator('.hero-3d-canvas canvas');
   await expect(canvas).toBeAttached({ timeout: 15_000 });
+  const hero = await page.locator('#top').boundingBox();
   const copy = await page.locator('.hero-copy').boundingBox();
   const scene = await page.locator('.hero-3d-backdrop').boundingBox();
+  expect(hero).not.toBeNull();
   expect(copy).not.toBeNull();
   expect(scene).not.toBeNull();
-  expect(scene!.y).toBeGreaterThanOrEqual(copy!.y + copy!.height);
+  expect(scene!.height).toBeGreaterThanOrEqual(hero!.height - 2);
+  expect(copy!.y).toBeGreaterThanOrEqual(scene!.y);
+  await expect(page.locator('.hero-3d-canvas')).toHaveCSS('filter', 'none');
   await expect(canvas).toHaveCSS('touch-action', 'pan-y');
 });
 
@@ -610,4 +618,33 @@ test('legal pages open from the footer', async ({ page }) => {
     );
     expect(overflow).toBeLessThanOrEqual(0);
   }
+});
+
+test('all core routes have zero horizontal overflow across mobile and tablet viewports', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+
+  const viewports = [320, 360, 375, 390, 414, 430, 480, 768];
+  const routes = [
+    '/',
+    '/services/website-development',
+    '/blog',
+    '/privacy-policy',
+    '/terms-and-conditions',
+  ];
+
+  for (const width of viewports) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const route of routes) {
+      await page.goto(route, { waitUntil: 'domcontentloaded' });
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(overflow, `${route} overflowed at ${width}px`).toBeLessThanOrEqual(1);
+    }
+  }
+
+  expect(errors).toEqual([]);
 });

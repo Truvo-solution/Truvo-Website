@@ -227,7 +227,8 @@
   .grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 22px;
-    padding: 6px 2px 12px;
+    padding: 8px 6px 14px;
+    overflow-x: clip;
   }
 
   .card {

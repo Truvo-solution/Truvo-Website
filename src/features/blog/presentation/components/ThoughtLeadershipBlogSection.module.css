@@ -63,6 +63,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  min-height: 44px;
   padding: 2px 0;
   border: 0;
   background: transparent;
@@ -108,7 +109,7 @@
 }
 
 .filterPill {
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 16px;
   border: 1px solid rgba(227, 227, 227, 0.2);
   background: transparent;
@@ -351,6 +352,7 @@
   font-weight: 800;
   line-height: 1.24;
   letter-spacing: -0.03em;
+  overflow-wrap: break-word;
 }
 
 .cardSummary {
@@ -358,6 +360,7 @@
   color: rgba(227, 227, 227, 0.74);
   font-size: 16px;
   line-height: 1.65;
+  overflow-wrap: break-word;
 }
 
 .cardMeta {
@@ -434,6 +437,12 @@
   .grid {
     grid-template-columns: 1fr;
     gap: 22px;
+  }
+}
+
+@media (max-width: 540px) {
+  .heading {
+    font-size: clamp(28px, 8.6vw, 38px);
   }
 }
 

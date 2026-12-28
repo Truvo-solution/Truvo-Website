@@ -17,6 +17,7 @@
   font-weight: 800;
   line-height: 1.06;
   letter-spacing: -0.05em;
+  overflow-wrap: break-word;
 }
 
 .intro {
@@ -91,4 +92,10 @@
 
 .body a:hover {
   color: var(--truvo-orange);
+}
+
+@media (max-width: 540px) {
+  .header h1 {
+    font-size: clamp(28px, 8.5vw, 36px);
+  }
 }

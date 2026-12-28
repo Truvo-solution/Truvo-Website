@@ -36,6 +36,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  min-height: 44px;
   padding: 2px 0;
   color: var(--truvo-offwhite);
   font-size: 14px;
@@ -89,6 +90,7 @@
   font-weight: 800;
   line-height: 1.06;
   letter-spacing: -0.05em;
+  overflow-wrap: break-word;
   will-change: transform;
 }
 
@@ -130,8 +132,9 @@
 .metaCenter {
   justify-self: center;
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 6px 10px;
   color: rgba(227, 227, 227, 0.8);
   font-size: 14px;
   font-weight: 400;
@@ -273,6 +276,7 @@
   font-size: clamp(16px, 1.2vw, 18px);
   line-height: 1.82;
   letter-spacing: -0.005em;
+  overflow-wrap: break-word;
 }
 
 .bodyColumn h1 {
@@ -321,6 +325,26 @@
   border-radius: 3px;
   font-size: 0.9em;
   color: var(--truvo-offwhite);
+  overflow-wrap: anywhere;
+}
+
+.bodyColumn pre {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 14px 16px;
+  background: rgba(227, 227, 227, 0.08);
+  border-radius: 6px;
+}
+
+.bodyColumn img {
+  max-width: 100%;
+  height: auto;
+}
+
+.bodyColumn table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .bodyColumn ul,
@@ -401,6 +425,9 @@
 .relatedViewAll {
   position: relative;
   justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 2px 0;
   color: var(--truvo-offwhite);
   font-size: 14px;
@@ -577,6 +604,12 @@
   .relatedGrid {
     grid-template-columns: 1fr;
     gap: 32px;
+  }
+}
+
+@media (max-width: 540px) {
+  .title {
+    font-size: clamp(26px, 8vw, 36px);
   }
 }
 
