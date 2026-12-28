@@ -38,4 +38,12 @@ describe('resolveFestiveTheme', () => {
     const pongal = { ...snow, _id: 'p', style: 'pongal', startDate: '2026-12-30' };
     expect(resolveFestiveTheme([snow, pongal], noon('2026-12-31'))?.id).toBe('p');
   });
+
+  it('trims custom bannerText and defaults to empty string when omitted', () => {
+    const withBanner = { ...snow, bannerText: '  Seasons Greetings from Truvo  ' };
+    expect(resolveFestiveTheme([withBanner], noon('2026-12-25'))?.bannerText).toBe(
+      'Seasons Greetings from Truvo',
+    );
+    expect(resolveFestiveTheme([snow], noon('2026-12-25'))?.bannerText).toBe('');
+  });
 });

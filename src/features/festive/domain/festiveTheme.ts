@@ -9,7 +9,10 @@ const themeRow = z.object({
   startDate: isoDay,
   endDate: isoDay,
   greeting: z.string().trim().max(80).nullish(),
+  bannerText: z.string().trim().max(80).nullish(),
 });
+
+export const DEFAULT_CHRISTMAS_BANNER_TEXT = 'MERRY CHRISTMAS & HAPPY NEW YEAR';
 
 export type FestiveStyle = z.infer<typeof themeRow>['style'];
 
@@ -19,6 +22,7 @@ export interface FestiveTheme {
   startDate: string;
   endDate: string;
   greeting: string;
+  bannerText: string;
 }
 
 /** The calendar day in Sri Lanka, where the festivals are counted. */
@@ -42,8 +46,17 @@ export function resolveFestiveTheme(rows: unknown, now: Date): FestiveTheme | nu
   const active = rows.flatMap((row) => {
     const parsed = themeRow.safeParse(row);
     if (!parsed.success || !isThemeActive(parsed.data, now)) return [];
-    const { _id, style, startDate, endDate, greeting } = parsed.data;
-    return [{ id: _id, style, startDate, endDate, greeting: greeting ?? '' }];
+    const { _id, style, startDate, endDate, greeting, bannerText } = parsed.data;
+    return [
+      {
+        id: _id,
+        style,
+        startDate,
+        endDate,
+        greeting: greeting ?? '',
+        bannerText: bannerText ?? '',
+      },
+    ];
   });
   active.sort((a, b) => b.startDate.localeCompare(a.startDate));
   return active[0] ?? null;

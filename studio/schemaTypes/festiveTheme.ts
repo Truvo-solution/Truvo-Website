@@ -52,6 +52,16 @@ export const festiveThemeType = defineType({
       description: 'A short message in the corner. Leave empty for no message.',
       validation: (rule) => rule.max(80),
     }),
+    defineField({
+      name: 'bannerText',
+      title: 'Top announcement banner text',
+      type: 'string',
+      description:
+        'Shown in the Christmas & New Year banner above the navbar. Leave empty for "MERRY CHRISTMAS & HAPPY NEW YEAR".',
+      initialValue: 'MERRY CHRISTMAS & HAPPY NEW YEAR',
+      hidden: ({ document }) => document?.style !== 'snow',
+      validation: (rule) => rule.max(80),
+    }),
   ],
   orderings: [
     { title: 'First day', name: 'startDate', by: [{ field: 'startDate', direction: 'desc' }] },
