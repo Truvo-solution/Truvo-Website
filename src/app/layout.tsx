@@ -52,9 +52,15 @@ export default async function RootLayout({
         {festiveTheme?.style === 'snow' && (
           <FestiveAnnouncementBar message={festiveTheme.bannerText} />
         )}
-        {festiveTheme?.style === 'pongal' && <PongalAnnouncementBar />}
-        {festiveTheme?.style === 'deepavali' && <DeepavaliAnnouncementBar />}
-        {festiveTheme?.style === 'vesak' && <VesakAnnouncementBar />}
+        {festiveTheme?.style === 'pongal' && (
+          <PongalAnnouncementBar message={festiveTheme.bannerText} />
+        )}
+        {festiveTheme?.style === 'deepavali' && (
+          <DeepavaliAnnouncementBar message={festiveTheme.bannerText} />
+        )}
+        {festiveTheme?.style === 'vesak' && (
+          <VesakAnnouncementBar message={festiveTheme.bannerText} />
+        )}
         {children}
         {festiveTheme && <FestiveLayer theme={festiveTheme} />}
       </body>

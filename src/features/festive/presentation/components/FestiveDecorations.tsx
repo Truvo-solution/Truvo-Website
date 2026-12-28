@@ -10,6 +10,7 @@ import { createFestiveScene, type FestiveScene } from '../scenes/festiveScene';
 import { DiyaCardRow } from './DiyaCardRow';
 import { FestiveOrnament } from './FestiveOrnament';
 import { LotusCardRow } from './LotusCardRow';
+import { PongalTheme } from './PongalTheme';
 import { VesakTheme } from './VesakTheme';
 import styles from './Festive.module.css';
 
@@ -84,6 +85,7 @@ export function FestiveDecorations({ theme }: { theme: FestiveTheme }) {
             `lotus-${index}`,
           ),
         )}
+      {style === 'pongal' && <PongalTheme pathname={pathname} />}
       {style === 'vesak' && <VesakTheme pathname={pathname} />}
       <Greeting key={pathname} theme={theme} />
     </>
