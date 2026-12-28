@@ -2,7 +2,12 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import '@/shared/styles/globals.css';
 import { siteFonts } from '@/app/fonts';
-import { FestiveLayer, getFestiveTheme, sanityFestiveSource } from '@/features/festive';
+import {
+  FestiveAnnouncementBar,
+  FestiveLayer,
+  getFestiveTheme,
+  sanityFestiveSource,
+} from '@/features/festive';
 import { AppConfig } from '@/shared/config/AppConfig';
 
 export const metadata: Metadata = {
@@ -41,6 +46,9 @@ export default async function RootLayout({
         <a className="skip-link" href="#main">
           Skip to content
         </a>
+        {festiveTheme?.style === 'snow' && (
+          <FestiveAnnouncementBar message={festiveTheme.bannerText} />
+        )}
         {children}
         {festiveTheme && <FestiveLayer theme={festiveTheme} />}
       </body>
