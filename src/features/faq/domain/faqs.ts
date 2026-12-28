@@ -4,6 +4,45 @@ export interface FaqItem {
   answer: string;
 }
 
+export interface FaqDeckCard {
+  id: string;
+  src: string;
+  alt: string;
+  slotClass: string;
+  objectPosition: string;
+}
+
+export const faqDeckCards: readonly FaqDeckCard[] = [
+  {
+    id: 'faq-card-01',
+    src: '/assets/faq-cards/faq-card-01.jpg',
+    alt: 'Green crocodile streetwear and sneaker illustration',
+    slotClass: 'faq-deck-card--1',
+    objectPosition: 'center 35%',
+  },
+  {
+    id: 'faq-card-02',
+    src: '/assets/faq-cards/faq-card-02.jpg',
+    alt: 'Urban street-sign illustration on a yellow background',
+    slotClass: 'faq-deck-card--2',
+    objectPosition: 'center center',
+  },
+  {
+    id: 'faq-card-03',
+    src: '/assets/faq-cards/faq-card-03.jpg',
+    alt: 'Illustrated character with a white cat',
+    slotClass: 'faq-deck-card--3',
+    objectPosition: 'center 22%',
+  },
+  {
+    id: 'faq-card-04',
+    src: '/assets/faq-cards/faq-card-04.jpg',
+    alt: 'Yellow monster character illustration against a blue sky background',
+    slotClass: 'faq-deck-card--4',
+    objectPosition: 'center 25%',
+  },
+];
+
 export const faqSectionCopy = {
   eyebrow: 'FREQUENTLY ASKED QUESTIONS',
   headline: 'Everything you need to know before we build something great.',

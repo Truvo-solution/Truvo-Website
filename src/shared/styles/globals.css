@@ -4405,8 +4405,99 @@ img {
   line-height: 1.65;
 }
 
+/* Fanned 4-card visual deck + floating Ask a question pill */
+.faq-visual-deck {
+  position: relative;
+  margin-top: 38px;
+  width: 100%;
+  max-width: 344px;
+  height: 224px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.faq-deck-cards {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.faq-deck-card {
+  position: absolute;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--faq-black);
+  border: 1px solid rgba(8, 8, 8, 0.14);
+  box-shadow: 0 18px 38px rgba(8, 8, 8, 0.18);
+  transition: transform 420ms var(--faq-ease);
+}
+
+.faq-deck-card__img {
+  object-fit: cover;
+  display: block;
+}
+
+.faq-deck-card--1 {
+  left: 4px;
+  top: 26px;
+  width: 126px;
+  height: 152px;
+  transform: rotate(-10deg);
+  z-index: 1;
+}
+
+.faq-deck-card--2 {
+  left: 72px;
+  top: 4px;
+  width: 132px;
+  height: 162px;
+  transform: rotate(-3deg);
+  z-index: 2;
+}
+
+.faq-deck-card--3 {
+  right: 64px;
+  top: 52px;
+  width: 128px;
+  height: 156px;
+  transform: rotate(4deg);
+  z-index: 3;
+}
+
+.faq-deck-card--4 {
+  right: 4px;
+  top: 18px;
+  width: 126px;
+  height: 152px;
+  transform: rotate(10deg);
+  z-index: 2;
+}
+
+.faq-visual-deck:hover .faq-deck-card--1 {
+  transform: rotate(-14deg) translate(-6px, -2px);
+}
+
+.faq-visual-deck:hover .faq-deck-card--2 {
+  transform: rotate(-5deg) translate(-2px, -6px);
+}
+
+.faq-visual-deck:hover .faq-deck-card--3 {
+  transform: rotate(6deg) translate(2px, 4px);
+}
+
+.faq-visual-deck:hover .faq-deck-card--4 {
+  transform: rotate(14deg) translate(6px, -3px);
+}
+
 .faq-ask-pill {
-  margin-top: 30px;
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: calc(100% - 28px);
+  max-width: 268px;
   min-height: 46px;
   padding: 11px 18px;
   border: 1px solid rgba(8, 8, 8, 0.12);
@@ -4432,7 +4523,7 @@ img {
 .faq-ask-pill:hover,
 .faq-ask-pill:focus-visible {
   background: #ff471d;
-  transform: translateY(-2px);
+  transform: translate(-50%, calc(-50% - 2px));
   box-shadow: 0 18px 36px rgba(250, 48, 2, 0.42);
 }
 
@@ -4646,6 +4737,27 @@ img {
 }
 
 @media (max-width: 640px) {
+  .faq-visual-deck {
+    max-width: 300px;
+    height: 196px;
+    margin-top: 28px;
+  }
+  .faq-deck-card--1,
+  .faq-deck-card--4 {
+    width: 108px;
+    height: 132px;
+  }
+  .faq-deck-card--2 {
+    left: 60px;
+    width: 114px;
+    height: 140px;
+  }
+  .faq-deck-card--3 {
+    right: 54px;
+    top: 46px;
+    width: 110px;
+    height: 136px;
+  }
   .faq-trigger {
     gap: 16px;
   }

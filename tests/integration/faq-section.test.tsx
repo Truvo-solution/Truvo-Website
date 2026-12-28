@@ -1,10 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { FAQSection } from '@/features/faq';
-import { faqItems } from '@/features/faq/domain/faqs';
+import { faqDeckCards, faqItems } from '@/features/faq/domain/faqs';
 
 describe('TRUVO FAQSection', () => {
-  it('renders the TRUVO heading, every FAQ, the ask button, no stock images, and zero PLNTY copy', () => {
+  it('renders the TRUVO heading, every FAQ, the 4 fanned cards, the ask button, and zero PLNTY copy', () => {
     render(<FAQSection />);
 
     expect(screen.getByText('FREQUENTLY ASKED QUESTIONS')).toBeInTheDocument();
@@ -16,7 +16,10 @@ describe('TRUVO FAQSection', () => {
     ).toBeInTheDocument();
 
     expect(screen.getByRole('button', { name: 'Ask a question' })).toBeInTheDocument();
-    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('img')).toHaveLength(faqDeckCards.length);
+    for (const card of faqDeckCards) {
+      expect(screen.getByAltText(card.alt)).toBeInTheDocument();
+    }
 
     for (const item of faqItems) {
       expect(screen.getByRole('button', { name: item.question })).toBeInTheDocument();
