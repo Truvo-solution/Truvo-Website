@@ -12,6 +12,7 @@ import {
   createBrushedMetalRoughnessMap,
   createEnergyFilamentMaterial,
   createTruvoExtrudeGeometry,
+  createTruvoMarkShape,
   createStudioEnvironment,
   createStudioFloorMaterial,
   disposeObject3D,
@@ -344,22 +345,23 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
         const isPortraitMobile = isMobileViewport && h > w;
 
         if (isPortraitMobile) {
-          camera.fov = 50;
-          labelScaleMult = w <= 375 ? 1.04 : 1.1;
-          // Dynamically compute distance so [-3.05..+3.05] spans comfortably inside narrow portrait widths
+          // On portrait phones, zoom closely onto the central 3D Truvo infinity mark so the
+          // 3D model fills the full mobile screen behind the hero copy (outer orbits may crop).
+          camera.fov = 40;
+          labelScaleMult = w <= 375 ? 0.92 : 0.98;
           const halfTan = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
           baseOverviewCamZ = THREE.MathUtils.clamp(
-            3.15 / (halfTan * Math.max(camera.aspect, 0.44)),
-            12.2,
-            15.6,
+            1.65 / (halfTan * Math.max(camera.aspect, 0.42)),
+            5.8,
+            7.6,
           );
-          baseOverviewTargetY = -0.15;
+          baseOverviewTargetY = 0.0;
           camera.clearViewOffset();
         } else if (isMobileViewport) {
-          camera.fov = 42;
-          labelScaleMult = w < 640 ? 1.35 : 1.05;
-          baseOverviewCamZ = 9.6;
-          baseOverviewTargetY = 0.12;
+          camera.fov = 40;
+          labelScaleMult = w < 640 ? 1.05 : 1.0;
+          baseOverviewCamZ = 6.8;
+          baseOverviewTargetY = 0.0;
           camera.clearViewOffset();
         } else if (w >= 1200) {
           camera.fov = 36;
@@ -392,9 +394,9 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
         activeDisciplineRef.current === 'overview' ? baseOverviewCamZ : initialVantage.cam[2],
       );
 
-      // OrbitControls enabled on desktop/tablet; disabled on mobile full-bleed background so touch scroll & CTAs stay unobstructed
+      // OrbitControls enabled on both desktop and mobile (horizontal touch-drag rotates 3D; vertical swipe scrolls page via touch-action: pan-y)
       const controls = new OrbitControls(camera, renderer.domElement);
-      controls.enabled = !isMobileViewport;
+      controls.enabled = true;
       // OrbitControls blocks touch scrolling by default; a swipe over the 3D must scroll the page
       renderer.domElement.style.touchAction = 'pan-y';
       controls.enableDamping = true;
@@ -571,6 +573,77 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
 
       const coreCollar = new THREE.Mesh(new THREE.TorusGeometry(1.24, 0.01, 12, 96), chromeAccent);
       coreGroup.add(coreCollar);
+
+      // Mobile-only high-detail 3D TRUVO infinity sculptural accents (hidden on desktop >= 801px)
+      const mobileInfinityDetails = new THREE.Group();
+      mobileInfinityDetails.name = 'mobile-infinity-details';
+      mobileInfinityDetails.visible = isMobileViewport;
+      coreGroup.add(mobileInfinityDetails);
+
+      // 1. Precision machined chrome bevel rims framing front & back of the TRUVO infinity silhouette
+      const chromeRimGeo = createTruvoExtrudeGeometry({
+        scale: 0.00718,
+        depth: 0.022,
+        bevelThickness: 0.016,
+        bevelSize: 0.011,
+        bevelSegments: 5,
+      });
+      const frontChromeRim = new THREE.Mesh(chromeRimGeo, chromeAccent);
+      frontChromeRim.position.z = 0.16;
+      const backChromeRim = new THREE.Mesh(chromeRimGeo, chromeAccent);
+      backChromeRim.position.z = -0.16;
+      mobileInfinityDetails.add(frontChromeRim, backChromeRim);
+
+      // 2. Luminous TRUVO orange energy filaments tracing outer & inner infinity contours
+      const mobileMarkShape = createTruvoMarkShape(0.007);
+      const outerPts2D = mobileMarkShape.getSpacedPoints(96);
+      const innerPts2D = mobileMarkShape.holes[0]?.getSpacedPoints(84) ?? [];
+      const mobileInfinityFilamentMat = createEnergyFilamentMaterial({
+        color: BRAND_COLORS.orange,
+        baseColor: 0x6b1804,
+        speed: 0.52,
+        intensity: 1.35,
+      });
+
+      const addContourFilament = (pts2D: THREE.Vector2[], zOffset: number, radius: number) => {
+        if (pts2D.length < 4) return;
+        const pts3D = pts2D.slice(0, -1).map((v) => new THREE.Vector3(v.x, v.y, zOffset));
+        const curve = new THREE.CatmullRomCurve3(pts3D, true);
+        const tubeGeo = new THREE.TubeGeometry(curve, 112, radius, 8, true);
+        mobileInfinityDetails.add(new THREE.Mesh(tubeGeo, mobileInfinityFilamentMat));
+      };
+      addContourFilament(outerPts2D, 0.184, 0.012);
+      addContourFilament(outerPts2D, -0.184, 0.012);
+      addContourFilament(innerPts2D, 0.178, 0.009);
+      addContourFilament(innerPts2D, -0.178, 0.009);
+
+      // 3. Micro-machined precision pins along the infinity band (1 instanced draw call)
+      const pinSamples = 20;
+      const pinGeo = new THREE.CylinderGeometry(0.016, 0.016, 0.032, 8);
+      pinGeo.rotateX(Math.PI / 2);
+      const pinInst = new THREE.InstancedMesh(pinGeo, chromeAccent, pinSamples * 2);
+      const pinDummy = new THREE.Object3D();
+      for (let i = 0; i < pinSamples; i++) {
+        const oPt = outerPts2D[Math.floor((i / pinSamples) * (outerPts2D.length - 1))];
+        const iPt = innerPts2D[Math.floor((i / pinSamples) * Math.max(1, innerPts2D.length - 1))];
+        const mx = iPt ? (oPt.x + iPt.x) * 0.5 : oPt.x * 0.85;
+        const my = iPt ? (oPt.y + iPt.y) * 0.5 : oPt.y * 0.85;
+        pinDummy.position.set(mx, my, 0.185);
+        pinDummy.updateMatrix();
+        pinInst.setMatrixAt(i * 2, pinDummy.matrix);
+        pinDummy.position.set(mx, my, -0.185);
+        pinDummy.updateMatrix();
+        pinInst.setMatrixAt(i * 2 + 1, pinDummy.matrix);
+      }
+      pinInst.instanceMatrix.needsUpdate = true;
+      mobileInfinityDetails.add(pinInst);
+
+      // 4. Dedicated mobile specular & warm accent lights to sculpt the 3D infinity bevels
+      const mobileKeySpot = new THREE.PointLight(0xffffff, 4.8, 9.5, 2);
+      mobileKeySpot.position.set(-2.1, 2.4, 3.2);
+      const mobileWarmRim = new THREE.PointLight(BRAND_COLORS.orange, 6.5, 8.5, 2);
+      mobileWarmRim.position.set(2.3, -1.7, 2.7);
+      mobileInfinityDetails.add(mobileKeySpot, mobileWarmRim);
 
       // Architectural Orbital Rings connecting the ecosystem space
       const ringsGroup = new THREE.Group();
@@ -930,7 +1003,7 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
         cachedHeroHeight = Math.max(heroEl ? heroEl.offsetHeight : window.innerHeight, 1);
 
         applyCameraFraming(nextW, nextH);
-        controls.enabled = !isMobileViewport;
+        controls.enabled = true;
         if (isMobileViewport && !flightActive) {
           camera.position.set(0, 0.25, baseOverviewCamZ);
           controls.target.set(0, baseOverviewTargetY, 0);
@@ -943,6 +1016,7 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
           Math.max(1, Math.floor(nextH * 0.5)),
         );
         refreshRect();
+        mobileInfinityDetails.visible = isMobileViewport;
         // Resizing clears the canvas; a stopped scene has to be drawn again
         if (frozen) drawFrame();
       });
@@ -1172,8 +1246,11 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
         }
         packetInst.instanceMatrix.needsUpdate = true;
 
-        // Update floor shader
+        // Update floor shader & mobile infinity contour filament
         floorMat.uniforms.uTime.value = elapsed;
+        if (mobileInfinityDetails.visible) {
+          mobileInfinityFilamentMat.uniforms.uTime.value = elapsed;
+        }
 
         // Update subtle ambient orbital particles
         for (let i = 0; i < pCount; i++) {

@@ -20,6 +20,7 @@ export const AppConfig = {
   socialProfiles: [
     { label: 'Facebook', href: 'https://www.facebook.com/people/Truvo/61597254118767/' },
     { label: 'Instagram', href: 'https://www.instagram.com/truvohq/' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/company/truvosolution' },
   ],
   navigation: [
     { label: 'Services', href: '#services' },
