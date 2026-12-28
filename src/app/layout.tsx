@@ -3,10 +3,13 @@ import type { ReactNode } from 'react';
 import '@/shared/styles/globals.css';
 import { siteFonts } from '@/app/fonts';
 import {
+  DeepavaliAnnouncementBar,
   FestiveAnnouncementBar,
   FestiveLayer,
   getFestiveTheme,
+  PongalAnnouncementBar,
   sanityFestiveSource,
+  VesakAnnouncementBar,
 } from '@/features/festive';
 import { AppConfig } from '@/shared/config/AppConfig';
 
@@ -49,6 +52,9 @@ export default async function RootLayout({
         {festiveTheme?.style === 'snow' && (
           <FestiveAnnouncementBar message={festiveTheme.bannerText} />
         )}
+        {festiveTheme?.style === 'pongal' && <PongalAnnouncementBar />}
+        {festiveTheme?.style === 'deepavali' && <DeepavaliAnnouncementBar />}
+        {festiveTheme?.style === 'vesak' && <VesakAnnouncementBar />}
         {children}
         {festiveTheme && <FestiveLayer theme={festiveTheme} />}
       </body>

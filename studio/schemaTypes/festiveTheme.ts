@@ -5,6 +5,7 @@ const styles = [
   { title: 'Christmas and New Year (snow, Santa hat)', value: 'snow' },
   { title: 'Pongal (marigold petals, pongal pot)', value: 'pongal' },
   { title: 'Deepavali (golden sparks, oil lamp)', value: 'deepavali' },
+  { title: 'Vesak (Illuminated Lanterns, Lotus Petals & Bodhi Leaves)', value: 'vesak' },
   { title: 'Greeting only', value: 'greeting' },
 ];
 

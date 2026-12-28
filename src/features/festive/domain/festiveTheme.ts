@@ -5,7 +5,7 @@ const isoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const themeRow = z.object({
   _id: z.string().min(1),
   enabled: z.literal(true),
-  style: z.enum(['snow', 'pongal', 'deepavali', 'greeting']),
+  style: z.enum(['snow', 'pongal', 'deepavali', 'vesak', 'greeting']),
   startDate: isoDay,
   endDate: isoDay,
   greeting: z.string().trim().max(80).nullish(),

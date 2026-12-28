@@ -34,6 +34,28 @@ export function FestiveOrnament({ style }: { style: Exclude<FestiveStyle, 'greet
           <path d="M3 19h34l-.7 3H3.7z" fill="#e07a35" />
         </>
       )}
+      {style === 'vesak' && (
+        <>
+          <line x1="20" y1="0" x2="20" y2="5" stroke="#e6b653" strokeWidth="1.2" />
+          <polygon
+            points="20,4 27,8 30,14 27,20 20,24 13,20 10,14 13,8"
+            fill="#fff3c5"
+            stroke="#e6b653"
+            strokeWidth="1.2"
+          />
+          <polygon
+            points="20,8 25,14 20,20 15,14"
+            fill="#ffd65a"
+            stroke="#de8100"
+            strokeWidth="0.8"
+          />
+          <circle cx="20" cy="14" r="2.2" fill="#fffbe8" />
+          <path
+            d="M17 24l-1.2 7h2.1l.9-7zm3 0l-.6 8h1.2l-.6-8zm3 0l.9 7h2.1l-1.2-7z"
+            fill="#ffaa19"
+          />
+        </>
+      )}
     </svg>
   );
 }

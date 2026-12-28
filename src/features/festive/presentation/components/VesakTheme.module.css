@@ -1,0 +1,270 @@
+/* Scoped Sri Lankan Vesak website-wide decorative layers */
+
+.heroLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.footerLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+/* Subtle Vesak Full Moon in upper-right hero background */
+.moonWrap {
+  position: absolute;
+  top: clamp(72px, 10vh, 118px);
+  right: clamp(28px, 6vw, 108px);
+  width: clamp(130px, 14vw, 200px);
+  height: clamp(130px, 14vw, 200px);
+  opacity: 0.42;
+  pointer-events: none;
+  animation: moonBreathe 8.5s ease-in-out infinite;
+}
+
+.moonSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Hanging Vesak Lanterns suspended from outer section boundaries */
+.lanternAnchor {
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+}
+
+.heroLanternLeftOuter {
+  left: clamp(10px, 2vw, 34px);
+  width: clamp(66px, 6.2vw, 96px);
+}
+
+.heroLanternLeftInner {
+  left: clamp(76px, 8.2vw, 128px);
+  width: clamp(54px, 4.8vw, 76px);
+}
+
+.heroLanternRightOuter {
+  right: clamp(10px, 2vw, 34px);
+  width: clamp(64px, 5.8vw, 92px);
+}
+
+.footerLanternRight {
+  right: clamp(14px, 2.6vw, 44px);
+  width: clamp(56px, 5vw, 82px);
+}
+
+.lanternSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Restrained Buddhist flag decorative ribbons (බෞද්ධ කොඩි) */
+.ribbonWrap {
+  position: absolute;
+  top: 0;
+  width: clamp(140px, 14vw, 210px);
+  height: 44px;
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+.ribbonHeroLeft {
+  left: 0;
+}
+
+.ribbonHeroRight {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.ribbonFooterLeft {
+  left: clamp(10px, 2.2vw, 36px);
+  opacity: 0.68;
+}
+
+.ribbonSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ribbonFlag {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: flagWave 4.8s ease-in-out infinite;
+}
+
+.ribbonFlagAlt {
+  animation-duration: 5.4s;
+  animation-delay: 0.9s;
+}
+
+/* Decorative Lotus Flowers & Traditional Sri Lankan Pahan (පහන්) Oil Lamps */
+.cornerCluster {
+  position: absolute;
+  bottom: clamp(14px, 2.4vh, 28px);
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.cornerLeft {
+  left: clamp(14px, 2.4vw, 40px);
+}
+
+.cornerRight {
+  right: clamp(14px, 2.4vw, 40px);
+}
+
+.lotusDecor {
+  width: clamp(42px, 4vw, 62px);
+  height: auto;
+  opacity: 0.84;
+  animation: lotusFloat 6.2s ease-in-out infinite;
+}
+
+.pahanDecor {
+  width: clamp(32px, 3vw, 44px);
+  height: auto;
+  opacity: 0.92;
+}
+
+@keyframes moonBreathe {
+  0%,
+  100% {
+    opacity: 0.36;
+    transform: scale(0.985);
+  }
+  50% {
+    opacity: 0.48;
+    transform: scale(1.015);
+  }
+}
+
+@keyframes flagWave {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.8deg);
+  }
+}
+
+@keyframes lotusFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .moonWrap {
+    width: 112px;
+    height: 112px;
+    top: 76px;
+    right: 24px;
+    opacity: 0.35;
+  }
+
+  .heroLanternLeftInner {
+    display: none;
+  }
+
+  .heroLanternLeftOuter {
+    width: 58px;
+  }
+
+  .heroLanternRightOuter {
+    width: 56px;
+  }
+
+  .ribbonWrap {
+    width: 132px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .moonWrap {
+    width: 74px;
+    height: 74px;
+    top: 68px;
+    right: 16px;
+    opacity: 0.28;
+  }
+
+  .heroLanternLeftOuter {
+    width: 42px;
+    left: 6px;
+  }
+
+  .heroLanternRightOuter {
+    width: 40px;
+    right: 6px;
+  }
+
+  .ribbonHeroRight,
+  .footerLanternRight {
+    display: none;
+  }
+
+  .ribbonWrap {
+    width: 104px;
+    opacity: 0.65;
+  }
+
+  .cornerCluster {
+    bottom: 10px;
+    gap: 5px;
+  }
+
+  .cornerRight {
+    display: none;
+  }
+
+  .lotusDecor {
+    width: 34px;
+  }
+
+  .pahanDecor {
+    width: 26px;
+  }
+}
+
+@media (max-width: 430px) {
+  .heroLanternRightOuter,
+  .ribbonHeroLeft {
+    display: none;
+  }
+
+  .heroLanternLeftOuter {
+    width: 36px;
+    left: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moonWrap,
+  .ribbonFlag,
+  .lotusDecor {
+    animation: none;
+  }
+}

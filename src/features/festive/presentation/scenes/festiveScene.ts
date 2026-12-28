@@ -46,11 +46,60 @@ interface Surface {
   dirty: boolean;
 }
 
+interface FireworkSpark {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  age: number;
+  life: number;
+  size: number;
+  color: string;
+}
+
+const FIREWORK_COLORS = ['#ffd43b', '#ff9d3c', '#fff4a3', '#ff7029'] as const;
+
 const COLORS: Record<Exclude<FestiveStyle, 'greeting'>, readonly string[]> = {
   snow: ['#ffffff', '#dfe9f5'],
   pongal: ['#ff8a1f', '#ffb52e', '#f45d12'],
   deepavali: ['#ffd27a', '#ff9d3c', '#fff1c9'],
+  vesak: ['#fffdf5', '#f5c6d8', '#73924c', '#d8bb65', '#f8e4a0'],
 };
+
+interface VesakPetal {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  angle: number;
+  vAngle: number;
+  phase: number;
+  tone: string;
+}
+
+interface VesakBodhiLeaf {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  angle: number;
+  vAngle: number;
+  phase: number;
+  fill: string;
+  vein: string;
+}
+
+interface VesakGoldMote {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  phase: number;
+  sparkle: boolean;
+}
 
 export function createFestiveScene(
   sky: HTMLCanvasElement,
@@ -61,6 +110,11 @@ export function createFestiveScene(
   const colors = COLORS[style];
   const flights = new Set<Flight>();
   let particles: Particle[] = [];
+  let fireworks: FireworkSpark[] = [];
+  let vesakPetals: VesakPetal[] = [];
+  let vesakLeaves: VesakBodhiLeaf[] = [];
+  let vesakMotes: VesakGoldMote[] = [];
+  let nextFireworkIn = 0.6;
   let width = 0;
   let height = 0;
   let falling = false;
@@ -93,7 +147,64 @@ export function createFestiveScene(
     if (falling) fill();
   };
 
+  const spawnVesakPetal = (anywhere: boolean): VesakPetal => {
+    const mobile = width <= 768;
+    return {
+      x: Math.random() * width,
+      y: anywhere ? Math.random() * height : -18 - Math.random() * 24,
+      vx: (Math.random() - 0.5) * 14,
+      vy: (mobile ? 22 : 28) + Math.random() * 20,
+      size: (mobile ? 5.5 : 7.5) + Math.random() * (mobile ? 5 : 8.5),
+      angle: Math.random() * Math.PI * 2,
+      vAngle: (Math.random() - 0.5) * 0.9,
+      phase: Math.random() * Math.PI * 2,
+      tone: Math.random() < 0.28 ? '#f5c6d8' : Math.random() < 0.5 ? '#fff8e7' : '#fffdf5',
+    };
+  };
+
+  const spawnVesakLeaf = (anywhere: boolean): VesakBodhiLeaf => {
+    const mobile = width <= 768;
+    const golden = Math.random() < 0.45;
+    return {
+      x: Math.random() * width,
+      y: anywhere ? Math.random() * height : -26 - Math.random() * 30,
+      vx: (Math.random() - 0.5) * 10,
+      vy: (mobile ? 15 : 19) + Math.random() * 14,
+      size: (mobile ? 9 : 12) + Math.random() * (mobile ? 4 : 6),
+      angle: (Math.random() - 0.5) * 0.8,
+      vAngle: (Math.random() - 0.5) * 0.45,
+      phase: Math.random() * Math.PI * 2,
+      fill: golden ? '#d8bb65' : '#73924c',
+      vein: golden ? '#fff3c7' : '#a8c27c',
+    };
+  };
+
+  const spawnVesakMote = (anywhere: boolean): VesakGoldMote => {
+    const mobile = width <= 768;
+    return {
+      x: Math.random() * width,
+      y: anywhere ? Math.random() * height : height + 10 + Math.random() * 20,
+      vx: (Math.random() - 0.5) * 8,
+      vy: -(10 + Math.random() * 16),
+      size: (mobile ? 1.1 : 1.3) + Math.random() * (mobile ? 1.6 : 2.3),
+      phase: Math.random() * Math.PI * 2,
+      sparkle: Math.random() < 0.26,
+    };
+  };
+
   const fill = () => {
+    if (style === 'vesak') {
+      const mobile = width <= 768;
+      const tablet = width > 768 && width <= 1024;
+      const petalCount = Math.max(4, Math.round((mobile ? 6 : tablet ? 9 : 14) * share));
+      const leafCount = Math.max(2, Math.round((mobile ? 3 : tablet ? 4 : 6) * share));
+      const moteCount = Math.max(4, Math.round((mobile ? 6 : tablet ? 10 : 16) * share));
+      vesakPetals = Array.from({ length: petalCount }, () => spawnVesakPetal(true));
+      vesakLeaves = Array.from({ length: leafCount }, () => spawnVesakLeaf(true));
+      vesakMotes = Array.from({ length: moteCount }, () => spawnVesakMote(true));
+      particles = [];
+      return;
+    }
     const maxParticles = width <= 800 ? 44 : 70;
     const count = Math.max(
       18,
@@ -149,9 +260,164 @@ export function createFestiveScene(
     }
   };
 
+  const spawnFirework = () => {
+    const cx = width * (0.1 + Math.random() * 0.8);
+    const cy = height * (0.12 + Math.random() * 0.36);
+    const count = width <= 800 ? 16 : 22;
+    const baseHue = FIREWORK_COLORS[Math.floor(Math.random() * FIREWORK_COLORS.length)]!;
+    for (let i = 0; i < count; i += 1) {
+      const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.18;
+      const speed = (width <= 800 ? 64 : 92) + Math.random() * 68;
+      fireworks.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        age: 0,
+        life: 1.05 + Math.random() * 0.45,
+        size: 1.5 + Math.random() * 1.1,
+        color: i % 3 === 0 ? '#fff9d6' : baseHue,
+      });
+    }
+  };
+
+  const paintVesakSky = (seconds: number) => {
+    if (!context) return;
+    const t = ticks * 0.016;
+    const wind = Math.sin(t * 0.35) * 10 + Math.sin(t * 0.85) * 4;
+
+    // 1. Rising golden light particles & subtle 4-point sparkles
+    for (const mote of vesakMotes) {
+      mote.x += (mote.vx + Math.sin(t * 0.7 + mote.phase) * 5) * seconds;
+      mote.y += mote.vy * seconds;
+      if (mote.y < -12) Object.assign(mote, spawnVesakMote(false));
+      if (mote.x < -12) mote.x = width + 10;
+      if (mote.x > width + 12) mote.x = -10;
+
+      const edgeFade = Math.min(1, Math.min(mote.y / 60, (height - mote.y) / 60));
+      const twinkle = 0.45 + 0.55 * Math.sin(t * 2.1 + mote.phase);
+      const alpha = Math.max(0, edgeFade * twinkle * 0.72);
+      if (alpha <= 0.02) continue;
+
+      context.save();
+      context.globalAlpha = alpha;
+      context.fillStyle = '#fff3c7';
+      context.shadowColor = '#f8e4a0';
+      context.shadowBlur = mote.size * 3;
+
+      if (mote.sparkle) {
+        const r = mote.size * 1.9;
+        context.beginPath();
+        context.moveTo(mote.x, mote.y - r);
+        context.quadraticCurveTo(mote.x, mote.y, mote.x + r, mote.y);
+        context.quadraticCurveTo(mote.x, mote.y, mote.x, mote.y + r);
+        context.quadraticCurveTo(mote.x, mote.y, mote.x - r, mote.y);
+        context.quadraticCurveTo(mote.x, mote.y, mote.x, mote.y - r);
+        context.fill();
+      } else {
+        context.beginPath();
+        context.arc(mote.x, mote.y, mote.size, 0, Math.PI * 2);
+        context.fill();
+      }
+      context.restore();
+    }
+
+    // 2. Falling white & pale-pink lotus petals
+    for (const petal of vesakPetals) {
+      const flutter = Math.sin(t * 1.6 + petal.phase);
+      petal.x += (petal.vx + wind * 0.65 + flutter * 14) * seconds;
+      petal.y += petal.vy * seconds;
+      petal.angle += (petal.vAngle + flutter * 0.35) * seconds;
+      if (petal.y > height + 22) Object.assign(petal, spawnVesakPetal(false));
+      if (petal.x < -24) petal.x = width + 18;
+      if (petal.x > width + 24) petal.x = -18;
+
+      const fadeIn = Math.min(1, (petal.y + 18) / 70);
+      const fadeOut = Math.min(1, (height + 22 - petal.y) / 90);
+      const alpha = Math.max(0, Math.min(fadeIn, fadeOut) * 0.82);
+      if (alpha <= 0.02) continue;
+
+      const s = petal.size;
+      const tilt = 0.58 + 0.42 * Math.abs(Math.cos(t * 1.4 + petal.phase));
+      context.save();
+      context.translate(petal.x, petal.y);
+      context.rotate(petal.angle);
+      context.scale(1, tilt);
+      context.globalAlpha = alpha;
+      context.fillStyle = petal.tone;
+      context.strokeStyle = 'rgba(230, 182, 83, 0.35)';
+      context.lineWidth = 0.6;
+      context.beginPath();
+      // Elongated curved lotus petal silhouette
+      context.moveTo(0, -s);
+      context.bezierCurveTo(s * 0.56, -s * 0.48, s * 0.46, s * 0.48, 0, s * 0.85);
+      context.bezierCurveTo(-s * 0.46, s * 0.48, -s * 0.56, -s * 0.48, 0, -s);
+      context.closePath();
+      context.fill();
+      context.stroke();
+      context.restore();
+    }
+
+    // 3. Floating heart-shaped Bodhi leaves (බෝ කොළ) with tapered drip-tip
+    for (const leaf of vesakLeaves) {
+      const sway = Math.sin(t * 0.95 + leaf.phase);
+      leaf.x += (leaf.vx + wind * 0.5 + sway * 18) * seconds;
+      leaf.y += leaf.vy * seconds;
+      leaf.angle += (leaf.vAngle + sway * 0.22) * seconds;
+      if (leaf.y > height + 32) Object.assign(leaf, spawnVesakLeaf(false));
+      if (leaf.x < -30) leaf.x = width + 24;
+      if (leaf.x > width + 30) leaf.x = -24;
+
+      const fadeIn = Math.min(1, (leaf.y + 26) / 80);
+      const fadeOut = Math.min(1, (height + 32 - leaf.y) / 100);
+      const alpha = Math.max(0, Math.min(fadeIn, fadeOut) * 0.72);
+      if (alpha <= 0.02) continue;
+
+      const s = leaf.size;
+      const flutterScale = 0.72 + 0.28 * Math.cos(t * 1.1 + leaf.phase);
+      context.save();
+      context.translate(leaf.x, leaf.y);
+      context.rotate(leaf.angle);
+      context.scale(flutterScale, 1);
+      context.globalAlpha = alpha;
+      context.fillStyle = leaf.fill;
+      context.beginPath();
+      // Authentic heart-shaped Bodhi leaf with elongated narrow tip
+      context.moveTo(0, -s * 0.62);
+      context.bezierCurveTo(s * 0.52, -s * 1.05, s * 1.02, -s * 0.35, s * 0.55, s * 0.35);
+      context.bezierCurveTo(s * 0.22, s * 0.75, s * 0.06, s * 1.05, 0, s * 1.38);
+      context.bezierCurveTo(-s * 0.06, s * 1.05, -s * 0.22, s * 0.75, -s * 0.55, s * 0.35);
+      context.bezierCurveTo(-s * 1.02, -s * 0.35, -s * 0.52, -s * 1.05, 0, -s * 0.62);
+      context.closePath();
+      context.fill();
+
+      // Fine midrib & delicate lateral veins
+      context.strokeStyle = leaf.vein;
+      context.lineWidth = 0.65;
+      context.beginPath();
+      context.moveTo(0, -s * 0.58);
+      context.lineTo(0, s * 1.15);
+      context.moveTo(0, -s * 0.15);
+      context.lineTo(s * 0.38, -s * 0.32);
+      context.moveTo(0, -s * 0.15);
+      context.lineTo(-s * 0.38, -s * 0.32);
+      context.moveTo(0, s * 0.22);
+      context.lineTo(s * 0.32, s * 0.08);
+      context.moveTo(0, s * 0.22);
+      context.lineTo(-s * 0.32, s * 0.08);
+      context.stroke();
+      context.restore();
+    }
+    context.globalAlpha = 1;
+  };
+
   const paintSky = (seconds: number) => {
     if (!context) return;
     context.clearRect(0, 0, width, height);
+    if (style === 'vesak') {
+      paintVesakSky(seconds);
+      return;
+    }
     const targets = [...surfaces]
       .filter((surface) => surface.visible)
       .map((surface) => ({ surface, rect: surface.canvas.getBoundingClientRect() }));
@@ -204,6 +470,43 @@ export function createFestiveScene(
       context.fill();
     });
     context.globalAlpha = 1;
+
+    if (style === 'deepavali') {
+      nextFireworkIn -= seconds;
+      if (nextFireworkIn <= 0 && fireworks.length < 48) {
+        spawnFirework();
+        nextFireworkIn = 1.8 + Math.random() * 1.2;
+      }
+      fireworks = fireworks.filter((spark) => {
+        spark.age += seconds;
+        if (spark.age >= spark.life) return false;
+        const drag = Math.exp(-2.0 * seconds);
+        spark.vx *= drag;
+        spark.vy = spark.vy * drag + 48 * seconds;
+        spark.x += spark.vx * seconds;
+        spark.y += spark.vy * seconds;
+        const tailX = spark.x - spark.vx * 0.045;
+        const tailY = spark.y - spark.vy * 0.045;
+        const progress = spark.age / spark.life;
+        const alpha =
+          progress < 0.16 ? progress / 0.16 : Math.pow(1 - (progress - 0.16) / 0.84, 1.4);
+        context.strokeStyle = spark.color;
+        context.fillStyle = spark.color;
+        context.globalAlpha = Math.max(0, alpha * 0.92);
+        context.lineWidth = spark.size;
+        context.lineCap = 'round';
+        context.beginPath();
+        context.moveTo(tailX, tailY);
+        context.lineTo(spark.x, spark.y);
+        context.stroke();
+        context.beginPath();
+        context.arc(spark.x, spark.y, spark.size * 0.85, 0, Math.PI * 2);
+        context.fill();
+        return true;
+      });
+      context.globalAlpha = 1;
+    }
+
     for (const { ball, x, y } of flights) {
       paintStack(context, { x, balls: [ball] }, y + ball.radius);
     }
@@ -481,6 +784,7 @@ export function createFestiveScene(
 
   const destroy = () => {
     stop();
+    fireworks = [];
     window.removeEventListener('resize', resize);
     document.removeEventListener('visibilitychange', start);
     surfaces.clear();
