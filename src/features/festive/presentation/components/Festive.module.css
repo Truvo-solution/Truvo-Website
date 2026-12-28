@@ -225,7 +225,84 @@
 
 @media (prefers-reduced-motion: reduce) {
   .diyaSmoke,
-  .diyaBurst {
+  .diyaBurst,
+  .lotusBurst {
     animation: none;
+  }
+}
+
+/* Row of interactive Vesak lotus flowers resting along the top edge of cards */
+.lotusSurface {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.lotusRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-evenly;
+  padding-inline: clamp(6px, 1.8vw, 18px);
+  margin-bottom: -3px;
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+
+.lotusBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.2s ease;
+}
+
+.lotusBtn:hover,
+.lotusBtn:focus-visible {
+  transform: translateY(-2px);
+}
+
+.lotusSvg {
+  width: 40px;
+  height: 30px;
+  overflow: visible;
+  display: block;
+}
+
+.lotusBurst {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: diyaSparkPop 0.52s ease-out forwards;
+}
+
+@media (max-width: 820px) {
+  .lotusBtnDesktopOnly {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .lotusBtnTabletUp {
+    display: none;
+  }
+
+  .lotusBtn {
+    width: 36px;
+  }
+
+  .lotusSvg {
+    width: 34px;
+    height: 26px;
   }
 }
