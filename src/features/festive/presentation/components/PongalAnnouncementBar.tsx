@@ -324,7 +324,10 @@ function PongalClusterSvg({ side, registerRef }: PongalClusterSvgProps) {
   );
 }
 
-export function PongalAnnouncementBar() {
+export const DEFAULT_PONGAL_BANNER_TEXT = 'HAPPY THAI PONGAL';
+
+export function PongalAnnouncementBar({ message }: { message?: string }) {
+  const displayText = message?.trim() || DEFAULT_PONGAL_BANNER_TEXT;
   const barRef = useRef<HTMLDivElement>(null);
   const swingRefs = useRef<Array<SVGGElement | null>>([]);
 
@@ -487,7 +490,7 @@ export function PongalAnnouncementBar() {
       {/* Centered Champagne-Gold Message + Traditional Golden Sun Symbols */}
       <div className={styles.messageWrap}>
         <GoldenSunIcon />
-        <p className={styles.message}>HAPPY THAI PONGAL</p>
+        <p className={styles.message}>{displayText}</p>
         <GoldenSunIcon />
       </div>
 

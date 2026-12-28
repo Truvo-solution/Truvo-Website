@@ -58,9 +58,8 @@ export const festiveThemeType = defineType({
       title: 'Top announcement banner text',
       type: 'string',
       description:
-        'Shown in the Christmas & New Year banner above the navbar. Leave empty for "MERRY CHRISTMAS & HAPPY NEW YEAR".',
-      initialValue: 'MERRY CHRISTMAS & HAPPY NEW YEAR',
-      hidden: ({ document }) => document?.style !== 'snow',
+        'Custom text shown in the top festive announcement banner above the navbar. Leave empty to use the festival default (e.g. "MERRY CHRISTMAS & HAPPY NEW YEAR", "HAPPY THAI PONGAL", "HAPPY DIWALI", "HAPPY VESAK").',
+      hidden: ({ document }) => !document?.style || document.style === 'greeting',
       validation: (rule) => rule.max(80),
     }),
   ],

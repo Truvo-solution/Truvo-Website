@@ -302,7 +302,10 @@ function DeepavaliClusterSvg({ side, registerFlame }: DeepavaliClusterProps) {
   );
 }
 
-export function DeepavaliAnnouncementBar() {
+export const DEFAULT_DEEPAVALI_BANNER_TEXT = 'HAPPY DIWALI';
+
+export function DeepavaliAnnouncementBar({ message }: { message?: string }) {
+  const displayText = message?.trim() || DEFAULT_DEEPAVALI_BANNER_TEXT;
   const barRef = useRef<HTMLDivElement>(null);
   const flameRefs = useRef<FlameDomRefs[]>(
     Array.from({ length: TOTAL_LAMPS }, () => ({
@@ -446,7 +449,7 @@ export function DeepavaliAnnouncementBar() {
       {/* Centered Champagne-Gold Greeting + Golden Sparkling Stars */}
       <div className={styles.messageWrap}>
         <SparklingStar />
-        <p className={styles.message}>HAPPY DIWALI</p>
+        <p className={styles.message}>{displayText}</p>
         <SparklingStar right />
       </div>
 

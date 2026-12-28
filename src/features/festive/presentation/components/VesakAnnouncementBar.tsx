@@ -164,7 +164,10 @@ function GoldenLotusOutline({ className }: { className?: string }) {
  * Deep midnight-blue alternating stripes, champagne-gold HAPPY VESAK greeting flanked by
  * golden outlined lotus flowers, and 6 physics-driven Atapattam Vesak lanterns.
  */
-export function VesakAnnouncementBar() {
+export const DEFAULT_VESAK_BANNER_TEXT = 'HAPPY VESAK';
+
+export function VesakAnnouncementBar({ message }: { message?: string }) {
+  const displayText = message?.trim() || DEFAULT_VESAK_BANNER_TEXT;
   const barRef = useRef<HTMLDivElement>(null);
   const slotRefs = useRef<Array<HTMLDivElement | null>>([]);
   const bodyRefs = useRef<Array<SVGGElement | null>>([]);
@@ -371,7 +374,7 @@ export function VesakAnnouncementBar() {
       {/* Central greeting flanked by golden outlined lotus flowers */}
       <div className={styles.messageWrap}>
         <GoldenLotusOutline className={styles.lotusIcon} />
-        <p className={styles.message}>HAPPY VESAK</p>
+        <p className={styles.message}>{displayText}</p>
         <GoldenLotusOutline className={`${styles.lotusIcon} ${styles.lotusIconRight}`} />
       </div>
 

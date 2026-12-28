@@ -211,6 +211,11 @@ export function createFestiveScene(
       Math.round(Math.min(maxParticles, (width * height) / 14000) * share),
     );
     particles = Array.from({ length: count }, () => spawn(true));
+    if (style === 'pongal') {
+      const mobile = width <= 768;
+      const moteCount = Math.max(5, Math.round((mobile ? 6 : 14) * share));
+      vesakMotes = Array.from({ length: moteCount }, () => spawnVesakMote(true));
+    }
   };
 
   const burst = (x: number, y: number, amount: number) => {
@@ -470,6 +475,31 @@ export function createFestiveScene(
       context.fill();
     });
     context.globalAlpha = 1;
+
+    if (style === 'pongal') {
+      const t = ticks * 0.016;
+      for (const mote of vesakMotes) {
+        mote.x += (mote.vx + Math.sin(t * 0.65 + mote.phase) * 5) * seconds;
+        mote.y += mote.vy * seconds;
+        if (mote.y < -12) Object.assign(mote, spawnVesakMote(false));
+        if (mote.x < -12) mote.x = width + 10;
+        if (mote.x > width + 12) mote.x = -10;
+        const edgeFade = Math.min(1, Math.min(mote.y / 60, (height - mote.y) / 60));
+        const twinkle = 0.45 + 0.55 * Math.sin(t * 2.2 + mote.phase);
+        const alpha = Math.max(0, edgeFade * twinkle * 0.68);
+        if (alpha <= 0.02) continue;
+        context.save();
+        context.globalAlpha = alpha;
+        context.fillStyle = '#fff3c7';
+        context.shadowColor = '#ffd978';
+        context.shadowBlur = mote.size * 3;
+        context.beginPath();
+        context.arc(mote.x, mote.y, mote.size, 0, Math.PI * 2);
+        context.fill();
+        context.restore();
+      }
+      context.globalAlpha = 1;
+    }
 
     if (style === 'deepavali') {
       nextFireworkIn -= seconds;
