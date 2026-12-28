@@ -203,7 +203,7 @@ export default function ApproachSystemScene3D({
 
     const renderer = new THREE.WebGLRenderer({
       antialias: !profile.enableBloom || isLightGpu,
-      powerPreference: 'default',
+      powerPreference: 'high-performance',
       alpha: false,
     });
     renderer.setPixelRatio(Math.min(profile.dpr, isLightGpu ? 1.25 : 1.5));

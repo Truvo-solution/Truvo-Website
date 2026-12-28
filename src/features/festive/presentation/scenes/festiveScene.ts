@@ -5,11 +5,9 @@ import { SnowPile, type Snowball, type SnowStack } from './snowPile';
 export const PILE_HEIGHT = 92;
 export const PILE_OVERLAP = 4;
 
-const FRAME_MS = 1000 / 30;
-const SLOW_FRAME_MS = 26;
+const FRAME_MS = 1000 / 60;
+const SLOW_FRAME_MS = 45;
 const FRAMES_PER_CHECK = 60;
-/** How long the page is watched before any snow falls. */
-const TRIAL_MS = 1000;
 const TAP_DISTANCE = 6;
 /** Moving this far up lifts the ball off the card. */
 const LIFT_DISTANCE = 20;
@@ -96,7 +94,11 @@ export function createFestiveScene(
   };
 
   const fill = () => {
-    const count = Math.round(Math.min(70, (width * height) / 18000) * share);
+    const maxParticles = width <= 800 ? 44 : 70;
+    const count = Math.max(
+      18,
+      Math.round(Math.min(maxParticles, (width * height) / 14000) * share),
+    );
     particles = Array.from({ length: count }, () => spawn(true));
   };
 
@@ -302,45 +304,22 @@ export function createFestiveScene(
   const lighten = () => {
     if (share > 0.5) {
       share = 0.5;
-      particles = particles.slice(0, Math.ceil(particles.length / 2));
-      return;
+      particles = particles.slice(0, Math.max(16, Math.ceil(particles.length / 2)));
     }
-    falling = false;
-    particles = particles.filter((particle) => particle.loose);
   };
 
   const start = () => {
     stop();
-    if (!document.hidden) animate();
-  };
-
-  // A device that is already busy with the page itself never gets falling snow.
-  let trial = 0;
-  let trialStart = 0;
-  let trialFrames = 0;
-  const watch = (now: number) => {
-    if (document.hidden) trialStart = 0;
-    else if (!trialStart) {
-      trialStart = now;
-      trialFrames = 0;
-    } else {
-      trialFrames += 1;
-      if (now - trialStart >= TRIAL_MS) {
-        trial = 0;
-        falling = Boolean(context) && (now - trialStart) / trialFrames <= SLOW_FRAME_MS;
-        if (falling) {
-          fill();
-          animate();
-        }
-        return;
-      }
-    }
-    trial = requestAnimationFrame(watch);
+    if (!document.hidden && (falling || flights.size > 0 || particles.length > 0)) animate();
   };
 
   sky.hidden = true;
   resize();
-  trial = requestAnimationFrame(watch);
+  falling = Boolean(context);
+  if (falling) {
+    fill();
+    if (!document.hidden) animate();
+  }
   window.addEventListener('resize', resize);
   document.addEventListener('visibilitychange', start);
 
@@ -501,7 +480,6 @@ export function createFestiveScene(
   };
 
   const destroy = () => {
-    cancelAnimationFrame(trial);
     stop();
     window.removeEventListener('resize', resize);
     document.removeEventListener('visibilitychange', start);

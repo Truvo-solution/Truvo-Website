@@ -19,7 +19,7 @@ export function FestiveLayer({ theme }: { theme: FestiveTheme }) {
       timer = setTimeout(() => {
         // A cached page can outlive the last day, so the visitor's clock decides too.
         if (isThemeActive(theme, new Date())) setReady(true);
-      }, 1200);
+      }, 400);
     };
     if (document.readyState === 'complete') show();
     else window.addEventListener('load', show, { once: true });
