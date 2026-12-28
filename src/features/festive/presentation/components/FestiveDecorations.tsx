@@ -9,6 +9,7 @@ import type { FestiveTheme } from '@/features/festive/domain/festiveTheme';
 import { createFestiveScene, type FestiveScene } from '../scenes/festiveScene';
 import { DiyaCardRow } from './DiyaCardRow';
 import { FestiveOrnament } from './FestiveOrnament';
+import { LotusCardRow } from './LotusCardRow';
 import { VesakTheme } from './VesakTheme';
 import styles from './Festive.module.css';
 
@@ -73,6 +74,14 @@ export function FestiveDecorations({ theme }: { theme: FestiveTheme }) {
             <DiyaCardRow hint={index === 0 && !played} onPlay={() => setPlayed(true)} />,
             card,
             `diya-${index}`,
+          ),
+        )}
+      {style === 'vesak' &&
+        targets.cards.map((card, index) =>
+          createPortal(
+            <LotusCardRow hint={index === 0 && !played} onPlay={() => setPlayed(true)} />,
+            card,
+            `lotus-${index}`,
           ),
         )}
       {style === 'vesak' && <VesakTheme pathname={pathname} />}
