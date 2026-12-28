@@ -14,7 +14,7 @@ export function useAboutAnimation() {
 
     const mm = gsap.matchMedia();
 
-    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
       // Slow-moving background ghost typography parallax
       if (ghostTextRef.current) {
         gsap.fromTo(
@@ -29,12 +29,13 @@ export function useAboutAnimation() {
               start: 'top bottom',
               end: 'bottom top',
               scrub: 0.8,
+              invalidateOnRefresh: true,
             },
           },
         );
       }
 
-      // Progressive Truvo Orange highlights across key phrases in the sticky left statement
+      // Progressive Truvo Orange highlights across key phrases in the statement
       const highlights = gsap.utils.toArray<HTMLElement>('.about-highlight', section);
       highlights.forEach((el, idx) => {
         gsap.fromTo(
@@ -46,15 +47,16 @@ export function useAboutAnimation() {
             ease: 'none',
             scrollTrigger: {
               trigger: section,
-              start: `top+=${idx * 16}% 68%`,
-              end: `top+=${idx * 16 + 22}% 38%`,
+              start: `top+=${idx * 14}% 72%`,
+              end: `top+=${idx * 14 + 20}% 42%`,
               scrub: 0.5,
+              invalidateOnRefresh: true,
             },
           },
         );
       });
 
-      // Layered 3D entrance + focus tracking for the 4 principles
+      // Layered 3D entrance + focus tracking + sticky stack depth for the 4 principles
       const cards = gsap.utils.toArray<HTMLElement>('.principle-story-item', section);
       cards.forEach((card, idx) => {
         gsap.fromTo(
@@ -70,25 +72,32 @@ export function useAboutAnimation() {
               start: 'top 88%',
               end: 'top 46%',
               scrub: 0.5,
+              invalidateOnRefresh: true,
               onEnter: () => setActivePrinciple(idx),
               onEnterBack: () => setActivePrinciple(idx),
             },
           },
         );
-      });
-    });
 
-    mm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
-      const cards = gsap.utils.toArray<HTMLElement>('.principle-story-item', section);
-      cards.forEach((card) => {
-        gsap.from(card, {
-          y: 26,
-          opacity: 0,
-          duration: 0.6,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
-          scrollTrigger: { trigger: card, start: 'top 86%', once: true },
-        });
+        const nextCard = cards[idx + 1];
+        if (nextCard) {
+          gsap.fromTo(
+            card,
+            { scale: 1 },
+            {
+              scale: 0.95 - (cards.length - 2 - idx) * 0.012,
+              ease: 'none',
+              immediateRender: false,
+              scrollTrigger: {
+                trigger: nextCard,
+                start: 'top 80%',
+                end: 'top 28%',
+                scrub: 0.5,
+                invalidateOnRefresh: true,
+              },
+            },
+          );
+        }
       });
     });
 
