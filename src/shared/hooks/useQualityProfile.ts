@@ -62,7 +62,7 @@ export function getQualityProfile(): QualityProfile {
     tier,
     dpr: Math.min(rawDpr, maxDpr),
     enableBloom: tier === 'high' && !isMobile,
-    particleCount: tier === 'high' ? 180 : tier === 'balanced' ? 96 : 48,
+    particleCount: tier === 'high' ? 180 : isMobile ? 64 : tier === 'balanced' ? 96 : 48,
     reducedMotion,
     isMobile,
     webglSupported,

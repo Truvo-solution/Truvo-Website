@@ -309,7 +309,7 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
 
       const renderer = new THREE.WebGLRenderer({
         antialias: !profile.enableBloom,
-        powerPreference: 'default',
+        powerPreference: 'high-performance',
         alpha: false,
       });
       renderer.setPixelRatio(profile.dpr);
@@ -400,10 +400,10 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
       // OrbitControls blocks touch scrolling by default; a swipe over the 3D must scroll the page
       renderer.domElement.style.touchAction = 'pan-y';
       controls.enableDamping = true;
-      controls.dampingFactor = 0.065;
+      controls.dampingFactor = 0.08;
       controls.enableZoom = false;
       controls.enablePan = false;
-      controls.rotateSpeed = 0.55;
+      controls.rotateSpeed = isMobileViewport ? 0.75 : 0.55;
       controls.minPolarAngle = Math.PI * 0.25;
       controls.maxPolarAngle = Math.PI * 0.72;
       controls.target.set(
@@ -450,11 +450,11 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
       const hemiLight = new THREE.HemisphereLight(0xf3f5ff, 0x160906, 0.68);
       scene.add(hemiLight);
 
-      const keyLight = new THREE.DirectionalLight(0xfff7f2, 2.25);
+      const keyLight = new THREE.DirectionalLight(0xfff7f2, isMobileViewport ? 2.65 : 2.25);
       keyLight.position.set(6, 7, 6);
       scene.add(keyLight);
 
-      const rimLight = new THREE.DirectionalLight(0xcdd8f2, 1.55);
+      const rimLight = new THREE.DirectionalLight(0xcdd8f2, isMobileViewport ? 1.95 : 1.55);
       rimLight.position.set(-7, 4, -5);
       scene.add(rimLight);
 
@@ -586,7 +586,7 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
         depth: 0.022,
         bevelThickness: 0.016,
         bevelSize: 0.011,
-        bevelSegments: 5,
+        bevelSegments: 3,
       });
       const frontChromeRim = new THREE.Mesh(chromeRimGeo, chromeAccent);
       frontChromeRim.position.z = 0.16;
@@ -596,8 +596,8 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
 
       // 2. Luminous TRUVO orange energy filaments tracing outer & inner infinity contours
       const mobileMarkShape = createTruvoMarkShape(0.007);
-      const outerPts2D = mobileMarkShape.getSpacedPoints(96);
-      const innerPts2D = mobileMarkShape.holes[0]?.getSpacedPoints(84) ?? [];
+      const outerPts2D = mobileMarkShape.getSpacedPoints(72);
+      const innerPts2D = mobileMarkShape.holes[0]?.getSpacedPoints(64) ?? [];
       const mobileInfinityFilamentMat = createEnergyFilamentMaterial({
         color: BRAND_COLORS.orange,
         baseColor: 0x6b1804,
@@ -609,7 +609,7 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
         if (pts2D.length < 4) return;
         const pts3D = pts2D.slice(0, -1).map((v) => new THREE.Vector3(v.x, v.y, zOffset));
         const curve = new THREE.CatmullRomCurve3(pts3D, true);
-        const tubeGeo = new THREE.TubeGeometry(curve, 112, radius, 8, true);
+        const tubeGeo = new THREE.TubeGeometry(curve, 64, radius, 6, true);
         mobileInfinityDetails.add(new THREE.Mesh(tubeGeo, mobileInfinityFilamentMat));
       };
       addContourFilament(outerPts2D, 0.184, 0.012);
@@ -637,13 +637,6 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
       }
       pinInst.instanceMatrix.needsUpdate = true;
       mobileInfinityDetails.add(pinInst);
-
-      // 4. Dedicated mobile specular & warm accent lights to sculpt the 3D infinity bevels
-      const mobileKeySpot = new THREE.PointLight(0xffffff, 4.8, 9.5, 2);
-      mobileKeySpot.position.set(-2.1, 2.4, 3.2);
-      const mobileWarmRim = new THREE.PointLight(BRAND_COLORS.orange, 6.5, 8.5, 2);
-      mobileWarmRim.position.set(2.3, -1.7, 2.7);
-      mobileInfinityDetails.add(mobileKeySpot, mobileWarmRim);
 
       // Architectural Orbital Rings connecting the ecosystem space
       const ringsGroup = new THREE.Group();
@@ -1004,6 +997,9 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
 
         applyCameraFraming(nextW, nextH);
         controls.enabled = true;
+        controls.rotateSpeed = isMobileViewport ? 0.75 : 0.55;
+        keyLight.intensity = isMobileViewport ? 2.65 : 2.25;
+        rimLight.intensity = isMobileViewport ? 1.95 : 1.55;
         if (isMobileViewport && !flightActive) {
           camera.position.set(0, 0.25, baseOverviewCamZ);
           controls.target.set(0, baseOverviewTargetY, 0);
@@ -1302,6 +1298,7 @@ export function HeroTruvoScene({ activeDiscipline, onSelectDiscipline }: HeroTru
       void warmUpShaders(renderer, scene, camera, composer, bloomPass).then(() => {
         if (disposed) return;
         shadersReady = true;
+        budget.resume();
         drawFrame();
         syncLoop();
         setSceneReady(true);
