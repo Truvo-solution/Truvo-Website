@@ -37,16 +37,17 @@ export function useServicesAnimation() {
 
     const mm = gsap.matchMedia();
 
-    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
       const cards = gsap.utils.toArray<HTMLElement>('.service-stack-item', section);
       if (!cards.length) return;
 
-      // Track overall progress through the stacked services
+      // Track overall progress through the stacked services (desktop + mobile)
       ScrollTrigger.create({
         trigger: '.services-stack-column',
         start: 'top 60%',
         end: 'bottom 75%',
         scrub: true,
+        invalidateOnRefresh: true,
         onUpdate: (self) => {
           if (progressBarRef.current) {
             progressBarRef.current.style.transform = `scaleY(${self.progress.toFixed(4)})`;
@@ -70,6 +71,7 @@ export function useServicesAnimation() {
               start: 'top 92%',
               end: 'top 42%',
               scrub: 0.5,
+              invalidateOnRefresh: true,
             },
           },
         );
@@ -90,28 +92,11 @@ export function useServicesAnimation() {
                 start: 'top 78%',
                 end: 'top 22%',
                 scrub: 0.5,
+                invalidateOnRefresh: true,
               },
             },
           );
         }
-      });
-    });
-
-    mm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
-      const cards = gsap.utils.toArray<HTMLElement>('.service-stack-item', section);
-      cards.forEach((card) => {
-        gsap.from(card, {
-          y: 28,
-          opacity: 0,
-          duration: 0.65,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
-          scrollTrigger: {
-            trigger: card,
-            start: 'top 86%',
-            once: true,
-          },
-        });
       });
     });
 

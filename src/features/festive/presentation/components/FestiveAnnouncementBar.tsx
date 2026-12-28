@@ -256,8 +256,8 @@ export function FestiveAnnouncementBar({ message }: FestiveAnnouncementBarProps)
     const velocities = new Float32Array(count);
 
     for (let i = 0; i < count; i++) {
-      angles[i] = ORNAMENTS[i].baseAngle;
-      velocities[i] = (i % 2 === 0 ? 1 : -1) * 0.04;
+      angles[i] = ORNAMENTS[i].baseAngle + (i % 2 === 0 ? 0.065 : -0.065);
+      velocities[i] = (i % 2 === 0 ? 1 : -1) * (0.28 + (i % 3) * 0.06);
       const el = ornamentRefs.current[i];
       if (el) {
         el.style.transform = `rotate(${angles[i].toFixed(4)}rad)`;
@@ -318,9 +318,9 @@ export function FestiveAnnouncementBar({ message }: FestiveAnnouncementBarProps)
     let lastTime = performance.now();
     let elapsed = 0;
 
-    // Gravity constant tuned for graceful, believable 0.35–0.55Hz pendulum swing
-    const GRAVITY = 285;
-    const MAX_ANGLE = 0.24;
+    // Gravity constant tuned for graceful, clearly visible automatic pendulum swing
+    const GRAVITY = 210;
+    const MAX_ANGLE = 0.32;
 
     const step = (now: number) => {
       if (!visible || document.hidden) {
@@ -332,24 +332,26 @@ export function FestiveAnnouncementBar({ message }: FestiveAnnouncementBarProps)
       lastTime = now;
       elapsed += dt;
 
-      // Multi-frequency organic environmental breeze (subtle shared sway + gentle gusts)
+      // Multi-frequency organic environmental breeze so ornaments continuously sway together
       const sharedBreeze =
-        Math.sin(elapsed * 0.58) * 0.055 +
-        Math.sin(elapsed * 1.27 + 0.9) * 0.025 +
-        Math.pow(Math.max(0, Math.sin(elapsed * 0.22)), 4) * 0.065;
+        Math.sin(elapsed * 0.85) * 0.065 +
+        Math.sin(elapsed * 1.65 + 0.9) * 0.035 +
+        Math.pow(Math.max(0, Math.sin(elapsed * 0.34)), 3) * 0.055;
 
       for (let i = 0; i < count; i++) {
         const spec = ORNAMENTS[i];
         const effectiveLength = spec.stringLength + spec.size * 0.65;
+        const naturalFreq = Math.sqrt(GRAVITY / effectiveLength);
         const localWind =
-          (sharedBreeze + Math.sin(elapsed * 0.93 + spec.phase) * 0.022) * spec.windScale;
+          (sharedBreeze + Math.sin(elapsed * (naturalFreq * 0.52) + spec.phase) * 0.055) *
+          spec.windScale;
 
         // Damped gravity pendulum ODE: d2θ/dt2 = -(g / L) * sin(θ - θ0) + windTorque
         const restoring = -(GRAVITY / effectiveLength) * Math.sin(angles[i] - spec.baseAngle);
-        const accel = restoring + localWind * 4.2;
+        const accel = restoring + localWind * 14.5;
 
         velocities[i] += accel * dt;
-        velocities[i] *= Math.exp(-spec.damping * dt);
+        velocities[i] *= Math.exp(-(spec.damping * 0.68) * dt);
         angles[i] += velocities[i] * dt;
 
         if (angles[i] > MAX_ANGLE) {

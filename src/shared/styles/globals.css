@@ -5231,18 +5231,38 @@ img {
     gap: 36px;
   }
   .services-sticky-left,
-  .service-stack-item,
   .about-heading--sticky {
     position: static;
   }
+  .service-stack-item {
+    position: sticky;
+    top: calc(88px + var(--stack-index, 0) * 14px);
+    z-index: calc(10 + var(--stack-index, 0));
+  }
+  .principle-story-item {
+    position: sticky;
+    top: calc(88px + var(--principle-index, 0) * 14px);
+    z-index: calc(10 + var(--principle-index, 0));
+    transform-origin: center top;
+  }
+  .principle-story-item .principle-card-tilt {
+    background: #faf9f6;
+  }
   .services-rail,
-  .work-rail-meta,
-  .about-ghost-type {
+  .work-rail-meta {
     display: none;
   }
+  .about-ghost-type {
+    font-size: clamp(92px, 26vw, 180px);
+    top: 16%;
+  }
   .services-stack-column {
-    gap: 18px;
-    padding-bottom: 0;
+    gap: 24px;
+    padding-bottom: 24px;
+  }
+  .principles-story-stack {
+    gap: 20px;
+    padding-bottom: 20px;
   }
   .service-card--layered {
     min-height: 0;

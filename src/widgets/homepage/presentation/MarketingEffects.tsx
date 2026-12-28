@@ -43,11 +43,12 @@ export function MarketingEffects() {
         });
       });
 
-      // Mobile-specific reversible touch-scroll choreography for Hero exit
-      mm.add('(max-width: 800px)', () => {
+      // Tablet & mobile reversible touch-scroll choreography matching desktop Hero exit
+      mm.add('(max-width: 1023px)', () => {
         gsap.to('.hero-copy', {
-          y: -36,
-          opacity: 0.32,
+          y: -48,
+          scale: 0.94,
+          opacity: 0.28,
           ease: 'none',
           scrollTrigger: {
             trigger: '#top',
@@ -59,8 +60,8 @@ export function MarketingEffects() {
         });
 
         gsap.to('.hero-3d-backdrop', {
-          yPercent: 8,
-          scale: 1.06,
+          yPercent: 9,
+          scale: 1.07,
           ease: 'none',
           scrollTrigger: {
             trigger: '#top',

@@ -39,6 +39,7 @@ export function AboutSection() {
               <div
                 key={principle.title}
                 className={`principle-story-item ${activePrinciple === index ? 'principle-story-item--active' : ''}`}
+                style={{ '--principle-index': index } as React.CSSProperties}
               >
                 <TiltSurface className="principle-card-tilt" maxTilt={4.5}>
                   <article className="principle-card principle-card--story">
