@@ -40,6 +40,10 @@ describe('metadata configuration', () => {
       'https://example.com/terms-and-conditions',
     ]);
     expect(robots().sitemap).toBe('https://example.com/sitemap.xml');
+    expect(robots().rules).toEqual([
+      { userAgent: '*', allow: '/', disallow: '/api/' },
+      { userAgent: 'Google-Extended', allow: '/', disallow: '/api/' },
+    ]);
   });
 
   it('lists every published blog post with its publication date', async () => {
